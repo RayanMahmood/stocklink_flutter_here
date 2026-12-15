@@ -1,3 +1,4 @@
+import '../../services/business_pdf.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 
@@ -290,7 +291,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'StockLink B2B Dispatch & Tax Invoice',
+                    'StockLink invoice',
                     style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: AppTheme.navy),
                   ),
                   Text(
@@ -433,7 +434,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                   children: [
                     const Expanded(
                       child: Text(
-                        'Total Invoice Payout:',
+                        'Order total',
                         style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 14,
@@ -464,14 +465,9 @@ class _OrdersScreenState extends State<OrdersScreen>
             child: const Text('Close'),
           ),
           ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Downloading Official B2B Tax Invoice & Package Transcript PDF...')),
-              );
-            },
+            onPressed: () => exportPdf(ctx,'StockLink-${order.id}.pdf',()=>invoicePdf(order)),
             icon: const Icon(Icons.print_rounded, size: 16),
-            label: const Text('Print / Download Slip'),
+            label: const Text('Export PDF'),
           ),
         ],
       ),
@@ -1162,7 +1158,11 @@ class _OrdersScreenState extends State<OrdersScreen>
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: const StockLinkScreenTitle('Orders', icon: Icons.assignment_rounded),
+        title: StockLinkScreenTitle(widget.purchasesOnly ? 'Purchases' : 'Orders', icon: Icons.assignment_rounded),
+        actions: [
+          IconButton(tooltip: 'Track deliveries', icon: const Icon(Icons.map_outlined),
+            onPressed: widget.onTrack ?? () => Navigator.pushNamed(context, '/map')),
+        ],
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: AppTheme.navy),
           onPressed: () {
@@ -1383,85 +1383,35 @@ class _OrdersScreenState extends State<OrdersScreen>
   }
 
   Widget _buildBottomNavigation(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.navy.withValues(alpha: 0.07),
-            blurRadius: 14,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Row(
-            children: [
-              _buildNavItem(
-                icon: Icons.home_rounded,
-                label: 'Home',
-                selected: false,
-                onTap: widget.onHome ?? widget.onBack ?? () => Navigator.maybePop(context),
-              ),
-              _buildNavItem(
-                icon: Icons.receipt_long_rounded,
-                label: 'Orders',
-                selected: true,
-                onTap: () {},
-              ),
-              _buildNavItem(
-                icon: Icons.map_outlined,
-                label: 'Track',
-                selected: false,
-                onTap: widget.onTrack ?? () => Navigator.pushNamed(context, '/map'),
-              ),
-              _buildNavItem(
-                icon: Icons.person_outline_rounded,
-                label: 'Profile',
-                selected: false,
-                onTap: widget.onProfile ?? () => Navigator.pushNamed(context, '/profile'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem({
-    required IconData icon,
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    final color = selected ? AppTheme.blue : AppTheme.textMuted;
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 10,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final size = MediaQuery.sizeOf(context);
+    return NavigationBar(
+      selectedIndex: 2,
+      height: size.height < 420 ? 56 : null,
+      labelBehavior: size.height < 420 || MediaQuery.textScalerOf(context).scale(12) > 16
+          ? NavigationDestinationLabelBehavior.alwaysHide
+          : size.width < 360 ? NavigationDestinationLabelBehavior.onlyShowSelected
+          : NavigationDestinationLabelBehavior.alwaysShow,
+      onDestinationSelected: (index) {
+        switch (index) {
+          case 0:
+            (widget.onHome ?? widget.onBack ?? () => Navigator.maybePop(context))();
+            break;
+          case 1:
+            Navigator.pushNamed(context, '/catalog');
+            break;
+          case 2:
+            _tabController.animateTo(0);
+            break;
+          case 3:
+            (widget.onProfile ?? () => Navigator.pushNamed(context, '/profile'))();
+        }
+      },
+      destinations: const [
+        NavigationDestination(icon: StockLinkIconTile(icon: Icons.home_rounded, size: 28),label:'Home'),
+        NavigationDestination(icon: StockLinkIconTile(icon: Icons.grid_view_rounded, size: 28),label:'Catalog'),
+        NavigationDestination(icon: StockLinkIconTile(icon: Icons.receipt_long_rounded, size: 28),label:'Orders'),
+        NavigationDestination(icon: StockLinkIconTile(icon: Icons.person_rounded, size: 28),label:'Profile'),
+      ],
     );
   }
 

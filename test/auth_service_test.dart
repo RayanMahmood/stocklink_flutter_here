@@ -12,7 +12,11 @@ void main() {
         businessName: 'Apex Electronics',
         phone: '+923001234567',
         approvalStatus: 'approved',
-        companyLogoUrl: 'https://res.cloudinary.com/r9mtsbrz/image/upload/v1/logo.png',
+        profilePhotoUrl: 'https://example.org/avatar.jpg',
+        form29Url: 'https://example.org/form29.jpg',
+        pswWebocUrl: 'https://example.org/psw.jpg',
+        companyLogoUrl:
+            'https://res.cloudinary.com/r9mtsbrz/image/upload/v1/logo.png',
       );
 
       final map = user.toMap();
@@ -22,6 +26,9 @@ void main() {
       expect(map['companyLogoUrl'], contains('cloudinary.com/r9mtsbrz'));
 
       final reconstructed = AppUser.fromMap('user_123', map);
+      expect(reconstructed.profilePhotoUrl, user.profilePhotoUrl);
+      expect(reconstructed.form29Url, user.form29Url);
+      expect(reconstructed.pswWebocUrl, user.pswWebocUrl);
       expect(reconstructed.uid, equals('user_123'));
       expect(reconstructed.displayName, equals('Test Retailer'));
       expect(reconstructed.role, equals('shopkeeper'));

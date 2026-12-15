@@ -27,6 +27,8 @@ class AppUser {
     this.tradeLicenseUrl = '',
     this.taxDocUrl = '',
     this.companyLogoUrl = '',
+    this.form29Url = '',
+    this.pswWebocUrl = '',
     this.profilePhotoUrl = '',
   });
 
@@ -59,6 +61,8 @@ class AppUser {
   final String tradeLicenseUrl;
   final String taxDocUrl;
   final String companyLogoUrl;
+  final String form29Url;
+  final String pswWebocUrl;
   final String profilePhotoUrl;
 
   bool get isApproved => role == 'admin' || approvalStatus == 'approved';
@@ -103,6 +107,8 @@ class AppUser {
         tradeLicenseUrl: map['tradeLicenseUrl'] as String? ?? '',
         taxDocUrl: map['taxDocUrl'] as String? ?? '',
         companyLogoUrl: map['companyLogoUrl'] as String? ?? '',
+        form29Url: map['form29Url'] as String? ?? '',
+        pswWebocUrl: map['pswWebocUrl'] as String? ?? '',
         profilePhotoUrl: map['profilePhotoUrl'] as String? ?? '',
       );
 
@@ -133,6 +139,8 @@ class AppUser {
         'tradeLicenseUrl': tradeLicenseUrl,
         'taxDocUrl': taxDocUrl,
         'companyLogoUrl': companyLogoUrl,
+        'form29Url': form29Url,
+        'pswWebocUrl': pswWebocUrl,
         'profilePhotoUrl': profilePhotoUrl,
       };
 }

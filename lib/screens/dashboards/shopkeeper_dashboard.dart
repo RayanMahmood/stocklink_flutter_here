@@ -1,3 +1,4 @@
+import '../../widgets/order_insights.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../shared/orders_screen.dart';
@@ -120,6 +121,8 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                       const SizedBox(height: 16),
                     ],
 
+                    OrderOverview(uid: profile?.uid ?? '', purchases: ordersSnapshot, openOrders: (_) => widget.onNavigate?.call('/orders')),
+                    const SizedBox(height: 16),
                     // Best Prices Compare & Save Promo Banner Card
                     _buildWholesalePromoBanner(),
                     const SizedBox(height: 18),
@@ -136,7 +139,7 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
 
                     // Featured Wholesale Products Section (Live Market)
                     _buildSectionHeader(
-                      'Featured Wholesale Hardware',
+                      'Featured products',
                       'See All Marketplace',
                       () => widget.onNavigate?.call('/catalog'),
                     ),

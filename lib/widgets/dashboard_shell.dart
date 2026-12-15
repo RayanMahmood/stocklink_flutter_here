@@ -1,3 +1,4 @@
+import 'profile_photo_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'responsive_layout.dart';
 import '../screens/shared/conduct_reports_screen.dart';
@@ -170,16 +171,7 @@ class DashboardShell extends StatelessWidget {
                   end: Alignment.bottomRight,
                 ),
               ),
-              currentAccountPicture: CircleAvatar(
-                backgroundColor: Colors.white,
-                child: Text(
-                  userName.isNotEmpty ? userName[0].toUpperCase() : 'U',
-                  style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
-                      color: AppTheme.blue),
-                ),
-              ),
+              currentAccountPicture: const ProfilePhotoButton(radius: 30),
               accountName: Text(userName,
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w800)),
@@ -519,7 +511,7 @@ class DashboardShell extends StatelessWidget {
                         icon: const Icon(Icons.menu_rounded),
                       ),
                     ),
-                    const StockLinkIconTile(size: 29, iconSize: 22),
+                    if (user != null) const ProfilePhotoButton() else const StockLinkIconTile(size: 29, iconSize: 22),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text('StockLink',

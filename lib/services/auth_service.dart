@@ -1,3 +1,4 @@
+import '../models/location_result.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -48,8 +49,7 @@ class AuthService {
             fileName: '${docType}_${DateTime.now().millisecondsSinceEpoch}',
           );
           if (res.isSuccess && res.downloadUrl.isNotEmpty) {
-            debugPrint(
-                'Uploaded $docType to Cloudinary successfully: ${res.downloadUrl}');
+
             return res.downloadUrl;
           } else {
             debugPrint(
@@ -295,7 +295,14 @@ class AuthService {
     if (_auth.currentUser?.uid != uid) {
       throw StateError('Sign in to update your profile photo.');
     }
+    final length = await image.length();
+    if (length == 0 || length >= 10 * 1024 * 1024) {
+      throw const FormatException('Select an image smaller than 10 MB.');
+    }
     final url = await uploadDocumentImage(image, uid, 'profile_photo');
+    if (_auth.currentUser?.uid != uid) {
+      throw StateError('Account changed during upload.');
+    }
     if (url.isEmpty) throw StateError('The image upload failed.');
     await _firestore.collection('users').doc(uid).update({
       'profilePhotoUrl': url,
@@ -319,6 +326,7 @@ class AuthService {
     required String role,
     required String businessName,
     required String phone,
+    LocationResult? location,
     String companyDocumentUrl = '',
     String vehicleNumber = '',
     String vehicleModel = '',
@@ -374,8 +382,7 @@ class AuthService {
     try {
       await firebaseUser.updateDisplayName(normalizedName);
 
-      final initialApprovalStatus =
-          normalizedRole == 'shopkeeper' ? 'approved' : 'pending';
+      const initialApprovalStatus = 'pending';
 
       // Upload company logo & role-specific verification document images
       String companyLogoUrl = '';
@@ -444,11 +451,19 @@ class AuthService {
         'businessName': businessName.trim(),
         'phone': phone.trim(),
         'approvalStatus': initialApprovalStatus,
+        'address': location?.address.trim() ?? '',
+        'city': location?.city.trim() ?? '',
+        'latitude': location?.latitude ?? 0.0,
+        'longitude': location?.longitude ?? 0.0,
         'companyDocumentUrl': companyDocumentUrl,
         'vehicleNumber': vehicleNumber,
         'vehicleModel': vehicleModel,
         'vehicleDocumentUrl': vehicleDocumentUrl,
         'companyLogoUrl': companyLogoUrl,
+        if (form29Image != null)
+          'form29Url': await uploadDocumentImage(form29Image, firebaseUser.uid, 'form_29'),
+        if (pswWebocImage != null)
+          'pswWebocUrl': await uploadDocumentImage(pswWebocImage, firebaseUser.uid, 'psw_weboc'),
         'shopImageUrl': shopImageUrl,
         'cnicFrontUrl': cnicFrontUrl,
         'cnicBackUrl': cnicBackUrl,
@@ -489,37 +504,12 @@ class AuthService {
       throw Exception('Firebase could not sign in this account.');
     }
 
-    AppUser? loadedProfile;
-    try {
-      loadedProfile = await loadProfile(firebaseUser.uid);
-    } catch (_) {}
-
+    final loadedProfile = await loadProfile(firebaseUser.uid);
     if (loadedProfile == null) {
-      // Auto-generate Firestore user document if missing
-      final defaultProfile = AppUser(
-        uid: firebaseUser.uid,
-        email: firebaseUser.email ?? email.trim(),
-        displayName: firebaseUser.displayName?.isNotEmpty == true
-            ? firebaseUser.displayName!
-            : email.split('@').first,
-        role: 'shopkeeper',
-        businessName: 'StockLink Business',
-        phone: firebaseUser.phoneNumber ?? '',
-        approvalStatus: 'approved',
-      );
-
-      try {
-        await _firestore
-            .collection('users')
-            .doc(firebaseUser.uid)
-            .set(defaultProfile.toMap(), SetOptions(merge: true));
-      } catch (_) {}
-
-      _cachedProfile = defaultProfile;
-      await LocalDbService().cacheUser(defaultProfile);
-    } else {
-      _cachedProfile = loadedProfile;
+      await _auth.signOut();
+      throw StateError('Account profile unavailable. Contact an administrator.');
     }
+    _cachedProfile = loadedProfile;
   }
 
   // Send a password-reset email.

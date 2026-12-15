@@ -85,7 +85,9 @@ class _OrderMapScreenState extends State<OrderMapScreen> {
     final order = widget.order;
     return Scaffold(
       appBar: AppBar(
-        title: StockLinkScreenTitle(order == null ? 'Delivery maps' : 'Delivery location', icon: Icons.map_rounded),
+        title: StockLinkScreenTitle(
+            order == null ? 'Delivery maps' : 'Delivery location',
+            icon: Icons.map_rounded),
         leading:
             widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
       ),
@@ -275,8 +277,67 @@ class _DeliveryDetailsState extends State<_DeliveryDetails> {
             longitude: _order.deliveryLongitude,
           );
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(phoneGutter(context)),
       children: [
+        FutureBuilder<LatLng?>(
+          future: _location,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const SizedBox(
+                  height: 200,
+                  child: Center(child: CircularProgressIndicator()));
+            }
+            final point = snapshot.data;
+            if (point != null && !snapshot.hasError) {
+              return DeliveryDestinationMap(
+                  key: ValueKey(point),
+                  point: point,
+                  approximate: !saved,
+                  showMapsPreview: widget.driverUid == null);
+            }
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(snapshot.hasError
+                        ? 'The map could not locate this address.'
+                        : 'This order has no saved delivery pin.'),
+                    if (_order.deliveryAddress.trim().isNotEmpty)
+                      TextButton(
+                        onPressed: () =>
+                            setState(() => _location = _resolveDestination()),
+                        child: const Text('Retry address lookup'),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        if (widget.driverUid != null) ...[
+          CardActions(
+            minimumWidth: 140,
+            children: [
+              if (directions != null)
+                FilledButton.icon(
+                  onPressed: () => _openDrivingRoute(directions),
+                  icon: const Icon(Icons.directions_rounded),
+                  label: const Text('Navigate'),
+                ),
+              if (widget.driverUid != null &&
+                  _order.buyerPhone.trim().isNotEmpty)
+                OutlinedButton.icon(
+                  onPressed: _callReceiver,
+                  icon: const Icon(Icons.call_outlined),
+                  label: const Text('Call receiver'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         Wrap(
           spacing: 12,
           runSpacing: 8,
@@ -329,46 +390,8 @@ class _DeliveryDetailsState extends State<_DeliveryDetails> {
           ),
         ),
         const SizedBox(height: 12),
-        FutureBuilder<LatLng?>(
-          future: _location,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const SizedBox(
-                  height: 200,
-                  child: Center(child: CircularProgressIndicator()));
-            }
-            final point = snapshot.data;
-            if (point != null && !snapshot.hasError) {
-              return DeliveryDestinationMap(
-                  key: ValueKey(point),
-                  point: point,
-                  approximate: !saved,
-                  showMapsPreview: widget.driverUid == null);
-            }
-            return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(snapshot.hasError
-                        ? 'The map could not locate this address.'
-                        : 'This order has no saved delivery pin.'),
-                    if (_order.deliveryAddress.trim().isNotEmpty)
-                      TextButton(
-                        onPressed: () =>
-                            setState(() => _location = _resolveDestination()),
-                        child: const Text('Retry address lookup'),
-                      ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 16),
         CardActions(
-          minimumWidth: 215,
+          minimumWidth: 148,
           children: [
             if (address.isNotEmpty)
               OutlinedButton.icon(
@@ -383,19 +406,7 @@ class _DeliveryDetailsState extends State<_DeliveryDetails> {
               OutlinedButton.icon(
                 onPressed: () => _openDrivingRoute(route),
                 icon: const Icon(Icons.route_outlined),
-                label: const Text('View pickup-to-delivery route'),
-              ),
-            if (directions != null)
-              FilledButton.icon(
-                onPressed: () => _openDrivingRoute(directions),
-                icon: const Icon(Icons.directions_rounded),
-                label: const Text('Drive with Google Maps'),
-              ),
-            if (widget.driverUid != null && _order.buyerPhone.trim().isNotEmpty)
-              OutlinedButton.icon(
-                onPressed: _callReceiver,
-                icon: const Icon(Icons.call_outlined),
-                label: const Text('Call receiver'),
+                label: const Text('Preview route'),
               ),
             if (widget.canReportFraud)
               OutlinedButton.icon(

@@ -150,6 +150,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  final _pins = <TextEditingController, LocationResult>{};
+
+  LocationResult _registrationLocation(TextEditingController field) {
+    final pin = _pins[field];
+    final address = field.text.trim();
+    if (pin != null && pin.address.trim() == address) return pin;
+    return LocationResult(address: address, latitude: 0, longitude: 0);
+  }
+
   Future<void> _pickMapLocation(TextEditingController controller) async {
     final result = await Navigator.push<LocationResult>(
       context,
@@ -163,6 +172,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (result != null && mounted) {
       setState(() {
         controller.text = result.address;
+        _pins[controller] = result;
       });
     }
   }
@@ -207,6 +217,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           role: 'company',
           businessName: _companyNameController.text.trim(),
           phone: _companyPhoneController.text.trim(),
+          location: _registrationLocation(_companyHeadOfficeController),
           companyLogoImage: _companyLogoFile,
           secpDocImage: _secpDocFileObj,
           bankIbanImage: _bankIbanFileObj,
@@ -226,6 +237,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           role: 'wholesaler',
           businessName: _wholesalerWarehouseNameController.text.trim(),
           phone: _wholesalerPhoneController.text.trim(),
+          location: _registrationLocation(_wholesalerLocationController),
           shopImage: _wholesalerStorePhotoObj,
           fbrCertImage: _fbrCertFileObj,
         );
@@ -242,6 +254,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           role: 'shopkeeper',
           businessName: 'Retail Store',
           phone: _shopkeeperPhoneController.text.trim(),
+          location: _registrationLocation(_shopkeeperAddressController),
           shopImage: _shopkeeperPhotoObj,
         );
       } else if (_selectedRole == UserRole.transporter) {
@@ -257,6 +270,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           role: 'transporter',
           businessName: 'Logistics Fleet',
           phone: _transporterPhoneController.text.trim(),
+          location: _registrationLocation(_transporterDepotController),
           vehicleNumber: 'ABC-1234',
           vehicleModel: 'Isuzu 3-Ton Truck',
           shopImage: _transporterPhotoObj,

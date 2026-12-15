@@ -10,6 +10,7 @@ import '../../providers/session_provider.dart';
 import '../../services/conduct_report_service.dart';
 import '../../services/demerit_service.dart';
 import '../../widgets/demerit_status_card.dart';
+import '../../theme/app_theme.dart';
 
 void openDemeritAccount(BuildContext context, {bool showSubmitted = false}) {
   if (!context.mounted) return;
@@ -132,14 +133,19 @@ class _DemeritAccountScreenState extends State<DemeritAccountScreen> {
       initialIndex: widget.showSubmitted ? 2 : 0,
       child: Scaffold(
         appBar: AppBar(
-          title: const StockLinkScreenTitle('Demerits and reports', icon: Icons.star_rounded),
+          title: const StockLinkScreenTitle('Demerits and reports', icon: Icons.shield_outlined),
           bottom: const TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            tabs: [Tab(text: 'Points'), Tab(text: 'Received'), Tab(text: 'Submitted'), Tab(text: 'Appeals')],
+            tabs: [
+              Tab(icon: Icon(Icons.shield_outlined), text: 'Points'),
+              Tab(icon: Icon(Icons.inbox_outlined), text: 'Received'),
+              Tab(icon: Icon(Icons.outbox_outlined), text: 'Submitted'),
+              Tab(icon: Icon(Icons.gavel_rounded), text: 'Appeals'),
+            ],
           ),
         ),
-        body: TabBarView(
+        body: SafeArea(top: false, child: TabBarView(
           children: [
             _recordList<DemeritLog>(
               _points,
@@ -150,7 +156,11 @@ class _DemeritAccountScreenState extends State<DemeritAccountScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${log.pointsDelta > 0 ? '+' : ''}${log.pointsDelta} points • Balance ${log.newPoints}'),
+                    Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      _statusBadge('${log.pointsDelta > 0 ? '+' : ''}${log.pointsDelta} points', color: log.pointsDelta > 0 ? AppTheme.error : AppTheme.blue),
+                      Text('Balance ${log.newPoints}'),
+                    ]),
+                    const SizedBox(height: 8),
                     Text(log.reason),
                     if (log.orderId.isNotEmpty) Text('Order ${log.orderId}'),
                     Text(Formatters.date(log.createdAt)),
@@ -174,7 +184,7 @@ class _DemeritAccountScreenState extends State<DemeritAccountScreen> {
               entry: (appeal) => _appealCard(context, appeal),
             ),
           ],
-        ),
+        )),
       ),
     );
   }
@@ -387,7 +397,7 @@ Widget _appealCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Appeal • ${appeal.status}', style: Theme.of(context).textTheme.titleMedium),
+        _statusBadge(appeal.status), const SizedBox(height: 8),
         if (showAccount) Text('${appeal.userName} • ${appeal.userId}'),
         Text(Formatters.date(appeal.createdAt)),
         const SizedBox(height: 8),
@@ -424,7 +434,13 @@ Widget _recordList<T>(
         if (header != null && index == 0) {
           return Padding(padding: const EdgeInsets.only(bottom: 12), child: header);
         }
-        return records.isEmpty ? Text(empty) : entry(records[index - headerCount]);
+        if (records.isEmpty) {
+          return Card(child: Padding(padding: const EdgeInsets.all(24),child: Column(children:[
+            const Icon(Icons.inbox_outlined,size:36,color: AppTheme.blue),
+            const SizedBox(height:10),Text(empty,textAlign:TextAlign.center),
+          ])));
+        }
+        return Padding(padding:const EdgeInsets.only(bottom:10),child:entry(records[index-headerCount]));
       },
     );
   },
@@ -443,7 +459,7 @@ Widget _reportCard(
       children: [
         Text(report.kind.label, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 4),
-        Text(report.statusLabel),
+        _statusBadge(report.statusLabel), const SizedBox(height: 10),
         Text('Order ${report.orderId}'),
         if (report.createdAt != null) Text(Formatters.date(report.createdAt!)),
         if (admin) ...[
@@ -464,3 +480,13 @@ Widget _reportCard(
     ),
   ),
 );
+
+Widget _statusBadge(String label, {Color? color}) {
+  final value = label.toLowerCase();
+  final tone = color ?? (value.contains('reject') ? AppTheme.error :
+    value.contains('pending') ? const Color(0xff885100) : AppTheme.blue);
+  return DecoratedBox(decoration:BoxDecoration(
+    color:tone.withValues(alpha:.10),borderRadius:BorderRadius.circular(14)),
+    child:Padding(padding:const EdgeInsets.symmetric(horizontal:12,vertical:6),
+      child:Text(label.replaceAll('_',' '),style:TextStyle(color:tone,fontWeight:FontWeight.w700))));
+}

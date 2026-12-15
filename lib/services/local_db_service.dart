@@ -30,7 +30,7 @@ class LocalDbService {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await _createTables(db);
       },
@@ -49,6 +49,10 @@ class LocalDbService {
             )
           ''');
         }
+        if (oldVersion < 3) {
+          await db.execute(
+              "ALTER TABLE users ADD COLUMN profilePhotoUrl TEXT DEFAULT ''");
+        }
       },
     );
   }
@@ -64,6 +68,7 @@ class LocalDbService {
         approvalStatus TEXT,
         businessName TEXT,
         phone TEXT,
+        profilePhotoUrl TEXT,
         createdAt TEXT
       )
     ''');
@@ -122,6 +127,7 @@ class LocalDbService {
           'approvalStatus': user.approvalStatus,
           'businessName': user.businessName,
           'phone': user.phone,
+          'profilePhotoUrl': user.profilePhotoUrl,
           'createdAt': DateTime.now().toIso8601String(),
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
@@ -146,6 +152,7 @@ class LocalDbService {
                 approvalStatus: map['approvalStatus'] as String? ?? 'pending',
                 businessName: map['businessName'] as String? ?? '',
                 phone: map['phone'] as String? ?? '',
+                profilePhotoUrl: map['profilePhotoUrl'] as String? ?? '',
               ))
           .toList();
     } catch (e) {

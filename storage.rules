@@ -10,7 +10,7 @@ service firebase.storage {
       return request.resource != null
         && request.resource.size < 10 * 1024 * 1024
         && (
-          request.resource.contentType.matches('image/(jpeg|png|jpg)')
+          request.resource.contentType.matches('image/(jpeg|png|jpg|webp)')
           || request.resource.contentType == 'application/pdf'
         );
     }
@@ -18,14 +18,14 @@ service firebase.storage {
     function isValidImageUpload() {
       return request.resource != null
         && request.resource.size < 10 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
+        && request.resource.size > 0
+        && request.resource.contentType.matches('image/(jpeg|png|jpg|webp)');
     }
 
     // Product Images (Read by signed-in users, upload restricted to authenticated owner)
     match /products/{fileName} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && isValidImageUpload();
-      allow delete: if signedIn();
+      // Legacy files have no owner path. New uploads use product_images.
     }
 
     match /product_images/{uid}/{fileName} {

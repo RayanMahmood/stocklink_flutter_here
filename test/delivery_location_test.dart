@@ -73,7 +73,8 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          child: DeliveryDestinationMap(point: point, approximate: false),
+          child: DeliveryDestinationMap(
+              point: point, approximate: false, showMapsPreview: false),
         ),
       ),
     ));
@@ -89,6 +90,19 @@ void main() {
             .point,
         point);
     expect(find.text('Saved delivery pin'), findsOneWidget);
+    expect(find.textContaining('Destination locked'), findsOneWidget);
+    await tester.drag(find.byType(FlutterMap), const Offset(55, 0));
+    await tester.pump();
+    await tester.tap(find.byType(FlutterMap));
+    // Allow the map to distinguish a single tap from a double tap.
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(
+        tester
+            .widget<MarkerLayer>(find.byType(MarkerLayer))
+            .markers
+            .single
+            .point,
+        point);
     await tester.tap(find.byTooltip('Center on delivery'));
     await tester.pump();
     expect(tester.takeException(), isNull);

@@ -126,15 +126,12 @@ class OrderService {
         throw StateError('An approved transporter account is required.');
       }
 
-      final sellerId = order['sellerId'] as String? ?? '';
-      final seller = sellerId.isEmpty
-          ? null
-          : (await transaction.get(users.doc(sellerId))).data();
+      // Pickup details are captured when the seller confirms the order.
       transaction.update(orderRef, _dispatchFields(
         transporterId: uid,
         transporterName: driver['displayName'] as String? ?? '',
         transporterCity: driver['city'] as String? ?? '',
-        seller: seller,
+        seller: null,
         order: order,
       ));
     });
@@ -450,6 +447,7 @@ class OrderService {
               transaction.update(productRef, {
                 'stock': restoredStock,
                 'stockCount': restoredStock,
+                'lastOrderId': orderId,
                 'updatedAt': FieldValue.serverTimestamp(),
               });
 

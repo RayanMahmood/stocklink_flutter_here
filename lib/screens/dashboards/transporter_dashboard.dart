@@ -1,3 +1,4 @@
+import '../../widgets/profile_photo_button.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../../widgets/responsive_layout.dart';
@@ -178,12 +179,7 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
                               children: [
                                 Row(
                                   children: [
-                                    const CircleAvatar(
-                                      radius: 30,
-                                      backgroundColor: AppTheme.purple,
-                                      child: Icon(Icons.person_rounded,
-                                          color: Colors.white, size: 36),
-                                    ),
+                                    const ProfilePhotoButton(radius: 30),
                                     const SizedBox(width: 14),
                                     Expanded(
                                       child: Column(

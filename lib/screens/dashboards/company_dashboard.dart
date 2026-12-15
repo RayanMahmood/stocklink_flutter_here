@@ -1,3 +1,5 @@
+import '../shared/orders_screen.dart';
+import '../../widgets/order_insights.dart';
 
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
@@ -190,7 +192,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                     // 2. SALES OVERVIEW
                     // ==========================================
 
-                    _buildSalesOverview(),
+                    OrderOverview(uid: sellerUid, sales: orderSnapshot,openOrders: (_) => widget.onNavigate?.call('/orders')),
 
                     const SizedBox(height: 16),
 
@@ -262,7 +264,12 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                         )
                       else
                         ...orders.take(3).map(
-                              (order) => _buildOrderCard(order),
+                              (order) => InkWell(
+                                onTap: () => Navigator.of(context).push<void>(
+                                  MaterialPageRoute(builder: (_) => OrdersScreen(initialOrder: order)),
+                                ),
+                                child: _buildOrderCard(order),
+                              ),
                         ),
 
                     const SizedBox(height: 22),
@@ -397,217 +404,6 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
           },
         );
       },
-    );
-  }
-
-  // ==========================================
-  // SALES OVERVIEW
-  // ==========================================
-
-  Widget _buildSalesOverview() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.navy.withValues(alpha: 0.055),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-
-          OverflowBar(
-            alignment: MainAxisAlignment.spaceBetween,
-            spacing: 8,
-            overflowSpacing: 6,
-            children: [
-              const Text(
-                'Sales Overview',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
-                  color: AppTheme.navy,
-                ),
-              ),
-
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.trending_up_rounded,
-                      color: AppTheme.success,
-                      size: 16,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      '+24%',
-                      style: TextStyle(
-                        color: AppTheme.success,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 18),
-
-          // Chart grid and bars
-          SizedBox(
-            height: 155,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-
-                // Y-axis labels
-                const SizedBox(
-                  width: 30,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '60',
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: AppTheme.textMuted,
-                        ),
-                      ),
-                      Text(
-                        '45',
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: AppTheme.textMuted,
-                        ),
-                      ),
-                      Text(
-                        '30',
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: AppTheme.textMuted,
-                        ),
-                      ),
-                      Text(
-                        '15',
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: AppTheme.textMuted,
-                        ),
-                      ),
-                      Text(
-                        '0',
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: AppTheme.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Chart bars
-                Expanded(
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment:
-                          MainAxisAlignment.spaceEvenly,
-                          children: [
-                            _buildBarItem('Jan', 0.35),
-                            _buildBarItem('Feb', 0.50),
-                            _buildBarItem('Mar', 0.65),
-                            _buildBarItem('Apr', 0.78),
-                            _buildBarItem('May', 0.67),
-                            _buildBarItem('Jun', 0.82),
-                            _buildBarItem('Jul', 0.98),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      Container(
-                        height: 1,
-                        color: AppTheme.border,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-        ],
-      ),
-    );
-  }
-
-  // Individual chart bar
-  Widget _buildBarItem(String month, double ratio) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Flexible(
-              child: FractionallySizedBox(
-                heightFactor: ratio,
-                child: Container(
-                  width: double.infinity,
-                  constraints: const BoxConstraints(
-                    minHeight: 8,
-                  ),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color(0xFF006D69),
-                        Color(0xFF14465A),
-                      ],
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                    ),
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(5),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 5),
-
-            Text(
-              month,
-              style: const TextStyle(
-                fontSize: 9,
-                color: AppTheme.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

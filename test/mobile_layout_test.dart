@@ -1,3 +1,4 @@
+import 'package:stocklink/widgets/profile_photo_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,6 +26,79 @@ class _LayoutSession extends ChangeNotifier implements SessionProvider {
 }
 
 void main() {
+  testWidgets('all roles can open the profile photo control', (tester) async {
+    for (final role in [
+      'admin',
+      'shopkeeper',
+      'wholesaler',
+      'company',
+      'transporter'
+    ]) {
+      final session = _LayoutSession()
+        ..profile = AppUser(
+          uid: role,
+          role: role,
+          approvalStatus: 'approved',
+          displayName: 'Test',
+          email: 'test@example.org',
+        );
+      await tester.pumpWidget(ChangeNotifierProvider<SessionProvider>.value(
+        value: session,
+        child: const MaterialApp(home: Scaffold(body: ProfilePhotoButton())),
+      ));
+      expect(find.text('T'), findsOneWidget);
+      expect(find.byTooltip('View profile or change photo').hitTestable(),
+          findsOneWidget);
+      if (role == 'admin') {
+        await tester.tap(find.byType(ProfilePhotoButton));
+        await tester.pumpAndSettle();
+        expect(find.text('Upload profile photo'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+    }
+  });
+
+  testWidgets('admin tabs share width and Audit Logs stays reachable',
+      (tester) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final width in [320.0, 390.0, 448.0, 280.0]) {
+      await tester.binding.setSurfaceSize(Size(width, 640));
+      await tester.pumpWidget(MaterialApp(
+        home: DefaultTabController(
+          length: 5,
+          child: Scaffold(body: Builder(builder: (context) {
+            return AdminNavigation(
+                controller: DefaultTabController.of(context));
+          })),
+        ),
+      ));
+      final tabs = find.byType(Tab);
+      expect(tabs, findsNWidgets(5));
+      final step =
+          tester.getCenter(tabs.at(1)).dx - tester.getCenter(tabs.first).dx;
+      for (var i = 2; i < 5; i++) {
+        expect(
+            tester.getCenter(tabs.at(i)).dx -
+                tester.getCenter(tabs.at(i - 1)).dx,
+            closeTo(step, .1));
+      }
+      if (width >= 320) {
+        expect(tester.getRect(tabs.last).right, lessThanOrEqualTo(width));
+      }
+      await tester.ensureVisible(tabs.last);
+      await tester.tap(find.text('Audit Logs'));
+      await tester.pumpAndSettle();
+      expect(
+          tester
+              .widget<AdminNavigation>(find.byType(AdminNavigation))
+              .controller
+              .index,
+          4);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('admin metrics and filters share a single row', (tester) async {
     for (final width in [320.0, 360.0, 390.0, 448.0]) {
       await tester.binding.setSurfaceSize(Size(width, 640));

@@ -72,8 +72,8 @@ class _DeliveryDestinationMapState extends State<DeliveryDestinationMap> {
   @override
   Widget build(BuildContext context) {
     final generation = (_style, _retry);
-    final height = (MediaQuery.sizeOf(context).height * 0.48)
-        .clamp(200.0, 440.0)
+    final height = (MediaQuery.sizeOf(context).height * 0.36)
+        .clamp(180.0, 360.0)
         .toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,6 +166,15 @@ class _DeliveryDestinationMapState extends State<DeliveryDestinationMap> {
         Text(widget.approximate
             ? 'Approximate pin. Confirm the address with the receiver.'
             : 'Saved delivery pin'),
+        if (!widget.showMapsPreview)
+          const Row(
+            children: [
+              Icon(Icons.lock_outline, size: 16),
+              SizedBox(width: 6),
+              Expanded(
+                  child: Text('Destination locked. Pan or pinch to zoom.')),
+            ],
+          ),
         Wrap(
           spacing: 8,
           children: [

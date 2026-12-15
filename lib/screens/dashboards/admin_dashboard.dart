@@ -1,3 +1,4 @@
+import '../../widgets/profile_photo_button.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -517,10 +518,7 @@ class _AdminDashboardState extends State<AdminDashboard>
                         color: Colors.white,
                       ),
                     ),
-                  const StockLinkIconTile(
-                    icon: Icons.admin_panel_settings_rounded,
-                    size: 42,
-                  ),
+                  const ProfilePhotoButton(radius: 21),
                   const SizedBox(width: 11),
                   const Expanded(
                     child: Column(
@@ -615,54 +613,7 @@ class _AdminDashboardState extends State<AdminDashboard>
     );
   }
 
-  Widget _buildNavigation() {
-    const tabs = [
-      Tab(icon: StockLinkIconTile(icon: Icons.people_alt_rounded, size: 27), text: 'Users'),
-      Tab(icon: StockLinkIconTile(icon: Icons.assignment_return_rounded, size: 27), text: 'Returns'),
-      Tab(icon: StockLinkIconTile(icon: Icons.star_rounded, accent: Icons.circle, size: 27), text: 'Demerits'),
-      Tab(icon: StockLinkIconTile(icon: Icons.directions_car_rounded, size: 27), text: 'Fleet'),
-      Tab(icon: StockLinkIconTile(icon: Icons.fact_check_rounded, size: 27), text: 'Audit Logs'),
-    ];
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 13, 12, 9),
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _border),
-        boxShadow: [
-          BoxShadow(
-            color: _navy.withValues(alpha: .035),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: TabBar(
-        controller: _tabController,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        dividerColor: Colors.transparent,
-        indicatorSize: TabBarIndicatorSize.tab,
-        indicator: BoxDecoration(
-          color: _blue,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        labelColor: Colors.white,
-        unselectedLabelColor: AppTheme.textMuted,
-        labelStyle: const TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w900,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-        ),
-        tabs: tabs,
-      ),
-    );
-  }
+  Widget _buildNavigation() => AdminNavigation(controller: _tabController);
 
   void _confirmLogout(BuildContext context) {
     showDialog(
@@ -998,6 +949,12 @@ class _AdminDashboardState extends State<AdminDashboard>
   void _showAccountDetailsModal(AppUser user) {
     final docs = <Map<String, String>>[];
 
+    if (user.form29Url.isNotEmpty) {
+      docs.add({'name': 'Form 29', 'url': user.form29Url});
+    }
+    if (user.pswWebocUrl.isNotEmpty) {
+      docs.add({'name': 'PSW / WeBOC', 'url': user.pswWebocUrl});
+    }
     if (user.companyLogoUrl.isNotEmpty) {
       docs.add({'name': 'Company Logo', 'url': user.companyLogoUrl});
     }
@@ -2886,6 +2843,72 @@ class AccountAuditDialog extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+class AdminNavigation extends StatelessWidget {
+  const AdminNavigation({super.key, required this.controller});
+
+  final TabController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    const tabs = [
+      Tab(icon: StockLinkIconTile(icon: Icons.people_alt_rounded, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Users'))),
+      Tab(icon: StockLinkIconTile(icon: Icons.assignment_return_rounded, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Returns'))),
+      Tab(icon: StockLinkIconTile(icon: Icons.star_rounded, accent: Icons.circle, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Demerits'))),
+      Tab(icon: StockLinkIconTile(icon: Icons.directions_car_rounded, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Fleet'))),
+      Tab(icon: StockLinkIconTile(icon: Icons.fact_check_rounded, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Audit Logs'))),
+    ];
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 13, 12, 9),
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _AdminDashboardState._border),
+        boxShadow: [
+          BoxShadow(
+            color: _AdminDashboardState._navy.withValues(alpha: .035),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(10.5) / 10.5;
+        final minWidth = 56.0 * (scale < 1 ? 1 : scale);
+        final scroll = constraints.maxWidth < minWidth * tabs.length;
+        return TabBar(
+        controller: controller,
+        isScrollable: scroll,
+        tabAlignment: scroll ? TabAlignment.start : TabAlignment.fill,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+        indicatorPadding: const EdgeInsets.symmetric(horizontal: 2),
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicator: BoxDecoration(
+          color: _AdminDashboardState._blue,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        labelColor: Colors.white,
+        unselectedLabelColor: AppTheme.textMuted,
+        labelStyle: const TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w900,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+        ),
+        tabs: scroll
+            ? [for (final tab in tabs) SizedBox(width: minWidth, child: tab)]
+            : tabs,
+        );
+      }),
     );
   }
 }

@@ -22,7 +22,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _changePhoto() async {
     final session = context.read<SessionProvider>();
-    final uid = session.profile!.uid;
+    final uid = session.profile?.uid;
+    if (uid == null || _uploading) return;
     setState(() => _uploading = true);
     try {
       final image = await ImagePicker().pickImage(
@@ -37,6 +38,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Profile photo updated.')),
         );
+      }
+    } on FormatException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
       }
     } catch (_) {
       if (mounted) {

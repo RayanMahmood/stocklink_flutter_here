@@ -56,9 +56,9 @@ class DemeritStatusCard extends StatelessWidget {
     final statusText = isBanned
         ? 'ACCOUNT SUSPENDED'
         : isCritical
-            ? 'CRITICAL (BAN WARNING)'
+            ? 'CRITICAL WARNING'
             : isWarning
-                ? 'ATTENTION NEEDED'
+                ? (points >= 3 ? 'MODERATE RISK' : 'LOW RISK')
                 : 'GOOD STANDING';
 
     return Container(
@@ -136,8 +136,12 @@ class DemeritStatusCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 3),
+                    const SizedBox(height: 10),
+                    LinearProgressIndicator(value: (points / 5).clamp(0.0,1.0).toDouble(),
+                      color: iconColor, minHeight: 6, borderRadius: BorderRadius.circular(6)),
+                    const SizedBox(height: 6),
                     const Text(
-                      '5 Points = Business Account Ban Threshold',
+                      '5 points trigger a warning. Admins review suspensions.',
                       style: TextStyle(
                         fontSize: 11,
                         color: AppTheme.textMuted,
@@ -169,7 +173,7 @@ class DemeritStatusCard extends StatelessWidget {
                     child: Text(
                       isBanned
                           ? 'Your account is suspended due to policy violations. Contact StockLink Admin.'
-                          : 'CRITICAL BAN WARNING: You have reached 5+ demerit points. Your account is eligible for immediate suspension by Admin.',
+                          : 'Your account has reached the warning threshold. You can appeal below.',
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -183,9 +187,9 @@ class DemeritStatusCard extends StatelessWidget {
             ),
           ] else if (isWarning && !compact) ...[
             const SizedBox(height: 10),
-            Text(
-              '⚠️ You have received $points demerit point(s) from Admin due to order dispute or delivery SLA violations.',
-              style: const TextStyle(
+            const Text(
+              'Review your point history before submitting an appeal.',
+              style: TextStyle(
                 fontSize: 11,
                 color: Color(0xFFB45309),
                 fontWeight: FontWeight.w600,

@@ -1,3 +1,5 @@
+import 'business_screen.dart';
+import '../../widgets/order_insights.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../shared/orders_screen.dart';
@@ -114,11 +116,6 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
               builder: (context, purchaseOrdersSnapshot) {
                 final purchaseOrders = purchaseOrdersSnapshot.data ?? [];
 
-                final totalSalesRevenue = salesOrders.fold<double>(
-                  0.0,
-                  (sum, order) => sum + (order.isDelivered ? order.subtotal : 0.0),
-                );
-
                 return DashboardShell(
                   role: UserRole.wholesaler,
                   userName: wholesalerName,
@@ -172,8 +169,27 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                           const SizedBox(height: 16),
                         ],
 
+                        if(profile!=null && profile.isApproved && profile.role=='wholesaler') ...[
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: () => Navigator.of(context).push<void>(
+                                MaterialPageRoute(builder: (_) => BusinessScreen(user: profile)),
+                              ),
+                              icon: const Icon(Icons.analytics_outlined),
+                              label: const Text('My business', textAlign: TextAlign.center),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         // Quick Financial Summary Banner
-                        _buildFinancialSummaryCard(totalSalesRevenue, salesOrders.length, purchaseOrders.length),
+                        OrderOverview(uid: wholesalerUid, sales: salesOrdersSnapshot, purchases: purchaseOrdersSnapshot,openOrders: (buying) {
+ if (buying) {
+   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrdersScreen(purchasesOnly:true)));
+ } else {
+   widget.onNavigate?.call('/orders');
+ }
+}),
                         const SizedBox(height: 18),
 
                         // Primary Action Hub
@@ -309,89 +325,6 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
           },
         );
       },
-    );
-  }
-
-  Widget _buildFinancialSummaryCard(double revenue, int salesCount, int purchaseCount) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppTheme.navy, AppTheme.teal],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: AppTheme.cardShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Delivered Sales Value',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white70),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0x33FFFFFF),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.trending_up_rounded, color: AppTheme.teal, size: 14),
-                    SizedBox(width: 4),
-                    Text('Active', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Rs. ${revenue.toStringAsFixed(0)}',
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: -0.5),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              _buildMetricBadge(Icons.shopping_bag_rounded, '$salesCount Sales Received', AppTheme.teal),
-              const SizedBox(width: 10),
-              _buildMetricBadge(Icons.factory_rounded, '$purchaseCount Factory Purchases', AppTheme.purple),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMetricBadge(IconData icon, String label, Color color) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.withValues(alpha: 0.4)),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 14, color: color),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

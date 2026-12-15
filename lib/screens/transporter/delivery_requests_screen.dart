@@ -162,8 +162,33 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
           return ListView.builder(
             padding: EdgeInsets.all(phoneGutter(context)),
             itemCount: orders.length,
-            itemBuilder: (context, index) =>
-                _orderCard(orders[index], available: available),
+            itemBuilder: (context, index) {
+              final order = orders[index];
+              final startsGroup = !available &&
+                  (index == 0 ||
+                      orders[index - 1].isDelivered != order.isDelivered);
+              return Column(
+                key: ValueKey(order.id),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (startsGroup)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          order.isDelivered
+                              ? 'Completed deliveries'
+                              : 'Active deliveries',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    ),
+                  _orderCard(order, available: available),
+                  const SizedBox(height: 8),
+                ],
+              );
+            },
           );
         },
       );
@@ -174,7 +199,7 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
     final shortId = order.id.length > 8 ? order.id.substring(0, 8) : order.id;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(phoneGutter(context)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -195,6 +220,7 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
             ),
             const Divider(),
             ListTile(
+              dense: true,
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.storefront_outlined),
               title: const Text('Pickup'),
@@ -204,6 +230,7 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
               ].where((value) => value.isNotEmpty).join('\n')),
             ),
             ListTile(
+              dense: true,
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.location_on_outlined),
               title: const Text('Drop-off'),
@@ -241,7 +268,7 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
                       ),
                     ),
                     icon: const Icon(Icons.map_outlined),
-                    label: const Text('Delivery details'),
+                    label: const Text('Map & details'),
                   ),
                 ],
               ),

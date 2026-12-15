@@ -1,3 +1,4 @@
+import '../models/location_result.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -101,6 +102,7 @@ class SessionProvider extends ChangeNotifier {
     required String role,
     required String businessName,
     required String phone,
+    LocationResult? location,
     String companyDocumentUrl = '',
     String vehicleNumber = '',
     String vehicleModel = '',
@@ -132,6 +134,7 @@ class SessionProvider extends ChangeNotifier {
         role: role,
         businessName: businessName,
         phone: phone,
+        location: location,
         companyDocumentUrl: companyDocumentUrl,
         vehicleNumber: vehicleNumber,
         vehicleModel: vehicleModel,
