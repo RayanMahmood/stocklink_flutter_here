@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
@@ -67,74 +67,47 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _drivingLicenseName;
 
   // --- 1. COMPANY CONTROLLERS ---
-  final _companyNameController =
-      TextEditingController(text: 'National Hardware Ltd');
-  final _companyEmailController =
-      TextEditingController(text: 'support@nationalhardware.com');
-  final _companyAltEmailController =
-      TextEditingController(text: 'billing@nationalhardware.com');
-  final _companyPhoneController =
-      TextEditingController(text: '+92 300 1234567');
-  final _companyPasswordController = TextEditingController(text: 'Password123');
-  final _companyHeadOfficeController = TextEditingController(
-      text: 'Plot 45, Sector I-9 Industrial Area, Islamabad');
+  final _companyNameController = TextEditingController();
+  final _companyEmailController = TextEditingController();
+  final _companyAltEmailController = TextEditingController();
+  final _companyPhoneController = TextEditingController();
+  final _companyPasswordController = TextEditingController();
+  final _companyHeadOfficeController = TextEditingController();
   String? _companyType = 'Private Limited';
   String _companyBusiness = 'Manufacturer';
   final _companyServicesController = TextEditingController();
-  final _companyNtnController = TextEditingController(text: '1234567-8');
+  final _companyNtnController = TextEditingController();
   final _chamberMembershipController = TextEditingController();
 
   // --- 2. WHOLESALER CONTROLLERS ---
-  final _wholesalerOwnerNameController =
-      TextEditingController(text: 'Muhammad Ali');
-  final _wholesalerEmailController =
-      TextEditingController(text: 'sales@apexelectronics.com');
-  final _wholesalerAltEmailController =
-      TextEditingController(text: 'support@apexelectronics.com');
-  final _wholesalerPhoneController =
-      TextEditingController(text: '+92 321 9876543');
-  final _wholesalerPasswordController =
-      TextEditingController(text: 'Password123');
-  final _wholesalerConfirmPasswordController =
-      TextEditingController(text: 'Password123');
-  final _wholesalerCnicController =
-      TextEditingController(text: '35202-1234567-1');
-  final _wholesalerLocationController =
-      TextEditingController(text: 'Depot #12, Wholesale Market, Lahore');
-  final _wholesalerWarehouseNameController =
-      TextEditingController(text: 'Apex Electronics Wholesalers');
+  final _wholesalerOwnerNameController = TextEditingController();
+  final _wholesalerEmailController = TextEditingController();
+  final _wholesalerAltEmailController = TextEditingController();
+  final _wholesalerPhoneController = TextEditingController();
+  final _wholesalerPasswordController = TextEditingController();
+  final _wholesalerConfirmPasswordController = TextEditingController();
+  final _wholesalerCnicController = TextEditingController();
+  final _wholesalerLocationController = TextEditingController();
+  final _wholesalerWarehouseNameController = TextEditingController();
 
   // --- 3. SHOPKEEPER CONTROLLERS ---
-  final _shopkeeperOwnerNameController =
-      TextEditingController(text: 'Tariq Mehmood');
-  final _shopkeeperEmailController =
-      TextEditingController(text: 'tariq@apexstore.com');
-  final _shopkeeperPhoneController =
-      TextEditingController(text: '+92 301 5554321');
-  final _shopkeeperAddressController =
-      TextEditingController(text: 'Apex Tech Plaza, Sector F-10, Islamabad');
-  final _shopkeeperCnicController =
-      TextEditingController(text: '35201-9876543-3');
-  final _shopkeeperPasswordController =
-      TextEditingController(text: 'Password123');
-  final _shopkeeperConfirmPasswordController =
-      TextEditingController(text: 'Password123');
+  final _shopkeeperOwnerNameController = TextEditingController();
+  final _shopkeeperEmailController = TextEditingController();
+  final _shopkeeperPhoneController = TextEditingController();
+  final _shopkeeperAddressController = TextEditingController();
+  final _shopkeeperCnicController = TextEditingController();
+  final _shopkeeperPasswordController = TextEditingController();
+  final _shopkeeperConfirmPasswordController = TextEditingController();
 
   // --- 4. TRANSPORTER CONTROLLERS ---
-  final _transporterNameController = TextEditingController(text: 'Kamran Khan');
-  final _transporterEmailController =
-      TextEditingController(text: 'fleet@expresstech.com');
-  final _transporterPhoneController =
-      TextEditingController(text: '+92 333 7778899');
-  final _transporterDepotController =
-      TextEditingController(text: 'Cargo Terminal 4, I-9 Freight Hub, Islamabad');
+  final _transporterNameController = TextEditingController();
+  final _transporterEmailController = TextEditingController();
+  final _transporterPhoneController = TextEditingController();
+  final _transporterDepotController = TextEditingController();
 
-  final _transporterPasswordController =
-      TextEditingController(text: 'Password123');
-  final _transporterConfirmPasswordController =
-      TextEditingController(text: 'Password123');
-  final _transporterCnicController =
-      TextEditingController(text: '35203-4445556-7');
+  final _transporterPasswordController = TextEditingController();
+  final _transporterConfirmPasswordController = TextEditingController();
+  final _transporterCnicController = TextEditingController();
 
   @override
   void dispose() {
@@ -462,25 +435,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
         TextField(
             controller: _companyNameController,
             decoration: AppTheme.inputDecoration(
-                hintText: 'e.g. National Hardware Ltd')),
+                hintText: 'Registered business name')),
         const SizedBox(height: 12),
         _buildFieldLabel('Company Email'),
         TextField(
             controller: _companyEmailController,
             decoration:
-                AppTheme.inputDecoration(hintText: 'support@company.com')),
+                AppTheme.inputDecoration(hintText: 'name@business.com')),
         const SizedBox(height: 12),
         _buildFieldLabel('Secondary / Alternate Email', isMandatory: false),
         TextField(
             controller: _companyAltEmailController,
             decoration:
-                AppTheme.inputDecoration(hintText: 'billing@company.com')),
+                AppTheme.inputDecoration(hintText: 'name@business.com')),
         const SizedBox(height: 12),
         _buildFieldLabel('Company Contact Number'),
         TextField(
             controller: _companyPhoneController,
             keyboardType: TextInputType.phone,
-            decoration: AppTheme.inputDecoration(hintText: '+92 300 1234567')),
+            decoration: AppTheme.inputDecoration(hintText: '+92 XXX XXXXXXX')),
         const SizedBox(height: 12),
         _buildFieldLabel('Company Password (min 6 chars)'),
         TextField(
@@ -521,7 +494,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         TextField(
             controller: _companyHeadOfficeController,
             decoration: AppTheme.inputDecoration(
-                hintText: 'Sector I-9 Industrial Area, Islamabad',
+                hintText: 'Street address and city',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.my_location_rounded, color: AppTheme.blue),
                   tooltip: 'Select on Google Maps',
@@ -746,18 +719,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _buildFieldLabel('Owner Name'),
         TextField(
             controller: _wholesalerOwnerNameController,
-            decoration: AppTheme.inputDecoration(hintText: 'Muhammad Ali')),
+            decoration: AppTheme.inputDecoration(hintText: 'Full name')),
         const SizedBox(height: 12),
         _buildFieldLabel('Warehouse / Store Name'),
         TextField(
             controller: _wholesalerWarehouseNameController,
-            decoration: AppTheme.inputDecoration(hintText: 'National Hardware & Tools Depot')),
+            decoration: AppTheme.inputDecoration(hintText: 'Warehouse name')),
         const SizedBox(height: 12),
         _buildFieldLabel('Store / Warehouse Location'),
         TextField(
             controller: _wholesalerLocationController,
             decoration: AppTheme.inputDecoration(
-                hintText: 'Sector I-9 Industrial Area, Islamabad',
+                hintText: 'Street address and city',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.my_location_rounded, color: AppTheme.blue),
                   tooltip: 'Select on Google Maps',
@@ -768,19 +741,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
         TextField(
             controller: _wholesalerEmailController,
             decoration: AppTheme.inputDecoration(
-                hintText: 'sales@apexelectronics.com')),
+                hintText: 'name@business.com')),
         const SizedBox(height: 12),
         _buildFieldLabel('Secondary / Alternate Email', isMandatory: false),
         TextField(
             controller: _wholesalerAltEmailController,
             decoration: AppTheme.inputDecoration(
-                hintText: 'support@apexelectronics.com')),
+                hintText: 'name@business.com')),
         const SizedBox(height: 12),
         _buildFieldLabel('Contact Number'),
         TextField(
             controller: _wholesalerPhoneController,
             keyboardType: TextInputType.phone,
-            decoration: AppTheme.inputDecoration(hintText: '+92 321 9876543')),
+            decoration: AppTheme.inputDecoration(hintText: '+92 XXX XXXXXXX')),
         const SizedBox(height: 12),
         _buildFieldLabel('Password (min 6 chars)'),
         TextField(
@@ -835,7 +808,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _buildFieldLabel('Owner CNIC Number'),
         TextField(
             controller: _wholesalerCnicController,
-            decoration: AppTheme.inputDecoration(hintText: '35202-1234567-1')),
+            decoration: AppTheme.inputDecoration(hintText: 'XXXXX-XXXXXXX-X')),
         const SizedBox(height: 12),
         _buildFileUploadButton(
           label: 'FBR Registration Certificate',
@@ -904,25 +877,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _buildFieldLabel('Retailer / Owner Name'),
         TextField(
             controller: _shopkeeperOwnerNameController,
-            decoration: AppTheme.inputDecoration(hintText: 'Tariq Mehmood')),
+            decoration: AppTheme.inputDecoration(hintText: 'Full name')),
         const SizedBox(height: 12),
         _buildFieldLabel('Email Address'),
         TextField(
             controller: _shopkeeperEmailController,
             decoration:
-                AppTheme.inputDecoration(hintText: 'tariq@apexstore.com')),
+                AppTheme.inputDecoration(hintText: 'name@business.com')),
         const SizedBox(height: 12),
         _buildFieldLabel('Contact Number'),
         TextField(
             controller: _shopkeeperPhoneController,
             keyboardType: TextInputType.phone,
-            decoration: AppTheme.inputDecoration(hintText: '+92 301 5554321')),
+            decoration: AppTheme.inputDecoration(hintText: '+92 XXX XXXXXXX')),
         const SizedBox(height: 12),
         _buildFieldLabel('Shop Location Address'),
         TextField(
             controller: _shopkeeperAddressController,
             decoration: AppTheme.inputDecoration(
-                hintText: 'Apex Tech Plaza, Sector F-10, Islamabad',
+                hintText: 'Street address and city',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.my_location_rounded, color: AppTheme.blue),
                   tooltip: 'Select on Google Maps',
@@ -933,7 +906,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         TextField(
             controller: _shopkeeperCnicController,
-            decoration: AppTheme.inputDecoration(hintText: '35201-9876543-3')),
+            decoration: AppTheme.inputDecoration(hintText: 'XXXXX-XXXXXXX-X')),
         const SizedBox(height: 12),
         _buildFieldLabel('Password (min 6 chars)'),
         TextField(
@@ -1012,25 +985,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _buildFieldLabel('Driver Full Name'),
         TextField(
             controller: _transporterNameController,
-            decoration: AppTheme.inputDecoration(hintText: 'Kamran Khan')),
+            decoration: AppTheme.inputDecoration(hintText: 'Full name')),
         const SizedBox(height: 12),
         _buildFieldLabel('Email Address'),
         TextField(
             controller: _transporterEmailController,
             decoration:
-                AppTheme.inputDecoration(hintText: 'fleet@expresstech.com')),
+                AppTheme.inputDecoration(hintText: 'name@business.com')),
         const SizedBox(height: 12),
         _buildFieldLabel('Contact Number'),
         TextField(
             controller: _transporterPhoneController,
             keyboardType: TextInputType.phone,
-            decoration: AppTheme.inputDecoration(hintText: '+92 333 7778899')),
+            decoration: AppTheme.inputDecoration(hintText: '+92 XXX XXXXXXX')),
         const SizedBox(height: 12),
         _buildFieldLabel('Depot / Station Address'),
         TextField(
             controller: _transporterDepotController,
             decoration: AppTheme.inputDecoration(
-                hintText: 'Cargo Terminal 4, I-9 Freight Hub, Islamabad',
+                hintText: 'Street address and city',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.my_location_rounded, color: AppTheme.blue),
                   tooltip: 'Select on Google Maps',
@@ -1041,7 +1014,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         TextField(
             controller: _transporterCnicController,
-            decoration: AppTheme.inputDecoration(hintText: '35203-4445556-7')),
+            decoration: AppTheme.inputDecoration(hintText: 'XXXXX-XXXXXXX-X')),
         const SizedBox(height: 12),
         _buildFileUploadButton(
           label: 'Vehicle Registration Book / Papers',
@@ -1114,7 +1087,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 360 ? 10 : 20),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
@@ -1123,7 +1096,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24)),
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 360 ? 14 : 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

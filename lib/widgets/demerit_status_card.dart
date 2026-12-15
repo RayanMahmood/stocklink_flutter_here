@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/app_user.dart';
 import '../services/demerit_service.dart';
 import '../theme/app_theme.dart';
@@ -27,7 +27,7 @@ class DemeritStatusCard extends StatelessWidget {
         ? const Color(0xFFFEF2F2)
         : isWarning
             ? const Color(0xFFFFFBEB)
-            : const Color(0xFFF8FAFC);
+            : const Color(0xFFF2F7F7);
 
     final borderColor = isCritical
         ? const Color(0xFFFCA5A5)
@@ -248,7 +248,7 @@ class DemeritStatusCard extends StatelessWidget {
                   hintText: 'Provide detailed justification, order IDs, or dispute context...',
                   hintStyle: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
                   filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
+                  fillColor: const Color(0xFFF2F7F7),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: Color(0xFFE2E8F0)),

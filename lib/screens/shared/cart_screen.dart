@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import 'package:provider/provider.dart';
 
@@ -185,87 +185,73 @@ class _CartScreenState extends State<CartScreen> {
 
                     Container(
                       decoration: AppTheme.cardDecoration(),
-                      child: Column(
-                        children: [
-                          RadioListTile<String>(
-                            value: 'Cash on Delivery',
-                            groupValue: selectedPaymentMethod,
-                            activeColor: AppTheme.blue,
-                            title: const Text(
-                              'Cash on Delivery',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                                color: AppTheme.navy,
+                      child: RadioGroup<String>(
+                        groupValue: selectedPaymentMethod,
+                        onChanged: (value) {
+                          if (value != null) {
+                            setSheetState(() => selectedPaymentMethod = value);
+                          }
+                        },
+                        child: const Column(
+                          children: [
+                            RadioListTile<String>(
+                              value: 'Cash on Delivery',
+                              activeColor: AppTheme.blue,
+                              title: Text(
+                                'Cash on Delivery',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                  color: AppTheme.navy,
+                                ),
+                              ),
+                              secondary: Icon(
+                                Icons.payments_outlined,
+                                color: AppTheme.blue,
                               ),
                             ),
-                            secondary: const Icon(
-                              Icons.payments_outlined,
-                              color: AppTheme.blue,
+
+                            Divider(
+                              height: 1,
+                              indent: 16,
+                              endIndent: 16,
                             ),
-                            onChanged: (value) {
-                              if (value != null) {
-                                setSheetState(() {
-                                  selectedPaymentMethod = value;
-                                });
-                              }
-                            },
-                          ),
 
-                          const Divider(
-                            height: 1,
-                            indent: 16,
-                            endIndent: 16,
-                          ),
-
-                          RadioListTile<String>(
-                            value: 'Online Payment',
-                            groupValue: selectedPaymentMethod,
-                            activeColor: AppTheme.blue,
-                            title: const Text(
-                              'Online Payment',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                                color: AppTheme.navy,
+                            RadioListTile<String>(
+                              value: 'Online Payment',
+                              activeColor: AppTheme.blue,
+                              title: Text(
+                                'Online Payment',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                  color: AppTheme.navy,
+                                ),
+                              ),
+                              secondary: Icon(
+                                Icons.account_balance_outlined,
+                                color: AppTheme.textMuted,
                               ),
                             ),
-                            secondary: const Icon(
-                              Icons.account_balance_outlined,
-                              color: AppTheme.textMuted,
-                            ),
-                            onChanged: (value) {
-                              if (value != null) {
-                                setSheetState(() {
-                                  selectedPaymentMethod = value;
-                                });
-                              }
-                            },
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
 
                     const SizedBox(height: 22),
 
                     // Total
-                    Row(
-                      mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
+                    OverflowBar(
+                      alignment: MainAxisAlignment.spaceBetween,
+                      spacing: 8,
                       children: [
-                        const Expanded(
-                          child: Text(
-                            'Total Amount',
+                        const Text('Total Amount',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w900,
                               color: AppTheme.navy,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
+                            ),
                         FittedBox(
                           child: Text(
                             'Rs ${grandTotal.toStringAsFixed(0)}',
@@ -284,7 +270,6 @@ class _CartScreenState extends State<CartScreen> {
                     // Place order
                     SizedBox(
                       width: double.infinity,
-                      height: 52,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.blue,
@@ -359,7 +344,7 @@ class _CartScreenState extends State<CartScreen> {
           height: 28,
           decoration: BoxDecoration(
             color: isDone
-                ? const Color(0xFFEFF6FF)
+                ? const Color(0xFFE7F4F1)
                 : AppTheme.surfaceElevated,
             shape: BoxShape.circle,
             border: Border.all(
@@ -696,7 +681,8 @@ class _CartScreenState extends State<CartScreen> {
                 const SizedBox(height: 7),
 
                 // Quantity controls
-                Row(
+                Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     _quantityButton(
                       icon: Icons.remove,
@@ -709,15 +695,15 @@ class _CartScreenState extends State<CartScreen> {
                     ),
 
                     Container(
-                      width: 36,
-                      height: 26,
-                      alignment: Alignment.center,
+                      constraints: const BoxConstraints(minWidth: 36, minHeight: 26),
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF1F5FA),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         '${item.quantity}',
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
@@ -815,7 +801,7 @@ class _CartScreenState extends State<CartScreen> {
         ),
         decoration: BoxDecoration(
           color: selected
-              ? const Color(0xFFEFF6FF)
+              ? const Color(0xFFE7F4F1)
               : Colors.white,
           borderRadius: BorderRadius.circular(12),
         ),
@@ -1052,10 +1038,10 @@ class _CartScreenState extends State<CartScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: const Color(0xFFE7F4F1),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: const Color(0xFFBFDBFE),
+                            color: const Color(0xFFB7DFD9),
                           ),
                         ),
                         child: Row(
@@ -1304,7 +1290,6 @@ class _CartScreenState extends State<CartScreen> {
               ),
               child: SizedBox(
                 width: double.infinity,
-                height: 50,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.blue,
@@ -1350,7 +1335,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildEmptyCart() {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

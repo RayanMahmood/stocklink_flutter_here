@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import 'package:provider/provider.dart';
 import '../../theme/app_theme.dart';
@@ -253,7 +253,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFEFF6FF),
+                                color: const Color(0xFFE7F4F1),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(color: AppTheme.blue.withValues(alpha: 0.3)),
                               ),

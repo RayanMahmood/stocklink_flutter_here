@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 
@@ -44,18 +44,12 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
       'subtitle': 'Deliver orders & cargo',
       'icon': Icons.local_shipping_rounded,
     },
-    {
-      'id': 'admin',
-      'title': 'Administrator',
-      'subtitle': 'Manage platform & users',
-      'icon': Icons.admin_panel_settings_rounded,
-    },
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -78,7 +72,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                   height: 110,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: AppTheme.surfaceElevated,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Center(

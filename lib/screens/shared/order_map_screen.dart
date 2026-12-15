@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
+import '../../widgets/responsive_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:latlong2/latlong.dart';
@@ -62,8 +63,9 @@ class _OrderMapScreenState extends State<OrderMapScreen> {
     if (profile == null) return;
     final order = widget.order;
     if (order != null) {
-      if (_canRead(profile, order))
+      if (_canRead(profile, order)) {
         _orderUpdates = _service.watchOrder(order.id);
+      }
       return;
     }
     _deliveries = profile.role == 'transporter' || profile.role == 'admin'
@@ -133,13 +135,15 @@ class _OrderMapScreenState extends State<OrderMapScreen> {
           if (snapshot.hasError) {
             return const Center(child: Text('Could not load delivery orders.'));
           }
-          if (!snapshot.hasData)
+          if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
+          }
           final orders = snapshot.data!
               .where((order) => order.fulfillment == 'delivery')
               .toList();
-          if (orders.isEmpty)
+          if (orders.isEmpty) {
             return const Center(child: Text('No delivery orders yet.'));
+          }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: orders.length,
@@ -230,7 +234,9 @@ class _DeliveryDetailsState extends State<_DeliveryDetails> {
     final number = _order.buyerPhone.replaceAll(RegExp(r'[^\d+]'), '');
     try {
       if (number.isNotEmpty &&
-          await launchUrl(Uri(scheme: 'tel', path: number))) return;
+          await launchUrl(Uri(scheme: 'tel', path: number))) {
+        return;
+      }
     } catch (_) {
       // Some devices do not provide a phone app.
     }
@@ -361,9 +367,8 @@ class _DeliveryDetailsState extends State<_DeliveryDetails> {
           },
         ),
         const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        CardActions(
+          minimumWidth: 215,
           children: [
             if (address.isNotEmpty)
               OutlinedButton.icon(
@@ -392,12 +397,6 @@ class _DeliveryDetailsState extends State<_DeliveryDetails> {
                 icon: const Icon(Icons.call_outlined),
                 label: const Text('Call receiver'),
               ),
-            DeliveryProgressActions(
-              order: _order,
-              isBuyer: widget.isBuyer,
-              isDriver: widget.driverUid != null,
-              service: widget.service,
-            ),
             if (widget.canReportFraud)
               OutlinedButton.icon(
                 onPressed: () => showConductReportDialog(
@@ -410,6 +409,16 @@ class _DeliveryDetailsState extends State<_DeliveryDetails> {
               ),
           ],
         ),
+        if (DeliveryProgressActions.canShow(_order) &&
+            (widget.isBuyer || widget.driverUid != null)) ...[
+          const SizedBox(height: 8),
+          DeliveryProgressActions(
+            order: _order,
+            isBuyer: widget.isBuyer,
+            isDriver: widget.driverUid != null,
+            service: widget.service,
+          ),
+        ],
       ],
     );
   }

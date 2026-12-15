@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../shared/conduct_reports_screen.dart';
 import '../../widgets/responsive_layout.dart';
@@ -172,10 +172,13 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                     // 1. LOW STOCK WARNING
                     // ==========================================
 
-                    OutlinedButton.icon(
-                      onPressed: () => openDemeritAccount(context),
-                      icon: const Icon(Icons.flag_outlined),
-                      label: const Text('Demerits and submitted reports'),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => openDemeritAccount(context),
+                        icon: const Icon(Icons.flag_outlined),
+                        label: const Text('Demerits and submitted reports'),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     if (lowStockItems.isNotEmpty) ...[
@@ -575,16 +578,16 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                   constraints: const BoxConstraints(
                     minHeight: 8,
                   ),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
                       colors: [
-                        Color(0xFF246BFD),
-                        Color(0xFF76B5F5),
+                        Color(0xFF006D69),
+                        Color(0xFF14465A),
                       ],
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
                     ),
-                    borderRadius: const BorderRadius.vertical(
+                    borderRadius: BorderRadius.vertical(
                       top: Radius.circular(5),
                     ),
                   ),
@@ -791,7 +794,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
             height: 54,
             width: 54,
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF3FF),
+              color: const Color(0xFFE7F4F1),
               shape: BoxShape.circle,
               border: Border.all(
                 color: AppTheme.teal,
@@ -1020,18 +1023,16 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
       String action,
       VoidCallback onTap,
       ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return OverflowBar(
+      alignment: MainAxisAlignment.spaceBetween,
+      spacing: 8,
       children: [
-        Expanded(
-          child: Text(
-            title,
+        Text(title,
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w900,
               color: AppTheme.navy,
             ),
-          ),
         ),
 
         TextButton(
@@ -1040,15 +1041,15 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
             padding: const EdgeInsets.symmetric(horizontal: 5),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                action,
+              Flexible(child: Text(action,
                 style: const TextStyle(
                   color: AppTheme.blue,
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                 ),
-              ),
+              )),
               const SizedBox(width: 3),
               const Icon(
                 Icons.chevron_right_rounded,

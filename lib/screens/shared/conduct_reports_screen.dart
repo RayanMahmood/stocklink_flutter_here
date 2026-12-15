@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import 'package:provider/provider.dart';
 
@@ -74,10 +74,12 @@ Future<void> showConductReportDialog(
                 await service.submit(orderId: orderId, kind: kind, reason: reason);
                 if (dialog.mounted) Navigator.pop(dialog, true);
               } catch (failure) {
-                if (dialog.mounted) update(() {
+                if (dialog.mounted) {
+                  update(() {
                   saving = false;
                   error = 'Could not submit: $failure';
                 });
+                }
               }
             },
             child: Text(saving ? 'Submitting…' : 'Submit for review'),
@@ -246,10 +248,12 @@ class _ConductReviewScreenState extends State<ConductReviewScreen> {
                   await _service.review(report, points: points, note: note);
                   if (dialog.mounted) Navigator.pop(dialog, true);
                 } catch (failure) {
-                  if (dialog.mounted) update(() {
+                  if (dialog.mounted) {
+                    update(() {
                     saving = false;
                     error = 'Could not save: $failure';
                   });
+                  }
                 }
               },
               child: Text(saving ? 'Saving…' : 'Record decision'),
@@ -287,10 +291,12 @@ class _ConductReviewScreenState extends State<ConductReviewScreen> {
               );
               if (dialog.mounted) Navigator.pop(dialog);
             } catch (failure) {
-              if (dialog.mounted) update(() {
+              if (dialog.mounted) {
+                update(() {
                 saving = false;
                 error = 'Could not save: $failure';
               });
+              }
             }
           }
           return AlertDialog(

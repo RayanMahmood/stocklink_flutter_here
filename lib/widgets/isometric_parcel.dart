@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Decorative isometric parcel for dashboard headers.
 class IsometricParcel extends StatelessWidget {

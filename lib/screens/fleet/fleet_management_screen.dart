@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -34,6 +34,7 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
     String success,
   ) async {
     if (!_pendingDialogs.add(dialog)) return;
+    void finish() => _pendingDialogs.remove(dialog);
     try {
       await operation();
       if (dialog.mounted && ModalRoute.of(dialog)?.isCurrent == true) {
@@ -48,7 +49,7 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
         );
       }
     } finally {
-      _pendingDialogs.remove(dialog);
+      finish();
     }
   }
 
@@ -398,7 +399,7 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: const Color(0xFFF2F7F7),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
@@ -829,7 +830,7 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  value: selectedType,
+                  initialValue: selectedType,
                   decoration: const InputDecoration(labelText: 'Vehicle Category'),
                   items: ['Truck', 'Van', 'Pickup', 'Heavy Cargo', 'Motorcycle']
                       .map((t) => DropdownMenuItem(value: t, child: Text(t)))
@@ -913,7 +914,7 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
               children: [
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  value: ['available', 'in_transit', 'maintenance', 'idle']
+                  initialValue: ['available', 'in_transit', 'maintenance', 'idle']
                           .contains(selectedStatus.toLowerCase())
                       ? selectedStatus.toLowerCase()
                       : 'available',
@@ -1085,7 +1086,7 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                   children: [
                     DropdownButtonFormField<String>(
                       isExpanded: true,
-                      value: selectedVehicleId,
+                      initialValue: selectedVehicleId,
                       decoration: const InputDecoration(labelText: 'Select Vehicle'),
                       items: vehicles.map((v) {
                         return DropdownMenuItem(
@@ -1107,7 +1108,7 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
                       isExpanded: true,
-                      value: selectedServiceType,
+                      initialValue: selectedServiceType,
                       decoration: const InputDecoration(labelText: 'Service Type'),
                       items: [
                         'Oil Change',

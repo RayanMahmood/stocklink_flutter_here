@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/market_order.dart';
 
@@ -143,7 +143,7 @@ class _ReceivedRatingsState extends State<ReceivedRatings> {
         builder: (context, snapshot) {
           final ratings = snapshot.data?.docs ?? [];
           final total = ratings.fold<int>(
-              0, (sum, rating) => sum + (rating.data()['stars'] as int));
+              0, (total, rating) => total + (rating.data()['stars'] as int));
           final summary = snapshot.hasError
               ? 'Could not load ratings.'
               : !snapshot.hasData

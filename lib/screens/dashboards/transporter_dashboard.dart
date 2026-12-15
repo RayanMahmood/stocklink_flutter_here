@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
+import '../../widgets/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -151,15 +152,20 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          FilledButton.icon(
-                            onPressed: () => _openDeliveries(context),
-                            icon: const StockLinkIconTile(icon: Icons.local_shipping_rounded, size: 26),
-                            label: const Text('Manage deliveries'),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: () => openDemeritAccount(context),
-                            icon: const Icon(Icons.shield_outlined),
-                            label: const Text('View demerits and reports'),
+                          CardActions(
+                            minimumWidth: 236,
+                            children: [
+                              FilledButton.icon(
+                                onPressed: () => _openDeliveries(context),
+                                icon: const StockLinkIconTile(icon: Icons.local_shipping_rounded, size: 26),
+                                label: const Text('Manage deliveries'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () => openDemeritAccount(context),
+                                icon: const Icon(Icons.shield_outlined),
+                                label: const Text('View demerits and reports'),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 16),
 
@@ -476,14 +482,13 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
                                     const SizedBox(height: 14),
 
                                     // Call Receiver & Map Action Row
-                                    Row(
+                                    CardActions(
                                       children: [
-                                        Expanded(
-                                          child: ElevatedButton.icon(
+                                        ElevatedButton.icon(
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: AppTheme.success,
                                               minimumSize:
-                                                  const Size.fromHeight(42),
+                                                  const Size(48, 48),
                                             ),
                                             onPressed: () => _callReceiver(
                                                 context, order.buyerPhone),
@@ -495,14 +500,11 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
                                                     fontWeight:
                                                         FontWeight.bold)),
                                           ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: ElevatedButton.icon(
+                                        ElevatedButton.icon(
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: AppTheme.purple,
                                               minimumSize:
-                                                  const Size.fromHeight(42),
+                                                  const Size(48, 48),
                                             ),
                                             onPressed: () {
                                               Navigator.push(
@@ -524,7 +526,6 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
                                                     fontWeight:
                                                         FontWeight.bold)),
                                           ),
-                                        ),
                                       ],
                                     ),
                                   ],

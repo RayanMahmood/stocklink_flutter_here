@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
+import '../../widgets/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -47,8 +48,9 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
     setState(() {});
     try {
       await _service.claimDelivery(order.id);
-      if (mounted)
+      if (mounted) {
         _message('Delivery accepted. See Assigned for pickup details.');
+      }
     } catch (error) {
       if (mounted) _message('Unable to accept delivery: $error');
     } finally {
@@ -80,27 +82,36 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const StockLinkScreenTitle('Deliveries', icon: Icons.local_shipping_rounded),
-          bottom: const TabBar(tabs: [
-            Tab(text: 'Available'),
-            Tab(text: 'Assigned'),
-          ]),
-        ),
-        body: _uid == null
-            ? const Center(
-                child: Text('Sign in as a transporter to view deliveries.'),
-              )
-            : TabBarView(children: [
-                if (_available case final stream?)
-                  _deliveryList(stream, available: true)
-                else
-                  const EmptyState(
-                    icon: Icons.local_shipping_outlined,
-                    title: 'Approval required',
-                    message: 'Approved transporters can accept deliveries.',
-                  ),
-                _deliveryList(_orders!, available: false),
+          title: const StockLinkScreenTitle('Deliveries',
+              icon: Icons.local_shipping_rounded),
+          bottom: TabBar(
+              isScrollable: MediaQuery.textScalerOf(context).scale(14) > 18,
+              tabAlignment: MediaQuery.textScalerOf(context).scale(14) > 18
+                  ? TabAlignment.center
+                  : TabAlignment.fill,
+              tabs: const [
+                Tab(text: 'Available'),
+                Tab(text: 'Assigned'),
               ]),
+        ),
+        body: SafeArea(
+          top: false,
+          child: _uid == null
+              ? const Center(
+                  child: Text('Sign in as a transporter to view deliveries.'),
+                )
+              : TabBarView(children: [
+                  if (_available case final stream?)
+                    _deliveryList(stream, available: true)
+                  else
+                    const EmptyState(
+                      icon: Icons.local_shipping_outlined,
+                      title: 'Approval required',
+                      message: 'Approved transporters can accept deliveries.',
+                    ),
+                  _deliveryList(_orders!, available: false),
+                ]),
+        ),
       ),
     );
   }
@@ -149,7 +160,7 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
             );
           }
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(phoneGutter(context)),
             itemCount: orders.length,
             itemBuilder: (context, index) =>
                 _orderCard(orders[index], available: available),
@@ -205,19 +216,14 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
               ].where((value) => value.isNotEmpty).join('\n')),
             ),
             const Divider(),
-            Text('Delivery fee ${Formatters.money(order.deliveryCharge)}',
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 12),
-            if (available)
-              FilledButton(
-                onPressed:
-                    _saving.contains(order.id) ? null : () => _claim(order),
-                child: const Text('Accept delivery'),
-              ),
-            if (!available)
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+            DeliveryFeeRow(
+              fee: Formatters.money(order.deliveryCharge),
+              available: available,
+              onAccept: _saving.contains(order.id) ? null : () => _claim(order),
+            ),
+            if (!available) ...[
+              const SizedBox(height: 12),
+              CardActions(
                 children: [
                   if (order.isDispatched && order.buyerPhone.trim().isNotEmpty)
                     OutlinedButton.icon(
@@ -237,17 +243,57 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
                     icon: const Icon(Icons.map_outlined),
                     label: const Text('Delivery details'),
                   ),
-                  DeliveryProgressActions(
-                    key: ValueKey(order.id),
-                    order: order,
-                    isBuyer: false,
-                    isDriver: true,
-                    service: _service,
-                  ),
                 ],
               ),
+              if (DeliveryProgressActions.canShow(order)) ...[
+                const SizedBox(height: 8),
+                DeliveryProgressActions(
+                  key: ValueKey(order.id),
+                  order: order,
+                  isBuyer: false,
+                  isDriver: true,
+                  service: _service,
+                ),
+              ],
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class DeliveryFeeRow extends StatelessWidget {
+  const DeliveryFeeRow({
+    super.key,
+    required this.fee,
+    required this.available,
+    required this.onAccept,
+  });
+
+  final String fee;
+  final bool available;
+  final VoidCallback? onAccept;
+
+  @override
+  Widget build(BuildContext context) {
+    final amount = Text('Delivery fee $fee',
+        style: Theme.of(context).textTheme.titleSmall);
+    if (!available) return amount;
+    return SizedBox(
+      width: double.infinity,
+      child: OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowAlignment: OverflowBarAlignment.end,
+        spacing: 12,
+        overflowSpacing: 8,
+        children: [
+          amount,
+          FilledButton(
+            onPressed: onAccept,
+            child: const Text('Accept delivery'),
+          ),
+        ],
       ),
     );
   }

@@ -19,7 +19,6 @@ class SessionStorageService {
   /// Save login details & active session parameters.
   Future<void> saveLoginSession({
     required String email,
-    required String password,
     bool rememberMe = true,
     String? role,
     int sessionDurationDays = 30,
@@ -30,7 +29,7 @@ class SessionStorageService {
 
       if (rememberMe) {
         await prefs.setString(_keySavedEmail, email.trim());
-        await prefs.setString(_keySavedPassword, password);
+        await prefs.remove(_keySavedPassword);
         await prefs.setInt(_keyLastLoginTimestamp, DateTime.now().millisecondsSinceEpoch);
         await prefs.setInt(_keySessionDurationDays, sessionDurationDays);
         if (role != null) {
@@ -68,20 +67,11 @@ class SessionStorageService {
     }
   }
 
-  /// Get saved login password.
-  Future<String?> getSavedPassword() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(_keySavedPassword);
-    } catch (e) {
-      return null;
-    }
-  }
-
   /// Check if the stored session is still valid (not expired beyond session duration).
   Future<bool> isSessionValid() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_keySavedPassword);
       final rememberMe = prefs.getBool(_keyRememberMe) ?? false;
       if (!rememberMe) return false;
 

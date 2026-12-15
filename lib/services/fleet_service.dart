@@ -138,8 +138,9 @@ class FleetService {
     final ref = _vehicles.doc(vehicleId);
     await _db.runTransaction((tx) async {
       final vehicle = await _readVehicle(tx, ref);
-      if (vehicle.isInTransit)
+      if (vehicle.isInTransit) {
         throw StateError('End transit before removing the driver.');
+      }
       if (vehicle.assignedDriverUid.isEmpty) return;
       final driver = await _readOtherDriver(tx, vehicle, '');
       if (driver?.data()?['fleetVehicleId'] == vehicleId) {
@@ -190,8 +191,9 @@ class FleetService {
     final logRef = _maintenance.doc();
     await _db.runTransaction((tx) async {
       final vehicle = await _readVehicle(tx, ref);
-      if (vehicle.isInTransit)
+      if (vehicle.isInTransit) {
         throw StateError('End transit before logging maintenance.');
+      }
       tx.set(logRef, {...log.toMap(), 'vehiclePlate': vehicle.plateNumber});
       tx.update(ref, {
         'status': 'maintenance',

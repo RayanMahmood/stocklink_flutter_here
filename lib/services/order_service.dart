@@ -180,7 +180,7 @@ class OrderService {
     for (final item in items) {
       if (item.quantity <= 0) throw StateError('Enter a valid item quantity.');
       sellerItems.putIfAbsent(item.product.sellerId, () => []).add(item);
-      quantities.update(item.product.id, (count) => count + item.quantity,
+      quantities.update(item.product.id, (quantity) => quantity + item.quantity,
           ifAbsent: () => item.quantity);
     }
     final products = {
@@ -225,7 +225,7 @@ class OrderService {
       for (final entry in sellerItems.entries) {
         final order = orders[entry.key]!;
         final lines = entry.value;
-        final subtotal = lines.fold<double>(0, (sum, item) => sum + item.subtotal);
+        final subtotal = lines.fold<double>(0, (total, item) => total + item.subtotal);
         final sellerName = current[lines.first.product.id]!.sellerName;
         tx.set(order, {
           'buyerId': buyer.uid,

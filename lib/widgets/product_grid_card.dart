@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import '../models/models.dart';
@@ -55,7 +55,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
             },
             borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding: const EdgeInsets.all(14.0),
+              padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 360 ? 9 : 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -119,7 +119,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
+                            color: const Color(0xFFE7F4F1),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -139,7 +139,9 @@ class _ProductGridCardState extends State<ProductGridCard> {
                           canAdd
                               ? '${product.stockCount} in stock'
                               : 'Unavailable',
-                          textAlign: TextAlign.end,
+                          maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
                           style: const TextStyle(
                             fontSize: 10.5,
                             color: AppTheme.textMuted,

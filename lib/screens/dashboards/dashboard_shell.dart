@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -29,33 +29,11 @@ class DashboardShell extends StatelessWidget {
     final role = profile?.role ?? 'shopkeeper';
     final isTransporter = role == 'transporter';
 
-    final LinearGradient headerGradient = switch (role) {
-      'wholesaler' => const LinearGradient(
-          colors: [Color(0xFF0F172A), Color(0xFF1E3A8A), Color(0xFF2563EB)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      'company' => const LinearGradient(
-          colors: [Color(0xFF0F766E), Color(0xFF0D9488), Color(0xFF2563EB)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      'transporter' => const LinearGradient(
-          colors: [Color(0xFF5B21B6), Color(0xFF7C3AED), Color(0xFF2563EB)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      'admin' => const LinearGradient(
-          colors: [Color(0xFF0F172A), Color(0xFF334155), Color(0xFF2563EB)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      _ => const LinearGradient(
-          colors: [Color(0xFF1D4ED8), Color(0xFF2563EB), Color(0xFF0EA5E9)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-    };
+    const headerGradient = LinearGradient(
+      colors: [AppTheme.navy, AppTheme.teal],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
 
     return Scaffold(
       appBar: AppBar(

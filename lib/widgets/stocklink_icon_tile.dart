@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StockLinkIconTile extends StatelessWidget {
   const StockLinkIconTile({
@@ -28,9 +28,9 @@ class StockLinkIconTile extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               stops: [0, 0.66, 1],
-              colors: [Color(0xFF175899), Color(0xFF0A2C55), Color(0xFF061C36)],
+              colors: [Color(0xFF006D69), Color(0xFF14465A), Color(0xFF102D46)],
             ),
-            border: Border.all(color: const Color(0xFF235685)),
+            border: Border.all(color: const Color(0xFF00766F)),
             boxShadow: const [
               BoxShadow(
                   color: Color(0x29213355),

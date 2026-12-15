@@ -1,7 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../widgets/responsive_layout.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 
 import '../../theme/app_theme.dart';
@@ -36,6 +37,7 @@ class _AdminDashboardState extends State<AdminDashboard>
   final DemeritService _demeritService = DemeritService();
   final FleetService _fleetService = FleetService();
 
+  final _searchController = TextEditingController();
   String _searchQuery = '';
   String _roleFilter = 'All';
   String _cityFilter = 'All';
@@ -47,10 +49,10 @@ class _AdminDashboardState extends State<AdminDashboard>
   bool _refreshingCloudAccess = false;
   String _auditQuery = '';
 
-  static const Color _background = Color(0xFFF4F7FC);
-  static const Color _navy = Color(0xFF142B4A);
-  static const Color _blue = Color(0xFF246BFD);
-  static const Color _teal = Color(0xFF19A7A1);
+  static const Color _background = Color(0xFFF2F7F7);
+  static const Color _navy = Color(0xFF102D46);
+  static const Color _blue = Color(0xFF006D69);
+  static const Color _teal = Color(0xFF00766F);
   static const Color _border = Color(0xFFE7ECF4);
 
   @override
@@ -124,6 +126,7 @@ class _AdminDashboardState extends State<AdminDashboard>
 
   @override
   void dispose() {
+    _searchController.dispose();
     _tabController.dispose();
     super.dispose();
   }
@@ -220,6 +223,24 @@ class _AdminDashboardState extends State<AdminDashboard>
     required Color color,
     String? subtitle,
   }) {
+    final compact = MediaQuery.sizeOf(context).width < 560;
+    if (compact) {
+      return _pageCard(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 21),
+            const SizedBox(height: 4),
+            Text(value, textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: _navy)),
+            Text(title, textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.textMuted)),
+            if (subtitle != null) Text(subtitle, textAlign: TextAlign.center),
+          ],
+        ),
+      );
+    }
     return _pageCard(
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -283,38 +304,10 @@ class _AdminDashboardState extends State<AdminDashboard>
   }
 
   Widget _responsiveStatCards(List<Widget> cards) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth >= 760) {
-          return Row(
-            children: [
-              for (var i = 0; i < cards.length; i++) ...[
-                if (i > 0) const SizedBox(width: 9),
-                Expanded(child: cards[i]),
-              ],
-            ],
-          );
-        }
-
-        final cardWidth = (constraints.maxWidth - 12) / (cards.length > 2 ? 2.25 : cards.length);
-
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            children: [
-              for (var i = 0; i < cards.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                SizedBox(
-                  width: cardWidth.clamp(145.0, 220.0),
-                  child: cards[i],
-                ),
-              ],
-            ],
-          ),
-        );
-      },
-    );
+    if (cards.length == 3) {
+      return EqualWidthStrip(minimumWidth: 90, children: cards);
+    }
+    return ResponsiveTiles(minimumTileWidth: 140, children: cards);
   }
 
   Widget _statusBadge(String status) {
@@ -489,9 +482,9 @@ class _AdminDashboardState extends State<AdminDashboard>
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFF10243F),
-            Color(0xFF173D69),
-            Color(0xFF246BFD),
+            Color(0xFF102D46),
+            Color(0xFF14465A),
+            Color(0xFF006D69),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -594,11 +587,11 @@ class _AdminDashboardState extends State<AdminDashboard>
                     color: Colors.white.withValues(alpha: .18),
                   ),
                 ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.circle,
+                child: const Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Icon(
+                    Icons.circle,
                       size: 8,
                       color: Color(0xFF5DF2B1),
                     ),
@@ -1035,10 +1028,7 @@ class _AdminDashboardState extends State<AdminDashboard>
 
     showDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-        ),
+      builder: (dialogContext) => AccountAuditDialog(
         title: Row(
           children: [
             const Icon(Icons.verified_user_rounded, color: _blue),
@@ -1069,133 +1059,123 @@ class _AdminDashboardState extends State<AdminDashboard>
             ),
           ],
         ),
-        content: SizedBox(
-          width: MediaQuery.of(dialogContext).size.width * 0.82,
-          height: MediaQuery.of(dialogContext).size.height * 0.58,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _statusBadge(user.approvalStatus),
+            const SizedBox(height: 13),
+            if ((user.approvalStatus == 'rejected' ||
+                user.approvalStatus == 'blocked') &&
+                user.rejectionReason.isNotEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 15),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  'Reason: ${user.rejectionReason}',
+                  style: const TextStyle(
+                    color: Color(0xFFB91C1C),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            const Text(
+              'Business & Contact Information',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: _navy,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _buildDetailRow('Owner Name', user.displayName),
+            _buildDetailRow('Business Name', user.businessName),
+            _buildDetailRow('Email Address', user.email),
+            _buildDetailRow('Phone Number', user.phone),
+            _buildDetailRow('Registered City', user.city),
+            _buildDetailRow('Role', user.role.toUpperCase()),
+            if (user.vehicleNumber.isNotEmpty)
+              _buildDetailRow('Vehicle Number', user.vehicleNumber),
+            if (user.vehicleModel.isNotEmpty)
+              _buildDetailRow('Vehicle Model', user.vehicleModel),
+            const Divider(height: 25),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _statusBadge(user.approvalStatus),
-                const SizedBox(height: 13),
-                if ((user.approvalStatus == 'rejected' ||
-                    user.approvalStatus == 'blocked') &&
-                    user.rejectionReason.isNotEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    margin: const EdgeInsets.only(bottom: 15),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF2F2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      'Reason: ${user.rejectionReason}',
-                      style: const TextStyle(
-                        color: Color(0xFFB91C1C),
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                const Text(
-                  'Business & Contact Information',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    color: _navy,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _buildDetailRow('Owner Name', user.displayName),
-                _buildDetailRow('Business Name', user.businessName),
-                _buildDetailRow('Email Address', user.email),
-                _buildDetailRow('Phone Number', user.phone),
-                _buildDetailRow('Registered City', user.city),
-                _buildDetailRow('Role', user.role.toUpperCase()),
-                if (user.vehicleNumber.isNotEmpty)
-                  _buildDetailRow('Vehicle Number', user.vehicleNumber),
-                if (user.vehicleModel.isNotEmpty)
-                  _buildDetailRow('Vehicle Model', user.vehicleModel),
-                const Divider(height: 25),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Verification Documents',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          color: _navy,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${docs.length} files',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: _blue,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (docs.isEmpty)
-                  const Text(
-                    'No verification documents uploaded.',
+                const Expanded(
+                  child: Text(
+                    'Verification Documents',
                     style: TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 12,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      color: _navy,
                     ),
                   ),
-                ...docs.map(
-                      (doc) => Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: _background,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _border),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.description_rounded,
-                          color: _blue,
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            doc['name']!,
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        TextButton.icon(
-                          onPressed: () => _showDocumentPreview(
-                            doc['name']!,
-                            doc['url']!,
-                          ),
-                          icon: const Icon(Icons.visibility_rounded, size: 15),
-                          label: const Text('Preview'),
-                        ),
-                      ],
-                    ),
+                ),
+                Text(
+                  '${docs.length} files',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: _blue,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 10),
+            if (docs.isEmpty)
+              const Text(
+                'No verification documents uploaded.',
+                style: TextStyle(
+                  color: AppTheme.textMuted,
+                  fontSize: 12,
+                ),
+              ),
+            ...docs.map(
+                  (doc) => Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: _background,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: _border),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.description_rounded,
+                      color: _blue,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        doc['name']!,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _showDocumentPreview(
+                        doc['name']!,
+                        doc['url']!,
+                      ),
+                      icon: const Icon(Icons.visibility_rounded, size: 15),
+                      label: const Text('Preview'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
-          ),
           if (user.approvalStatus != 'approved')
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
@@ -1314,34 +1294,25 @@ class _AdminDashboardState extends State<AdminDashboard>
   Widget _buildDetailRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 112,
-            child: Text(
-              label,
-              softWrap: true,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textMuted,
-              ),
-            ),
+      child: ResponsivePair(
+        minimumWidth: 280,
+        leadingWidth: 108,
+        leading: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textMuted,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              value.isEmpty ? 'Not provided' : value,
-              softWrap: true,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: _navy,
-              ),
-            ),
+        ),
+        trailing: Text(
+          value.isEmpty ? 'Not provided' : value,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: _navy,
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1405,7 +1376,7 @@ class _AdminDashboardState extends State<AdminDashboard>
         }).toList();
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(15, 8, 15, 40),
+          padding: EdgeInsets.symmetric(horizontal: phoneGutter(context)).copyWith(top: 8, bottom: 40),
           children: [
             _sectionHeading(
               'Applications & Users',
@@ -1444,10 +1415,10 @@ class _AdminDashboardState extends State<AdminDashboard>
               child: Column(
                 children: [
                   TextField(
-                    onChanged: (v) =>
-                        setState(() => _searchQuery = v.trim()),
+                    controller: _searchController,
+                    onChanged: (v) => setState(() => _searchQuery = v.trim()),
                     decoration: InputDecoration(
-                      hintText: 'Search business, owner or email...',
+                      hintText: 'Search accounts',
                       prefixIcon: const Icon(
                         Icons.search_rounded,
                         color: _blue,
@@ -1455,7 +1426,8 @@ class _AdminDashboardState extends State<AdminDashboard>
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
                         onPressed: () {
-                          setState(() => _searchQuery = '');
+                          _searchController.clear();
+                              setState(() => _searchQuery = '');
                         },
                         icon: const Icon(Icons.close_rounded),
                       )
@@ -1473,9 +1445,7 @@ class _AdminDashboardState extends State<AdminDashboard>
                     ),
                   ),
                   const SizedBox(height: 9),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
+                  EqualWidthStrip(
                       children: [
                         _filterDropdown(
                           label: 'Role',
@@ -1491,7 +1461,6 @@ class _AdminDashboardState extends State<AdminDashboard>
                           onChanged: (v) =>
                               setState(() => _roleFilter = v),
                         ),
-                        const SizedBox(width: 8),
                         _filterDropdown(
                           label: 'City',
                           value: _cityFilter,
@@ -1505,7 +1474,6 @@ class _AdminDashboardState extends State<AdminDashboard>
                           onChanged: (v) =>
                               setState(() => _cityFilter = v),
                         ),
-                        const SizedBox(width: 8),
                         _filterDropdown(
                           label: 'Status',
                           value: _statusFilter,
@@ -1520,12 +1488,13 @@ class _AdminDashboardState extends State<AdminDashboard>
                         ),
                       ],
                     ),
-                  ),
                 ],
               ),
             ),
             const SizedBox(height: 12),
-            Row(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowSpacing: 6,
               children: [
                 const Text(
                   'Registered Accounts',
@@ -1535,7 +1504,7 @@ class _AdminDashboardState extends State<AdminDashboard>
                     color: _navy,
                   ),
                 ),
-                const Spacer(),
+
                 _statusBadge('${filtered.length} RESULTS'),
               ],
             ),
@@ -1560,7 +1529,7 @@ class _AdminDashboardState extends State<AdminDashboard>
     required ValueChanged<String> onChanged,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: _background,
         borderRadius: BorderRadius.circular(11),
@@ -1569,7 +1538,24 @@ class _AdminDashboardState extends State<AdminDashboard>
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
-          isDense: true,
+          isExpanded: true,
+          iconSize: 18,
+          menuWidth: 180,
+          itemHeight: null,
+          selectedItemBuilder: (context) => [
+            for (final item in values)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: const TextStyle(color: AppTheme.textMuted)),
+                    Text(item, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ],
+                ),
+              ),
+          ],
           style: const TextStyle(
             color: _navy,
             fontSize: 11,
@@ -1579,7 +1565,7 @@ class _AdminDashboardState extends State<AdminDashboard>
               .map(
                 (item) => DropdownMenuItem(
               value: item,
-              child: Text('$label: $item'),
+              child: Text(item),
             ),
           )
               .toList(),
@@ -1608,56 +1594,58 @@ class _AdminDashboardState extends State<AdminDashboard>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 45,
-                  width: 45,
-                  decoration: BoxDecoration(
-                    color: _blue.withValues(alpha: .09),
-                    borderRadius: BorderRadius.circular(14),
+            ResponsivePair(
+              minimumWidth: 320,
+              leading: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 45,
+                    width: 45,
+                    decoration: BoxDecoration(
+                      color: _blue.withValues(alpha: .09),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.business_rounded,
+                      color: _blue,
+                      size: 23,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.business_rounded,
-                    color: _blue,
-                    size: 23,
-                  ),
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        user.businessName.isNotEmpty
-                            ? user.businessName
-                            : user.displayName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        softWrap: true,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          color: _navy,
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user.businessName.isNotEmpty
+                              ? user.businessName
+                              : user.displayName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: true,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                            color: _navy,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${user.role.toUpperCase()} • ${user.email}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        softWrap: true,
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          color: AppTheme.textMuted,
+                        const SizedBox(height: 4),
+                        Text(
+                          '${user.role.toUpperCase()} • ${user.email}',
+
+                          softWrap: true,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            color: AppTheme.textMuted,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                _statusBadge(user.approvalStatus),
-              ],
+                ],
+              ),
+              trailing: _statusBadge(user.approvalStatus),
             ),
             const SizedBox(height: 12),
             Container(
@@ -1689,9 +1677,8 @@ class _AdminDashboardState extends State<AdminDashboard>
               ),
             ],
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 7,
-              runSpacing: 7,
+            CardActions(
+              minimumWidth: 144,
               children: [
                 _outlineButton(
                   label: 'Audit & Documents',
@@ -1797,11 +1784,9 @@ class _AdminDashboardState extends State<AdminDashboard>
         final pending = docs.where((d) => (d.data() as Map)['status'] == 'PENDING_INVESTIGATION').length;
         final approved = docs.where((d) => (d.data() as Map)['status'] == 'RETURN_APPROVED').length;
 
-        return Padding(
+        return ListView(
           padding: const EdgeInsets.all(15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          children: [
               _sectionHeading(
                 'Returns & Fraud Investigation',
                 'Review return requests and open the fraud and conduct queue.',
@@ -1845,23 +1830,15 @@ class _AdminDashboardState extends State<AdminDashboard>
                 ),
               ),
               const SizedBox(height: 9),
-              Expanded(
-                child: docs.isEmpty
-                    ? _emptyState(
+              if (docs.isEmpty)
+                _emptyState(
                   'No return requests or disputes reported yet.',
                   Icons.assignment_turned_in_outlined,
                 )
-                    : ListView.builder(
-                  itemCount: docs.length,
-                  itemBuilder: (context, index) {
-                    final doc = docs[index];
-                    final data = doc.data() as Map<String, dynamic>;
-                    return _returnDocCard(doc.id, data);
-                  },
-                ),
-              ),
-            ],
-          ),
+              else
+                for (final doc in docs)
+                  _returnDocCard(doc.id, doc.data() as Map<String, dynamic>),
+          ],
         );
       },
     );
@@ -1983,25 +1960,20 @@ class _AdminDashboardState extends State<AdminDashboard>
             ),
             if (isPending) ...[
               const SizedBox(height: 12),
-              Row(
+              CardActions(
                 children: [
-                  Expanded(
-                    child: _primaryButton(
+                  _primaryButton(
                       label: 'Approve & +1 Demerit',
                       icon: Icons.check_rounded,
                       color: AppTheme.success,
                       onPressed: () => _approveDispute(docId, requestId, targetSupplier),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _primaryButton(
+                  _primaryButton(
                       label: 'Reject Claim',
                       icon: Icons.close_rounded,
                       color: AppTheme.error,
                       onPressed: () => _rejectDispute(docId, requestId),
                     ),
-                  ),
                 ],
               ),
             ] else if (isApproved) ...[
@@ -2098,7 +2070,7 @@ class _AdminDashboardState extends State<AdminDashboard>
         final eligible = users.where((u) => u.demeritPoints >= 5).length;
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(15, 8, 15, 40),
+          padding: EdgeInsets.symmetric(horizontal: phoneGutter(context)).copyWith(top: 8, bottom: 40),
           children: [
             _sectionHeading(
               'Demerit Points & Business Accounts',
@@ -2238,7 +2210,7 @@ class _AdminDashboardState extends State<AdminDashboard>
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: const Color(0xFFF2F7F7),
                       borderRadius: BorderRadius.circular(13),
                       border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
@@ -2431,8 +2403,8 @@ class _AdminDashboardState extends State<AdminDashboard>
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [
-                            Color(0xFF173D69),
-                            Color(0xFF246BFD),
+                            Color(0xFF14465A),
+                            Color(0xFF006D69),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -2562,75 +2534,72 @@ class _AdminDashboardState extends State<AdminDashboard>
                   ),
                 )
               else
-                ...vehicles.map((v) => Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: _pageCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                ...vehicles.map((v) => _pageCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const CircleAvatar(
+                            radius: 20,
+                            backgroundColor: Color(0xFFE7F4F1),
+                            child: Icon(
+                              Icons.local_shipping_rounded,
+                              color: _blue,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const CircleAvatar(
-                                  radius: 20,
-                                  backgroundColor: Color(0xFFEFF6FF),
-                                  child: Icon(
-                                    Icons.local_shipping_rounded,
-                                    color: _blue,
-                                    size: 20,
+                                Text(
+                                  '${v.plateNumber} (${v.vehicleModel})',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 14,
+                                    color: _navy,
                                   ),
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${v.plateNumber} (${v.vehicleModel})',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 14,
-                                          color: _navy,
-                                        ),
-                                      ),
-                                      Text(
-                                        'Driver: ${v.assignedDriverName.isNotEmpty ? v.assignedDriverName : "Unassigned"}',
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          color: AppTheme.textMuted,
-                                        ),
-                                      ),
-                                    ],
+                                Text(
+                                  'Driver: ${v.assignedDriverName.isNotEmpty ? v.assignedDriverName : "Unassigned"}',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppTheme.textMuted,
                                   ),
                                 ),
-                                _statusBadge(v.statusDisplay.toUpperCase()),
                               ],
                             ),
-                            const Divider(height: 20),
-                            _smallInfo(
-                              Icons.location_on_rounded,
-                              '${v.currentCity} (${v.currentLatitude.toStringAsFixed(3)}, ${v.currentLongitude.toStringAsFixed(3)})',
-                            ),
-                            const SizedBox(height: 6),
-                            _smallInfo(
-                              Icons.speed_rounded,
-                              'Speed: ${v.speedKmH.toStringAsFixed(0)} km/h • Fuel: ${v.fuelLevelPercent}%',
-                            ),
-                            if (v.assignedDriverUid.isNotEmpty) ...[
-                              const SizedBox(height: 12),
-                              SizedBox(
-                                width: double.infinity,
-                                child: _primaryButton(
-                                  label: 'ISSUE DRIVER PENALTY',
-                                  icon: Icons.gavel_rounded,
-                                  color: AppTheme.error,
-                                  onPressed: () => _confirmDriverPenaltyForVehicle(v),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                          ),
+                          _statusBadge(v.statusDisplay.toUpperCase()),
+                        ],
                       ),
-                    )),
+                      const Divider(height: 20),
+                      _smallInfo(
+                        Icons.location_on_rounded,
+                        '${v.currentCity} (${v.currentLatitude.toStringAsFixed(3)}, ${v.currentLongitude.toStringAsFixed(3)})',
+                      ),
+                      const SizedBox(height: 6),
+                      _smallInfo(
+                        Icons.speed_rounded,
+                        'Speed: ${v.speedKmH.toStringAsFixed(0)} km/h • Fuel: ${v.fuelLevelPercent}%',
+                      ),
+                      if (v.assignedDriverUid.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: _primaryButton(
+                            label: 'ISSUE DRIVER PENALTY',
+                            icon: Icons.gavel_rounded,
+                            color: AppTheme.error,
+                            onPressed: () => _confirmDriverPenaltyForVehicle(v),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                )),
             ],
           ),
         );
@@ -2848,6 +2817,73 @@ class _AdminDashboardState extends State<AdminDashboard>
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class AccountAuditDialog extends StatelessWidget {
+  const AccountAuditDialog({
+    super.key,
+    required this.title,
+    required this.content,
+    required this.actions,
+  });
+
+  final Widget title;
+  final Widget content;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      insetPadding: EdgeInsets.all(phoneGutter(context)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: title),
+                  if (actions.length.isEven)
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              content,
+              const SizedBox(height: 16),
+              ElevatedButtonTheme(
+                data: ElevatedButtonThemeData(
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                    minimumSize: const Size(48, 48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                child: CardActions(
+                  minimumWidth: 124,
+                  children: [
+                    if (actions.length.isOdd)
+                      OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Close'),
+                      ),
+                    ...actions,
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

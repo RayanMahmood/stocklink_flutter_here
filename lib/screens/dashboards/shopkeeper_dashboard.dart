@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../shared/orders_screen.dart';
 import 'package:provider/provider.dart';
@@ -104,10 +104,13 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Demerits & Conduct Report Action Button
-                    OutlinedButton.icon(
-                      onPressed: () => openDemeritAccount(context),
-                      icon: const Icon(Icons.shield_outlined, size: 18),
-                      label: const Text('Demerits & Submitted Reports'),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => openDemeritAccount(context),
+                        icon: const Icon(Icons.shield_outlined, size: 18),
+                        label: const Text('Demerits & Submitted Reports'),
+                      ),
                     ),
                     const SizedBox(height: 14),
 
@@ -299,7 +302,7 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppTheme.blue, AppTheme.cyan],
+          colors: [AppTheme.navy, AppTheme.teal],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -461,7 +464,7 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
               height: 42,
               width: 42,
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: const Color(0xFFE7F4F1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(Icons.receipt_long_rounded, color: AppTheme.blue, size: 22),
@@ -508,8 +511,8 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: AppTheme.cardDecoration(
-        color: const Color(0xFFEFF6FF),
-        borderColor: const Color(0xFFBFDBFE),
+        color: const Color(0xFFE7F4F1),
+        borderColor: const Color(0xFFB7DFD9),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

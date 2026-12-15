@@ -1,22 +1,22 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
   // Brand Color Tokens
-  static const Color navy = Color(0xFF122238);
-  static const Color blue = Color(0xFF2056C4);
-  static const Color blueDark = Color(0xFF1D4ED8);
-  static const Color teal = Color(0xFF0D9488);
-  static const Color cyan = Color(0xFF0EA5E9);
-  static const Color background = Color(0xFFF4F7FB);
+  static const Color navy = Color(0xFF102D46);
+  static const Color blue = Color(0xFF006D69);
+  static const Color blueDark = Color(0xFF10405B);
+  static const Color teal = Color(0xFF00766F);
+  static const Color cyan = Color(0xFF12877E);
+  static const Color background = Color(0xFFF2F7F7);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceElevated = Color(0xFFF1F5F9);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color textMuted = Color(0xFF526279);
+  static const Color surfaceElevated = Color(0xFFE7F4F1);
+  static const Color border = Color(0xFFCCDEDE);
+  static const Color textMuted = Color(0xFF486170);
   static const Color success = Color(0xFF10B981);
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFEF4444);
-  static const Color purple = Color(0xFF7C3AED);
+  static const Color purple = Color(0xFF265575);
 
   // Elevation BoxShadow Helper
   static List<BoxShadow> get cardShadow => const [
@@ -58,7 +58,7 @@ class AppTheme {
   }) {
     return BoxDecoration(
       gradient: LinearGradient(
-        colors: colors ?? [navy, blue, teal],
+        colors: colors ?? [navy, teal],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
@@ -125,7 +125,7 @@ class AppTheme {
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        shadowColor: Color(0x55122238),
+        shadowColor: Color(0x55102D46),
         elevation: 12,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -137,7 +137,13 @@ class AppTheme {
       colorScheme: ColorScheme.fromSeed(
         seedColor: blue,
         primary: blue,
-        secondary: teal,
+        secondary: navy,
+        primaryContainer: surfaceElevated,
+        onPrimaryContainer: navy,
+        secondaryContainer: const Color(0xFFC9EFE7),
+        onSecondaryContainer: navy,
+        outline: textMuted,
+        outlineVariant: border,
         surface: surface,
         onSurface: navy,
         error: error,
@@ -150,10 +156,18 @@ class AppTheme {
         titleMedium: TextStyle(fontWeight: FontWeight.w700),
         labelLarge: TextStyle(fontWeight: FontWeight.w700),
       ).apply(bodyColor: navy, displayColor: navy),
+      dividerTheme: const DividerThemeData(color: border, thickness: 1),
+      chipTheme: ChipThemeData(
+        selectedColor: surfaceElevated,
+        backgroundColor: surface,
+        checkmarkColor: teal,
+        side: const BorderSide(color: border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
       cardTheme: CardThemeData(
         color: surface,
         elevation: 2,
-        shadowColor: const Color(0x38254779),
+        shadowColor: const Color(0x14102D46),
         surfaceTintColor: Colors.transparent,
         margin: const EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(
@@ -180,7 +194,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 48),
-          shadowColor: const Color(0x66254779),
+          shadowColor: const Color(0x29102D46),
           elevation: 2,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
@@ -189,7 +203,7 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        shadowColor: const Color(0x66122238),
+        shadowColor: const Color(0x66102D46),
         elevation: 12,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       ),
@@ -201,7 +215,7 @@ class AppTheme {
       navigationBarTheme: const NavigationBarThemeData(
         height: 68,
         backgroundColor: surface,
-        indicatorColor: Color(0xFFDCE8FF),
+        indicatorColor: Color(0xFFC9EFE7),
         elevation: 0,
       ),
       appBarTheme: const AppBarTheme(
@@ -209,7 +223,7 @@ class AppTheme {
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 0,
-        iconTheme: IconThemeData(color: navy),
+        iconTheme: IconThemeData(color: blue),
         titleTextStyle: TextStyle(
           color: navy,
           fontSize: 18,
@@ -222,7 +236,7 @@ class AppTheme {
           backgroundColor: blue,
           foregroundColor: Colors.white,
           minimumSize: const Size(48, 52),
-          shadowColor: const Color(0x66254779),
+          shadowColor: const Color(0x29102D46),
           elevation: 2,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),

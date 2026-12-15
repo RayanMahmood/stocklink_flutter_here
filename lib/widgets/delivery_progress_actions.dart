@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../models/market_order.dart';
 import '../services/order_service.dart';
+import 'responsive_layout.dart';
 
 class DeliveryProgressActions extends StatefulWidget {
   const DeliveryProgressActions({
@@ -12,6 +13,11 @@ class DeliveryProgressActions extends StatefulWidget {
     required this.isDriver,
     required this.service,
   });
+
+  static bool canShow(MarketOrder order) =>
+      order.isDispatched &&
+      order.fulfillment == 'delivery' &&
+      order.transporterId.isNotEmpty;
 
   final MarketOrder order;
   final bool isBuyer;
@@ -129,9 +135,7 @@ class _DeliveryProgressActionsState extends State<DeliveryProgressActions> {
   @override
   Widget build(BuildContext context) {
     final order = widget.order;
-    if (!order.isDispatched ||
-        order.fulfillment != 'delivery' ||
-        order.transporterId.isEmpty) {
+    if (!DeliveryProgressActions.canShow(order)) {
       return const SizedBox.shrink();
     }
     final stage = order.deliveryStage;
@@ -141,9 +145,8 @@ class _DeliveryProgressActionsState extends State<DeliveryProgressActions> {
       'delivery_attempted' => ('Retry delivery', 'out_for_delivery'),
       _ => ('', ''),
     };
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    return CardActions(
+      minimumWidth: 210,
       children: [
         if (widget.isBuyer)
           OutlinedButton.icon(

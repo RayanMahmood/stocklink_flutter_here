@@ -1,11 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stocklink/screens/auth/login_screen.dart';
+import 'package:stocklink/screens/auth/register_screen.dart';
+import 'package:stocklink/theme/app_theme.dart';
+import 'package:stocklink/screens/dashboards/admin_dashboard.dart';
+import 'package:stocklink/screens/transporter/delivery_requests_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:stocklink/models/models.dart';
 import 'package:stocklink/providers/session_provider.dart';
 import 'package:stocklink/screens/auth/role_selection_screen.dart';
 import 'package:stocklink/screens/shared/approval_pending_screen.dart';
 import 'package:stocklink/widgets/dashboard_shell.dart';
+import 'package:stocklink/widgets/empty_state.dart';
 import 'package:stocklink/widgets/product_grid_card.dart';
 import 'package:stocklink/widgets/responsive_layout.dart';
 
@@ -18,6 +25,68 @@ class _LayoutSession extends ChangeNotifier implements SessionProvider {
 }
 
 void main() {
+  testWidgets('admin metrics and filters share a single row', (tester) async {
+    for (final width in [320.0, 360.0, 390.0, 448.0]) {
+      await tester.binding.setSurfaceSize(Size(width, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 26),
+            child: EqualWidthStrip(
+              children: [
+                for (final name in ['Role', 'City', 'Status'])
+                  DropdownButton<String>(
+                    isExpanded: true,
+                    value: name,
+                    items: [DropdownMenuItem(value: name, child: Text(name))],
+                    onChanged: (_) {},
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ));
+      final fields = find.byType(DropdownButton<String>);
+      final first = tester.getRect(fields.first);
+      final last = tester.getRect(fields.last);
+      expect(last.top, first.top);
+      expect(last.width, closeTo(first.width, 0.01));
+      expect(last.right, closeTo(width - 26, 0.01));
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('audit buttons form two rows and scroll on short phones',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 320));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.themeData,
+      home: AccountAuditDialog(
+        title: const Text('Account audit'),
+        content: const SizedBox(height: 400),
+        actions: [
+          for (final label in ['Reject / Block', 'Edit', 'Delete'])
+            ElevatedButton.icon(
+              onPressed: () {},
+              icon: const Icon(Icons.edit, size: 15),
+              label: Text(label),
+            ),
+        ],
+      ),
+    ));
+    await tester.ensureVisible(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete').hitTestable(), findsOneWidget);
+    final buttons = find.byWidgetPredicate((w) => w is ElevatedButton);
+    expect(tester.getTopLeft(buttons.at(1)).dy,
+        tester.getTopLeft(buttons.last).dy);
+    expect(tester.getTopLeft(buttons.first).dy,
+        tester.getTopLeft(find.byType(OutlinedButton)).dy);
+    expect(tester.takeException(), isNull);
+  });
+
   Future<void> show(
     WidgetTester tester,
     Widget widget, {
@@ -30,6 +99,7 @@ void main() {
       ChangeNotifierProvider<SessionProvider>(
         create: (_) => _LayoutSession(),
         child: MaterialApp(
+          theme: AppTheme.themeData,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
               textScaler: TextScaler.linear(scale),
@@ -43,6 +113,169 @@ void main() {
 
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the same phone width keeps its layout across pixel densities',
+      (tester) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Rect? reference;
+    for (final ratio in [2.0, 3.0, 4.0]) {
+      tester.view.devicePixelRatio = ratio;
+      tester.view.physicalSize = Size(360 * ratio, 800 * ratio);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Builder(builder: (context) {
+            return Padding(
+              padding: EdgeInsets.all(phoneGutter(context)),
+              child: const ResponsiveTiles(
+                minimumTileWidth: 144,
+                children: [Text('Role'), Text('City'), Text('Status')],
+              ),
+            );
+          }),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final status = tester.getRect(find.text('Status'));
+      reference ??= status;
+      expect(status, reference);
+      expect(status.left, tester.getTopLeft(find.text('Role')).dx);
+      expect(status.right,
+          closeTo(tester.getTopRight(find.text('City')).dx, 0.01));
+    }
+  });
+
+  testWidgets('account badges follow available card width and text size',
+      (tester) async {
+    for (final width in [320.0, 360.0, 448.0, 780.0]) {
+      for (final scale in [1.0, 2.0]) {
+        await show(
+            tester,
+            const Scaffold(
+              body: Padding(
+                padding: EdgeInsets.all(32),
+                child: ResponsivePair(
+                  minimumWidth: 320,
+                  leading: Text('Business name and contact'),
+                  trailing: Text('Approved'),
+                ),
+              ),
+            ),
+            size: Size(width, 800),
+            scale: scale);
+        final name = tester.getRect(find.text('Business name and contact'));
+        final status = tester.getRect(find.text('Approved'));
+        if (width - 64 < 320 * scale) {
+          expect(status.top, greaterThan(name.bottom));
+        } else {
+          expect(status.left, greaterThan(name.right));
+        }
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
+  testWidgets('Accept delivery stays on the right when the fee wraps',
+      (tester) async {
+    for (final width in [320.0, 390.0, 448.0]) {
+      for (final scale in [1.0, 2.0]) {
+        var accepted = false;
+        await show(
+            tester,
+            Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(32),
+                child: DeliveryFeeRow(
+                  fee: 'Rs 2,500',
+                  available: true,
+                  onAccept: () => accepted = true,
+                ),
+              ),
+            ),
+            size: Size(width, 700),
+            scale: scale);
+        final button = find.byType(FilledButton);
+        expect(tester.getTopRight(button).dx, closeTo(width - 32, 0.1));
+        await tester.tap(button);
+        expect(accepted, isTrue);
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
+  testWidgets('card actions fill each row with a gap between controls',
+      (tester) async {
+    for (final scale in [1.0, 2.0]) {
+      await show(
+          tester,
+          Scaffold(
+            body: CardActions(
+              children: [
+                OutlinedButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.description),
+                    label: const Text('Audit & Documents')),
+                OutlinedButton(onPressed: () {}, child: const Text('Edit')),
+                FilledButton(
+                    onPressed: () {}, child: const Text('Reject / Block')),
+              ],
+            ),
+          ),
+          size: const Size(360, 800),
+          scale: scale);
+      final first = tester
+          .getRect(find.byWidgetPredicate((w) => w is OutlinedButton).first);
+      final second = tester
+          .getRect(find.byWidgetPredicate((w) => w is OutlinedButton).last);
+      final last = tester.getRect(find.byType(FilledButton));
+      expect(first.width, second.width);
+      expect(first.height, scale == 1 ? second.height : greaterThan(0));
+      expect(scale == 1 ? second.left - first.right : second.top - first.bottom,
+          8);
+      expect(last.top - second.bottom, 8);
+      expect(last.width, 360);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('login actions remain reachable with large text and a keyboard',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    addTearDown(tester.view.resetViewInsets);
+    for (final size in [const Size(320, 568), const Size(640, 320)]) {
+      await show(tester, const LoginScreen(), size: size, scale: 2);
+      expect(tester.takeException(), isNull);
+      tester.view.viewInsets = FakeViewPadding(
+        bottom: tester.view.devicePixelRatio * 148,
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Register'));
+      await tester.pumpAndSettle();
+      expect(find.text('Register').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      tester.view.resetViewInsets();
+    }
+  });
+
+  testWidgets('catalogue keeps two columns on common phone widths',
+      (tester) async {
+    for (final width in [320.0, 360.0, 390.0, 448.0]) {
+      await show(tester, Scaffold(body: Builder(builder: (context) {
+        return GridView(
+          padding: const EdgeInsets.all(16),
+          gridDelegate: ProductGridLayout(
+            textScaler: MediaQuery.textScalerOf(context),
+            spacing: 14,
+            baseHeight: 292,
+          ),
+          children: const [Text('First'), Text('Second')],
+        );
+      })), size: Size(width, 640), scale: 1);
+      expect(tester.getTopLeft(find.text('Second')).dy,
+          tester.getTopLeft(find.text('First')).dy,
+          reason: 'Width $width');
+    }
+  });
 
   testWidgets('product cards fit narrow phone grids with long content',
       (tester) async {
@@ -73,6 +306,26 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('+ Add'), findsWidgets);
     }
+  });
+
+  testWidgets('empty results can scroll above the keyboard', (tester) async {
+    await show(
+      tester,
+      const Scaffold(
+        body: EmptyState(
+          icon: Icons.inbox_outlined,
+          title: 'No matching orders',
+          message: 'Try a different city or date.',
+          action: Text('Reset filters'),
+        ),
+      ),
+      size: const Size(320, 180),
+      scale: 2,
+    );
+    await tester.ensureVisible(find.text('Reset filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset filters').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('dashboard content remains scrollable on a short phone',
@@ -109,6 +362,7 @@ void main() {
   testWidgets('account screens fit large text on a small phone',
       (tester) async {
     for (final screen in [
+      const RegisterScreen(),
       const RoleSelectionScreen(),
       const ApprovalPendingScreen(),
     ]) {

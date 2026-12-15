@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../../widgets/responsive_layout.dart';
 import 'package:provider/provider.dart';
@@ -203,10 +203,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final session = context.watch<SessionProvider>();
     final sellerUid = session.profile?.uid ?? '';
 
-
     return Scaffold(
       appBar: AppBar(
-        title: const StockLinkScreenTitle('Inventory Control', icon: Icons.warehouse_rounded),
+        title: const StockLinkScreenTitle('Inventory Control',
+            icon: Icons.warehouse_rounded),
         leading: widget.onBack != null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -216,275 +216,277 @@ class _InventoryScreenState extends State<InventoryScreen> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Search Bar
-              TextField(
-                onChanged: (val) {
-                  setState(() {
-                    _searchQuery = val;
-                  });
-                },
-                decoration: AppTheme.inputDecoration(
-                  hintText:
-                      'Search inventory items by title, category, brand...',
-                  prefixIcon: const Icon(Icons.search_rounded,
-                      color: AppTheme.textMuted),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              OverflowBar(
-                alignment: MainAxisAlignment.spaceBetween,
-                spacing: 8,
-                overflowSpacing: 6,
-                children: [
-                  const Text(
-                    'Active Stock Items',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.navy,
-                    ),
-                  ),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(130, 40),
-                      backgroundColor: AppTheme.blue,
-                    ),
-                    onPressed: _openPublishProduct,
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('+ Publish Product',
-                        style: TextStyle(
-                            fontSize: 12.5, fontWeight: FontWeight.w800)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // Stream of Real Firestore Products
-              Expanded(
-                child: StreamBuilder<List<Product>>(
-                  stream: sellerUid.isNotEmpty
-                      ? _catalogService.watchSellerProducts(sellerUid)
-                      : _catalogService.watchProducts(),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return Center(
-                        child: Text(
-                          'Error loading inventory: ${snapshot.error}',
-                          style: const TextStyle(color: AppTheme.error),
-                        ),
-                      );
-                    }
-
-                    if (!snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    final inventory = snapshot.data!;
-                    final filteredInventory = inventory.where((item) {
-                      final q = _searchQuery.toLowerCase();
-                      return item.title.toLowerCase().contains(q) ||
-                          item.categoryName.toLowerCase().contains(q) ||
-                          item.subcategoryName.toLowerCase().contains(q) ||
-                          item.brand.toLowerCase().contains(q) ||
-                          item.modelNumber.toLowerCase().contains(q);
-                    }).toList();
-
-                    if (filteredInventory.isEmpty) {
-                      return const Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.inventory_2_outlined,
-                                size: 56, color: AppTheme.textMuted),
-                            SizedBox(height: 12),
-                            Text(
-                              'No inventory items found.',
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.navy),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Click "+ Publish Product" to add items to your catalogue.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  fontSize: 12, color: AppTheme.textMuted),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-
-                    return GridView.builder(
-                      itemCount: filteredInventory.length,
-                      gridDelegate: ProductGridLayout(
-                              textScaler: MediaQuery.textScalerOf(context),
-                              spacing: 14,
-                              baseHeight: 260,
-                            ),
-                      itemBuilder: (context, index) {
-                        final item = filteredInventory[index];
-                        final isLowStock = item.stockCount < 50;
-
-                        return Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: AppTheme.cardDecoration(borderRadius: 20),
-                          child: InkWell(
-                            onTap: () {
-                              if (widget.onSelectProduct != null) {
-                                widget.onSelectProduct!(item);
-                              }
-                            },
-                            borderRadius: BorderRadius.circular(20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Icon / Image Box
-                                Expanded(
-                                  child: Container(
-                                    width: double.infinity,
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.surfaceElevated,
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Center(
-                                      child: Text(item.emoji,
-                                          style: const TextStyle(fontSize: 34)),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-
-                                // Status Badge
-                                OverflowBar(
-                                  alignment: MainAxisAlignment.spaceBetween,
-                                  spacing: 8,
-                                  overflowSpacing: 6,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 6, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: isLowStock
-                                            ? const Color(0xFFFEF3C7)
-                                            : const Color(0xFFECFDF5),
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        isLowStock ? 'LOW STOCK' : 'IN STOCK',
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.w800,
-                                          color: isLowStock
-                                              ? AppTheme.warning
-                                              : AppTheme.success,
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      '${item.stockCount} ${item.unit}s',
-                                      style: const TextStyle(
-                                          fontSize: 10,
-                                          color: AppTheme.textMuted,
-                                          fontWeight: FontWeight.w600),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-
-                                Text(
-                                  item.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppTheme.navy,
-                                  ),
-                                ),
-                                if (item.subcategoryName.isNotEmpty)
-                                  Text(
-                                    item.subcategoryName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: AppTheme.textMuted,
-                                    ),
-                                  ),
-                                const SizedBox(height: 2),
-
-                                Text(
-                                  'Rs ${item.price.toStringAsFixed(0)}',
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppTheme.blue,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: OutlinedButton(
-                                        style: OutlinedButton.styleFrom(
-                                          minimumSize:
-                                              const Size.fromHeight(30),
-                                          padding: EdgeInsets.zero,
-                                        ),
-                                        onPressed: () =>
-                                            _showEditProductDialog(item),
-                                        child: const Text('Edit',
-                                            style: TextStyle(
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.w700)),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Expanded(
-                                      child: OutlinedButton(
-                                        style: OutlinedButton.styleFrom(
-                                          minimumSize:
-                                              const Size.fromHeight(30),
-                                          padding: EdgeInsets.zero,
-                                        ),
-                                        onPressed: () async {
-                                          await _catalogService.updateStock(
-                                              item.id, item.stockCount + 50);
-                                          if (context.mounted) {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                  content: Text(
-                                                      'Added +50 ${item.unit}s to ${item.title}')),
-                                            );
-                                          }
-                                        },
-                                        child: const Text('+ Stock',
-                                            style: TextStyle(
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.w700)),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
+          padding: EdgeInsets.all(phoneGutter(context)),
+          child: NestedScrollView(
+            headerSliverBuilder: (context, _) => [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Search Bar
+                    TextField(
+                      onChanged: (val) {
+                        setState(() {
+                          _searchQuery = val;
+                        });
                       },
-                    );
-                  },
+                      decoration: AppTheme.inputDecoration(
+                        hintText:
+                            'Search inventory items by title, category, brand...',
+                        prefixIcon: const Icon(Icons.search_rounded,
+                            color: AppTheme.textMuted),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    OverflowBar(
+                      alignment: MainAxisAlignment.spaceBetween,
+                      spacing: 8,
+                      overflowSpacing: 6,
+                      children: [
+                        const Text(
+                          'Active Stock Items',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.navy,
+                          ),
+                        ),
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(130, 40),
+                            backgroundColor: AppTheme.blue,
+                          ),
+                          onPressed: _openPublishProduct,
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('+ Publish Product',
+                              style: TextStyle(
+                                  fontSize: 12.5, fontWeight: FontWeight.w800)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                 ),
               ),
             ],
+            body: StreamBuilder<List<Product>>(
+              stream: sellerUid.isNotEmpty
+                  ? _catalogService.watchSellerProducts(sellerUid)
+                  : _catalogService.watchProducts(),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(
+                      'Error loading inventory: ${snapshot.error}',
+                      style: const TextStyle(color: AppTheme.error),
+                    ),
+                  );
+                }
+
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final inventory = snapshot.data!;
+                final filteredInventory = inventory.where((item) {
+                  final q = _searchQuery.toLowerCase();
+                  return item.title.toLowerCase().contains(q) ||
+                      item.categoryName.toLowerCase().contains(q) ||
+                      item.subcategoryName.toLowerCase().contains(q) ||
+                      item.brand.toLowerCase().contains(q) ||
+                      item.modelNumber.toLowerCase().contains(q);
+                }).toList();
+
+                if (filteredInventory.isEmpty) {
+                  return const Center(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.inventory_2_outlined,
+                              size: 56, color: AppTheme.textMuted),
+                          SizedBox(height: 12),
+                          Text(
+                            'No inventory items found.',
+                            style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.navy),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Click "+ Publish Product" to add items to your catalogue.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 12, color: AppTheme.textMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                return GridView.builder(
+                  itemCount: filteredInventory.length,
+                  gridDelegate: ProductGridLayout(
+                    textScaler: MediaQuery.textScalerOf(context),
+                    spacing: 14,
+                    baseHeight: 260,
+                  ),
+                  itemBuilder: (context, index) {
+                    final item = filteredInventory[index];
+                    final isLowStock = item.stockCount < 50;
+
+                    return Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: AppTheme.cardDecoration(borderRadius: 20),
+                      child: InkWell(
+                        onTap: () {
+                          if (widget.onSelectProduct != null) {
+                            widget.onSelectProduct!(item);
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Icon / Image Box
+                            Expanded(
+                              child: Container(
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.surfaceElevated,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Center(
+                                  child: Text(item.emoji,
+                                      style: const TextStyle(fontSize: 34)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+
+                            // Status Badge
+                            OverflowBar(
+                              alignment: MainAxisAlignment.spaceBetween,
+                              spacing: 8,
+                              overflowSpacing: 6,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: isLowStock
+                                        ? const Color(0xFFFEF3C7)
+                                        : const Color(0xFFECFDF5),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    isLowStock ? 'LOW STOCK' : 'IN STOCK',
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w800,
+                                      color: isLowStock
+                                          ? AppTheme.warning
+                                          : AppTheme.success,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  '${item.stockCount} ${item.unit}s',
+                                  style: const TextStyle(
+                                      fontSize: 10,
+                                      color: AppTheme.textMuted,
+                                      fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+
+                            Text(
+                              item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.navy,
+                              ),
+                            ),
+                            if (item.subcategoryName.isNotEmpty)
+                              Text(
+                                item.subcategoryName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: AppTheme.textMuted,
+                                ),
+                              ),
+                            const SizedBox(height: 2),
+
+                            Text(
+                              'Rs ${item.price.toStringAsFixed(0)}',
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.blue,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size.fromHeight(30),
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    onPressed: () =>
+                                        _showEditProductDialog(item),
+                                    child: const Text('Edit',
+                                        style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700)),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size.fromHeight(30),
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    onPressed: () async {
+                                      await _catalogService.updateStock(
+                                          item.id, item.stockCount + 50);
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                              content: Text(
+                                                  'Added +50 ${item.unit}s to ${item.title}')),
+                                        );
+                                      }
+                                    },
+                                    child: const Text('+ Stock',
+                                        style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
       ),

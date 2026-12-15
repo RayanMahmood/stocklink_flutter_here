@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'responsive_layout.dart';
 import '../screens/shared/conduct_reports_screen.dart';
 import 'package:provider/provider.dart';
@@ -496,6 +496,10 @@ class DashboardShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.watch<SessionProvider>();
     final user = session.profile;
+    final size = MediaQuery.sizeOf(context);
+    final compact = size.width < 360 || size.height < 420;
+    final scaledLabel = MediaQuery.textScalerOf(context).scale(12);
+    final gutter = phoneGutter(context);
 
     return Scaffold(
       drawer: _buildDrawer(context),
@@ -545,10 +549,10 @@ class DashboardShell extends StatelessWidget {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                padding: EdgeInsets.fromLTRB(gutter, 4, gutter, 0),
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(22),
+                  padding: EdgeInsets.all(compact ? 14 : 22),
                   decoration: AppTheme.headerGradientDecoration(
                     colors: [
                       AppTheme.navy,
@@ -605,7 +609,7 @@ class DashboardShell extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (constraints.maxWidth >= 260 &&
+                        if (constraints.maxWidth >= 260 * (scaledLabel / 12).clamp(1.0, 1.5) &&
                             MediaQuery.textScalerOf(context).scale(16) <=
                                 22) ...[
                           const SizedBox(width: 12),
@@ -622,7 +626,7 @@ class DashboardShell extends StatelessWidget {
             if (stats.isNotEmpty) ...[
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 0),
                   child: ResponsiveTiles(children: stats),
                 ),
               ),
@@ -632,14 +636,14 @@ class DashboardShell extends StatelessWidget {
             if (user != null && (user.demeritPoints > 0 || user.isBanned)) ...[
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 0),
                   child: DemeritStatusCard(user: user, compact: true),
                 ),
               ),
             ],
           ],
           body: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(gutter),
             child: body,
           ),
         ),
@@ -652,11 +656,17 @@ class DashboardShell extends StatelessWidget {
           border: Border(top: BorderSide(color: AppTheme.border, width: 1)),
         ),
         child: NavigationBar(
+          height: size.height < 420 ? 56 : null,
+          labelBehavior: size.height < 420 || scaledLabel > 16
+              ? NavigationDestinationLabelBehavior.alwaysHide
+              : compact
+                  ? NavigationDestinationLabelBehavior.onlyShowSelected
+                  : NavigationDestinationLabelBehavior.alwaysShow,
           selectedIndex: selectedNavIndex,
           onDestinationSelected: onNavTap,
           destinations: [
             for (final item in _getBottomNavItems())
-              NavigationDestination(icon: item.icon, label: item.label ?? ''),
+              NavigationDestination(icon: item.icon, label: item.label ?? '', tooltip: item.label),
           ],
         ),
       ),

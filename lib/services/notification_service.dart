@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../models/app_user.dart';
@@ -208,8 +208,9 @@ class NotificationService {
     required String body,
     String route = '/notifications',
   }) {
-    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
+    }
     final overlay = navigatorKey?.currentState?.overlay;
     if (overlay == null) return;
     _dismissBanner();

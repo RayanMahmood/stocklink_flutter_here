@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 
 import '../../widgets/order_ratings.dart';
@@ -165,14 +165,14 @@ class _OrdersScreenState extends State<OrdersScreen>
           final transporters = snapshot.data!;
 
           return AlertDialog(
-            title: Row(
+            title: const Row(
               children: [
-                const Icon(Icons.local_shipping_rounded,
+                Icon(Icons.local_shipping_rounded,
                     color: AppTheme.blue, size: 24),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: Text('Assign Transporter',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
               ],
@@ -180,18 +180,18 @@ class _OrdersScreenState extends State<OrdersScreen>
             content: SizedBox(
               width: 440,
               child: transporters.isEmpty
-                  ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
+                  ? const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.warning_amber_rounded,
+                    Icon(Icons.warning_amber_rounded,
                         color: AppTheme.warning, size: 36),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     Text(
                       'No approved transporters are available in the pickup or delivery city.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: AppTheme.navy),
@@ -208,7 +208,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
                       leading: const CircleAvatar(
-                        backgroundColor: Color(0xFFEFF6FF),
+                        backgroundColor: Color(0xFFE7F4F1),
                         child: Icon(Icons.local_shipping,
                             color: AppTheme.blue, size: 20),
                       ),
@@ -279,7 +279,7 @@ class _OrdersScreenState extends State<OrdersScreen>
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: const Color(0xFFE7F4F1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(Icons.factory_rounded, color: AppTheme.blue, size: 24),
@@ -312,7 +312,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: const Color(0xFFF2F7F7),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
@@ -622,7 +622,7 @@ class _OrdersScreenState extends State<OrdersScreen>
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: const Color(0xFFF2F7F7),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
@@ -778,7 +778,7 @@ class _OrdersScreenState extends State<OrdersScreen>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: const Color(0xFFF2F7F7),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
@@ -841,7 +841,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                                 _showAssignTransporterModal(context, order),
                             icon: const Icon(Icons.local_shipping_rounded,
                                 size: 18),
-                            label: Text(
+                            label: const Text(
                                 'Assign Transporter'),
                           ),
                         ),
@@ -964,10 +964,14 @@ class _OrdersScreenState extends State<OrdersScreen>
         final id = item['productId'];
         final quantity = item['quantity'];
         if (id is! String || id.isEmpty || id.contains('/') ||
-            quantity is! int || quantity < 1) return null;
+            quantity is! int || quantity < 1) {
+          return null;
+        }
         final product = await catalog.loadActiveProduct(id);
         if (product == null || product.sellerId != order.sellerId ||
-            !product.isAvailable) return null;
+            !product.isAvailable) {
+          return null;
+        }
         return (product: product, quantity: quantity);
       }));
       if (!mounted || !sheet.mounted || session.profile?.uid != order.buyerId) return;
@@ -1146,13 +1150,15 @@ class _OrdersScreenState extends State<OrdersScreen>
       );
     }
 
+    final size = MediaQuery.sizeOf(context);
+    final compact = size.width < 360 || MediaQuery.textScalerOf(context).scale(13) > 16;
     final isSeller = !widget.purchasesOnly &&
         (profile.role == 'company' || profile.role == 'wholesaler');
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FC),
+      backgroundColor: const Color(0xFFF2F7F7),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF5F7FC),
+        backgroundColor: const Color(0xFFF2F7F7),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -1173,6 +1179,8 @@ class _OrdersScreenState extends State<OrdersScreen>
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: TabBar(
+              isScrollable: compact,
+              tabAlignment: compact ? TabAlignment.center : TabAlignment.fill,
               controller: _tabController,
               indicatorColor: AppTheme.blue,
               indicatorWeight: 3,
@@ -1196,181 +1204,179 @@ class _OrdersScreenState extends State<OrdersScreen>
           ),
         ),
       ),
-      body: Column(
-        children: [
-          // Search, date and sort controls are kept available without
-          // taking up the space used by the compact reference design.
-          Container(
-            color: const Color(0xFFF5F7FC),
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Theme(
-              data: Theme.of(context).copyWith(
-                dividerColor: Colors.transparent,
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-              ),
-              child: ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                childrenPadding: const EdgeInsets.only(bottom: 8),
-                leading: const Icon(
-                  Icons.tune_rounded,
-                  color: AppTheme.blue,
-                  size: 19,
+      body: NestedScrollView(
+        headerSliverBuilder: (context, _) => [
+          SliverToBoxAdapter(
+            child: Container(
+              color: const Color(0xFFF2F7F7),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  dividerColor: Colors.transparent,
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
                 ),
-                title: const Text(
-                  'Search & filters',
-                  style: TextStyle(
-                    color: AppTheme.navy,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(bottom: 8),
+                  leading: const Icon(
+                    Icons.tune_rounded,
+                    color: AppTheme.blue,
+                    size: 19,
                   ),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _newestFirst ? 'Newest first' : 'Oldest first',
-                      style: const TextStyle(
-                        color: AppTheme.textMuted,
-                        fontSize: 10,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.expand_more_rounded),
-                  ],
-                ),
-                children: [
-                  TextField(
-                    onChanged: (value) =>
-                        setState(() => _cityFilter = value.trim()),
-                    decoration: InputDecoration(
-                      hintText: 'Search city, location or business...',
-                      prefixIcon: const Icon(
-                        Icons.location_city_outlined,
-                        size: 19,
-                      ),
-                      isDense: true,
-                      filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 13,
-                        vertical: 11,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
+                  title: const Text(
+                    'Search & filters',
+                    style: TextStyle(
+                      color: AppTheme.navy,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 9),
-                  Row(
+                  trailing: compact ? null : Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'Date:',
-                        style: TextStyle(
-                          fontSize: 11,
+                      Text(
+                        _newestFirst ? 'Newest first' : 'Oldest first',
+                        style: const TextStyle(
                           color: AppTheme.textMuted,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 10,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: ['All', 'Today', 'This Week', 'This Month']
-                                .map((filter) {
-                              final selected = _dateFilter == filter;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: ChoiceChip(
-                                  label: Text(filter),
-                                  selected: selected,
-                                  onSelected: (_) => setState(
-                                        () => _dateFilter = filter,
-                                  ),
-                                  visualDensity: VisualDensity.compact,
-                                  labelStyle: TextStyle(
-                                    fontSize: 10,
-                                    color: selected
-                                        ? Colors.white
-                                        : AppTheme.navy,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  selectedColor: AppTheme.blue,
-                                  backgroundColor: Colors.white,
-                                  side: BorderSide.none,
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: _newestFirst ? 'Newest first' : 'Oldest first',
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => setState(
-                              () => _newestFirst = !_newestFirst,
-                        ),
-                        icon: Icon(
-                          _newestFirst
-                              ? Icons.arrow_downward_rounded
-                              : Icons.arrow_upward_rounded,
-                          color: AppTheme.blue,
-                          size: 19,
-                        ),
-                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.expand_more_rounded),
                     ],
                   ),
-                ],
+                  children: [
+                    TextField(
+                      onChanged: (value) =>
+                          setState(() => _cityFilter = value.trim()),
+                      decoration: InputDecoration(
+                        hintText: 'Search city, location or business...',
+                        prefixIcon: const Icon(
+                          Icons.location_city_outlined,
+                          size: 19,
+                        ),
+                        isDense: true,
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 11,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Row(
+                      children: [
+                        const Text(
+                          'Date:',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppTheme.textMuted,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: ['All', 'Today', 'This Week', 'This Month']
+                                  .map((filter) {
+                                final selected = _dateFilter == filter;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 6),
+                                  child: ChoiceChip(
+                                    label: Text(filter),
+                                    selected: selected,
+                                    onSelected: (_) => setState(
+                                          () => _dateFilter = filter,
+                                    ),
+                                    visualDensity: VisualDensity.compact,
+                                    labelStyle: TextStyle(
+                                      fontSize: 10,
+                                      color: selected
+                                          ? Colors.white
+                                          : AppTheme.navy,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    selectedColor: AppTheme.blue,
+                                    backgroundColor: Colors.white,
+                                    side: BorderSide.none,
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: _newestFirst ? 'Newest first' : 'Oldest first',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => setState(
+                                () => _newestFirst = !_newestFirst,
+                          ),
+                          icon: Icon(
+                            _newestFirst
+                                ? Icons.arrow_downward_rounded
+                                : Icons.arrow_upward_rounded,
+                            color: AppTheme.blue,
+                            size: 19,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFE8EDF5)),
-          Expanded(
-            child: StreamBuilder<List<MarketOrder>>(
-              stream: widget.purchasesOnly
-                  ? _orderService.watchPurchaseOrders(profile.uid)
-                  : _orderService.watchOrdersForUser(profile),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return EmptyState(
-                    icon: Icons.cloud_off,
-                    title: 'Orders unavailable',
-                    message: 'Could not load orders: ${snapshot.error}',
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                final allOrders = _filterAndSortOrders(snapshot.data!);
-                if (allOrders.isEmpty) {
-                  return const EmptyState(
-                    icon: Icons.receipt_long_outlined,
-                    title: 'No matching orders found',
-                    message:
-                    'Try adjusting your city/location or date filters.',
-                  );
-                }
-
-                final pendingOrders =
-                allOrders.where((order) => order.isPending).toList();
-                final deliveredOrders =
-                allOrders.where((order) => order.isDelivered).toList();
-
-                return TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _buildOrderList(context, allOrders, isSeller),
-                    _buildOrderList(context, pendingOrders, isSeller),
-                    _buildOrderList(context, deliveredOrders, isSeller),
-                  ],
-                );
-              },
-            ),
-          ),
+          const SliverToBoxAdapter(child: Divider(height: 1, color: Color(0xFFE8EDF5))),
         ],
+        body: StreamBuilder<List<MarketOrder>>(
+          stream: widget.purchasesOnly
+              ? _orderService.watchPurchaseOrders(profile.uid)
+              : _orderService.watchOrdersForUser(profile),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return EmptyState(
+                icon: Icons.cloud_off,
+                title: 'Orders unavailable',
+                message: 'Could not load orders: ${snapshot.error}',
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            final allOrders = _filterAndSortOrders(snapshot.data!);
+            if (allOrders.isEmpty) {
+              return const EmptyState(
+                icon: Icons.receipt_long_outlined,
+                title: 'No matching orders found',
+                message:
+                'Try adjusting your city/location or date filters.',
+              );
+            }
+
+            final pendingOrders =
+            allOrders.where((order) => order.isPending).toList();
+            final deliveredOrders =
+            allOrders.where((order) => order.isDelivered).toList();
+
+            return TabBarView(
+              controller: _tabController,
+              children: [
+                _buildOrderList(context, allOrders, isSeller),
+                _buildOrderList(context, pendingOrders, isSeller),
+                _buildOrderList(context, deliveredOrders, isSeller),
+              ],
+            );
+          },
+        ),
       ),
       bottomNavigationBar: _buildBottomNavigation(context),
     );
@@ -1390,8 +1396,8 @@ class _OrdersScreenState extends State<OrdersScreen>
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
           child: Row(
             children: [
               _buildNavItem(
@@ -1435,15 +1441,17 @@ class _OrdersScreenState extends State<OrdersScreen>
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        child: SizedBox(
-          height: 64,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, color: color, size: 22),
               const SizedBox(height: 4),
               Text(
                 label,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: color,
                   fontSize: 10,

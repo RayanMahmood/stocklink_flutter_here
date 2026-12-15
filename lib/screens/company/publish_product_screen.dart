@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/models.dart';
 import 'product_form_screen.dart';
 
@@ -9,7 +9,7 @@ class PublishProductScreen extends StatelessWidget {
 
   const PublishProductScreen({
     super.key,
-    this.supplierName = 'National Hardware Ltd',
+    this.supplierName = '',
     this.onBack,
     this.onProductPublished,
   });

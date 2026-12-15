@@ -1,9 +1,7 @@
-
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
-
 
 class SplashScreen extends StatefulWidget {
   final VoidCallback onFinish;
@@ -95,10 +93,14 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF061B43),
+      backgroundColor: const Color(0xFF102D46),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final screenHeight = constraints.maxHeight;
+          final safeHeight =
+              screenHeight - MediaQuery.paddingOf(context).vertical;
+          final showLoading =
+              safeHeight > 360 + MediaQuery.textScalerOf(context).scale(24);
 
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -120,9 +122,9 @@ class _SplashScreenState extends State<SplashScreen>
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              Color(0xFF123F78),
-                              Color(0xFF0750A4),
-                              Color(0xFF061B43),
+                              Color(0xFF14465A),
+                              Color(0xFF006D69),
+                              Color(0xFF102D46),
                             ],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
@@ -151,14 +153,10 @@ class _SplashScreenState extends State<SplashScreen>
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          const Color(0xFF061B43)
-                              .withValues(alpha: 0.12),
-                          const Color(0xFF073A78)
-                              .withValues(alpha: 0.25),
-                          const Color(0xFF063B83)
-                              .withValues(alpha: 0.72),
-                          const Color(0xFF041A42)
-                              .withValues(alpha: 0.98),
+                          const Color(0xFF102D46).withValues(alpha: 0.12),
+                          const Color(0xFF006D69).withValues(alpha: 0.25),
+                          const Color(0xFF10405B).withValues(alpha: 0.72),
+                          const Color(0xFF102D46).withValues(alpha: 0.98),
                         ],
                         stops: const [
                           0.0,
@@ -185,8 +183,7 @@ class _SplashScreenState extends State<SplashScreen>
                       decoration: BoxDecoration(
                         gradient: RadialGradient(
                           colors: [
-                            const Color(0xFF62C7FF)
-                                .withValues(alpha: 0.15),
+                            const Color(0xFF64DED0).withValues(alpha: 0.15),
                             Colors.transparent,
                           ],
                         ),
@@ -236,93 +233,90 @@ class _SplashScreenState extends State<SplashScreen>
                 // CENTER BRANDING
                 // ==================================
 
-                Center(
+                SafeArea(
+                  minimum: const EdgeInsets.symmetric(horizontal: 20),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                    ),
-                    child: AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, child) {
-                        return FadeTransition(
-                          opacity: _fadeAnimation,
-                          child: ScaleTransition(
-                            scale: _scaleAnimation,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(height: 12),
+                    padding:
+                        EdgeInsets.only(bottom: showLoading ? 96 : 0, top: 32),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, child) {
+                          return FadeTransition(
+                            opacity: _fadeAnimation,
+                            child: ScaleTransition(
+                              scale: _scaleAnimation,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const SizedBox(height: 12),
 
-                                // STOCKLINK LOGO
-                                _buildLogo(),
+                                  // STOCKLINK LOGO
+                                  _buildLogo(),
 
-                                const SizedBox(height: 9),
+                                  const SizedBox(height: 9),
 
-                                // BRAND NAME
-                                _buildBrandName(),
+                                  // BRAND NAME
+                                  _buildBrandName(),
 
-                                const SizedBox(height: 5),
+                                  const SizedBox(height: 5),
 
-                                // APP DESCRIPTION
-                                const Text(
-                                  'B2B Wholesale Marketplace',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 0.25,
+                                  // APP DESCRIPTION
+                                  const Text(
+                                    'B2B Wholesale Marketplace',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.25,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
 
-                // ==================================
-                // BOTTOM LOADING INDICATOR
-                // ==================================
-
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: MediaQuery.of(context).padding.bottom + 28,
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SizedBox(
-                          height: 27,
-                          width: 27,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor:
-                            AlwaysStoppedAnimation<Color>(
-                              Color(0xFF13BFEA),
+                if (showLoading)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: MediaQuery.of(context).padding.bottom + 28,
+                    child: FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            height: 27,
+                            width: 27,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF1BB7A9),
+                              ),
                             ),
                           ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        const Text(
-                          'Loading...',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.3,
+                          SizedBox(height: 12),
+                          Text(
+                            'Loading...',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.3,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           );
@@ -358,7 +352,7 @@ class _SplashScreenState extends State<SplashScreen>
           TextSpan(
             text: 'Link',
             style: TextStyle(
-              color: Color(0xFF18C9E5),
+              color: Color(0xFF29C9B5),
               fontSize: 35,
               fontWeight: FontWeight.w900,
               letterSpacing: -1.2,
@@ -405,7 +399,7 @@ class _SplashWavePainter extends CustomPainter {
     canvas.drawPath(
       firstWave,
       Paint()
-        ..color = const Color(0xFF0879DC).withValues(alpha: 0.65)
+        ..color = const Color(0xFF00766F).withValues(alpha: 0.65)
         ..style = PaintingStyle.fill,
     );
 
@@ -435,7 +429,7 @@ class _SplashWavePainter extends CustomPainter {
     canvas.drawPath(
       secondWave,
       Paint()
-        ..color = const Color(0xFF12A8EC).withValues(alpha: 0.72)
+        ..color = const Color(0xFF0F9488).withValues(alpha: 0.72)
         ..style = PaintingStyle.fill,
     );
 
@@ -465,7 +459,7 @@ class _SplashWavePainter extends CustomPainter {
     canvas.drawPath(
       thirdWave,
       Paint()
-        ..color = const Color(0xFF0750B9)
+        ..color = const Color(0xFF006D69)
         ..style = PaintingStyle.fill,
     );
   }

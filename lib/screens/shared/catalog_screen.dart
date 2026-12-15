@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../../widgets/responsive_layout.dart';
 import '../../models/category_model.dart';
@@ -396,196 +396,197 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
           return SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Search Input
-                  TextField(
-                    onChanged: (val) {
-                      setState(() {
-                        _searchQuery = val;
-                      });
-                    },
-                    decoration: AppTheme.inputDecoration(
-                      hintText:
-                          'Search products, brands, model numbers, or suppliers...',
-                      prefixIcon: const Icon(Icons.search_rounded,
-                          color: AppTheme.textMuted),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
+              padding: EdgeInsets.all(phoneGutter(context)),
+              child: CustomScrollView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Search Input
+                        TextField(
+                          onChanged: (val) {
+                            setState(() {
+                              _searchQuery = val;
+                            });
+                          },
+                          decoration: AppTheme.inputDecoration(
+                            hintText:
+                                'Search products, brands, model numbers, or suppliers...',
+                            prefixIcon: const Icon(Icons.search_rounded,
+                                color: AppTheme.textMuted),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
 
-                  // Category & Subcategory Filter Bar
-                  Row(
-                    children: [
-                      // Main Category Filter Chip
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => _showCategoryPicker(context),
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _selectedCategory != null
-                                  ? AppTheme.blue.withValues(alpha: 0.1)
-                                  : AppTheme.surfaceElevated,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: _selectedCategory != null
-                                    ? AppTheme.blue
-                                    : AppTheme.border,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Text(_selectedCategory?.icon ?? '📦',
-                                    style: const TextStyle(fontSize: 16)),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    _selectedCategory?.name ?? 'All Categories',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.bold,
+                        // Category & Subcategory Filter Bar
+                        ResponsiveTiles(
+                          minimumTileWidth: 160,
+                          children: [
+                            // Main category
+                            InkWell(
+                                onTap: () => _showCategoryPicker(context),
+                                borderRadius: BorderRadius.circular(12),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: _selectedCategory != null
+                                        ? AppTheme.blue.withValues(alpha: 0.1)
+                                        : AppTheme.surfaceElevated,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
                                       color: _selectedCategory != null
                                           ? AppTheme.blue
-                                          : AppTheme.navy,
+                                          : AppTheme.border,
                                     ),
                                   ),
+                                  child: Row(
+                                    children: [
+                                      Text(_selectedCategory?.icon ?? '📦',
+                                          style: const TextStyle(fontSize: 16)),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          _selectedCategory?.name ?? 'All Categories',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: _selectedCategory != null
+                                                ? AppTheme.blue
+                                                : AppTheme.navy,
+                                          ),
+                                        ),
+                                      ),
+                                      const Icon(Icons.arrow_drop_down_rounded,
+                                          color: AppTheme.navy),
+                                    ],
+                                  ),
                                 ),
-                                const Icon(Icons.arrow_drop_down_rounded,
-                                    color: AppTheme.navy),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Subcategory Filter Chip
-                      Expanded(
-                        child: InkWell(
-                          onTap: _selectedCategory == null
-                              ? null
-                              : () => _showSubcategoryPicker(context),
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _selectedSubcategory != null
-                                  ? AppTheme.teal.withValues(alpha: 0.1)
-                                  : (_selectedCategory == null
-                                      ? Colors.grey.shade100
-                                      : AppTheme.surfaceElevated),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: _selectedSubcategory != null
-                                    ? AppTheme.teal
-                                    : AppTheme.border,
                               ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.subdirectory_arrow_right_rounded,
-                                  size: 16,
-                                  color: _selectedCategory != null
-                                      ? AppTheme.teal
-                                      : AppTheme.textMuted,
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    _selectedSubcategory?.name ??
-                                        (_selectedCategory == null
-                                            ? 'Subcategory'
-                                            : 'All Subcategories'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.bold,
+                            // Subcategory
+                            InkWell(
+                                onTap: _selectedCategory == null
+                                    ? null
+                                    : () => _showSubcategoryPicker(context),
+                                borderRadius: BorderRadius.circular(12),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: _selectedSubcategory != null
+                                        ? AppTheme.teal.withValues(alpha: 0.1)
+                                        : (_selectedCategory == null
+                                            ? Colors.grey.shade100
+                                            : AppTheme.surfaceElevated),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
                                       color: _selectedSubcategory != null
                                           ? AppTheme.teal
-                                          : (_selectedCategory != null
-                                              ? AppTheme.navy
-                                              : AppTheme.textMuted),
+                                          : AppTheme.border,
                                     ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.subdirectory_arrow_right_rounded,
+                                        size: 16,
+                                        color: _selectedCategory != null
+                                            ? AppTheme.teal
+                                            : AppTheme.textMuted,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          _selectedSubcategory?.name ??
+                                              (_selectedCategory == null
+                                                  ? 'Subcategory'
+                                                  : 'All Subcategories'),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: _selectedSubcategory != null
+                                                ? AppTheme.teal
+                                                : (_selectedCategory != null
+                                                    ? AppTheme.navy
+                                                    : AppTheme.textMuted),
+                                          ),
+                                        ),
+                                      ),
+                                      const Icon(Icons.arrow_drop_down_rounded,
+                                          color: AppTheme.navy),
+                                    ],
                                   ),
                                 ),
-                                const Icon(Icons.arrow_drop_down_rounded,
-                                    color: AppTheme.navy),
-                              ],
-                            ),
-                          ),
+                              ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
+                        const SizedBox(height: 14),
 
-                  // Active Filter Badges (if selected)
-                  if (_selectedCategory != null ||
-                      _selectedSubcategory != null) ...[
-                    Row(
-                      children: [
-                        const Text('Active filter:',
-                            style: TextStyle(
-                                fontSize: 12, color: AppTheme.textMuted)),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                if (_selectedCategory != null)
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 6),
-                                    child: Chip(
-                                      label: Text(
-                                          'Category: ${_selectedCategory!.name}',
-                                          style: const TextStyle(fontSize: 11)),
-                                      deleteIcon:
-                                          const Icon(Icons.close, size: 14),
-                                      onDeleted: () {
-                                        setState(() {
-                                          _selectedCategory = null;
-                                          _selectedSubcategory = null;
-                                        });
-                                      },
-                                    ),
+                        // Active Filter Badges (if selected)
+                        if (_selectedCategory != null ||
+                            _selectedSubcategory != null) ...[
+                          Row(
+                            children: [
+                              const Text('Active filter:',
+                                  style: TextStyle(
+                                      fontSize: 12, color: AppTheme.textMuted)),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    children: [
+                                      if (_selectedCategory != null)
+                                        Padding(
+                                          padding: const EdgeInsets.only(right: 6),
+                                          child: Chip(
+                                            label: Text(
+                                                'Category: ${_selectedCategory!.name}',
+                                                style: const TextStyle(fontSize: 11)),
+                                            deleteIcon:
+                                                const Icon(Icons.close, size: 14),
+                                            onDeleted: () {
+                                              setState(() {
+                                                _selectedCategory = null;
+                                                _selectedSubcategory = null;
+                                              });
+                                            },
+                                          ),
+                                        ),
+                                      if (_selectedSubcategory != null)
+                                        Chip(
+                                          label: Text(
+                                              'Sub: ${_selectedSubcategory!.name}',
+                                              style: const TextStyle(fontSize: 11)),
+                                          deleteIcon:
+                                              const Icon(Icons.close, size: 14),
+                                          onDeleted: () {
+                                            setState(() {
+                                              _selectedSubcategory = null;
+                                            });
+                                          },
+                                        ),
+                                    ],
                                   ),
-                                if (_selectedSubcategory != null)
-                                  Chip(
-                                    label: Text(
-                                        'Sub: ${_selectedSubcategory!.name}',
-                                        style: const TextStyle(fontSize: 11)),
-                                    deleteIcon:
-                                        const Icon(Icons.close, size: 14),
-                                    onDeleted: () {
-                                      setState(() {
-                                        _selectedSubcategory = null;
-                                      });
-                                    },
-                                  ),
-                              ],
-                            ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
+                          const SizedBox(height: 10),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: 10),
-                  ],
-
-                  // Product Grid / Empty State
-                  Expanded(
-                    child: filteredProducts.isEmpty
-                        ? Center(
+                  ),
+                  if (filteredProducts.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
                             child: Padding(
                               padding: const EdgeInsets.all(24.0),
                               child: Column(
@@ -615,8 +616,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 ],
                               ),
                             ),
-                          )
-                        : GridView.builder(
+                      ),
+                    )
+                  else
+                    SliverGrid.builder(
                             itemCount: filteredProducts.length,
                             gridDelegate:
                                 ProductGridLayout(
@@ -642,7 +645,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               );
                             },
                           ),
-                  ),
                 ],
               ),
             ),

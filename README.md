@@ -33,7 +33,20 @@ your own Firebase project by `flutterfire configure`.
   Production order creation and stock updates should be implemented in Cloud Functions using
   Firestore transactions.
 - The starter rules are restrictive. Review them carefully before deploying to production.
-- Demo catalogue items are local sample data, not real seller offers.
+- The catalogue starts empty. Approved suppliers publish their own listings.
+
+## Native Android app
+
+Open the `native` folder as an Android Studio project. The debug app connects to the host via the Android emulator at `10.0.2.2:8787`. Start its local service from the repository root with Node.js 24 and PowerShell.
+
+```powershell
+$env:STOCK_DB = 'native/market.db'
+node native/market.mjs
+```
+
+This service has its own SQLite database and stores encrypted verification images. Keep the document key in the server account's home directory available when moving databases. Use this service for local development. It runs over HTTP and prints password recovery codes to the server console.
+
+For first-time setup, register a business through the app and verify the owner's identity. In another trusted terminal with the same database setting, run `node native/market.mjs promote-admin EMAIL` with that pending registration's email. Sign in again to review subsequent applications. Promotion is disabled after the first administrator exists.
 
 ## Structure
 - `core/`: theme, constants, utilities
