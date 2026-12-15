@@ -10,6 +10,9 @@
 .svn/
 local.properties
 *.properties
+!android/gradle.properties
+!android/gradle/wrapper/gradle-wrapper.properties
+android/.kotlin/
 
 
 # IntelliJ project files
