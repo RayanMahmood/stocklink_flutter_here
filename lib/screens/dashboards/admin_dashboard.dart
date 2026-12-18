@@ -69,12 +69,15 @@ class _AdminDashboardState extends State<AdminDashboard>
       final auth = FirebaseAuth.instance;
       await auth.currentUser?.reload();
       final user = auth.currentUser;
-      if (user == null) throw StateError('Sign in with your administrator account.');
+      if (user == null) {
+        throw StateError('Sign in with your administrator account.');
+      }
       if (sendVerification && !user.emailVerified) {
         await user.sendEmailVerification();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Verification email sent. Open the link, then retry access.'),
+            content: Text(
+                'Verification email sent. Open the link, then retry access.'),
           ));
         }
         return;
@@ -102,7 +105,8 @@ class _AdminDashboardState extends State<AdminDashboard>
       return _emptyState('$title: $error', Icons.cloud_off);
     }
     final user = FirebaseAuth.instance.currentUser;
-    final canVerify = user?.email == 'admin@stocklink.com' && !user!.emailVerified;
+    final canVerify =
+        user?.email == 'admin@stocklink.com' && !user!.emailVerified;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -138,7 +142,8 @@ class _AdminDashboardState extends State<AdminDashboard>
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Action saved, but audit recording failed: $error')),
+        SnackBar(
+            content: Text('Action saved, but audit recording failed: $error')),
       );
     }
   }
@@ -171,10 +176,10 @@ class _AdminDashboardState extends State<AdminDashboard>
   }
 
   Widget _sectionHeading(
-      String title,
-      String subtitle, {
-        IconData icon = Icons.dashboard_rounded,
-      }) {
+    String title,
+    String subtitle, {
+    IconData icon = Icons.dashboard_rounded,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
@@ -233,10 +238,16 @@ class _AdminDashboardState extends State<AdminDashboard>
           children: [
             Icon(icon, color: color, size: 21),
             const SizedBox(height: 4),
-            Text(value, textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: _navy)),
-            Text(title, textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.textMuted)),
+            Text(value,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 20, fontWeight: FontWeight.w900, color: _navy)),
+            Text(title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textMuted)),
             if (subtitle != null) Text(subtitle, textAlign: TextAlign.center),
           ],
         ),
@@ -410,6 +421,7 @@ class _AdminDashboardState extends State<AdminDashboard>
       ),
     );
   }
+
   Widget _emptyState(String message, IconData icon) {
     return Center(
       child: Column(
@@ -434,7 +446,6 @@ class _AdminDashboardState extends State<AdminDashboard>
   // ---------------------------------------------------------------------------
   // MAIN HEADER AND NAVIGATION
   // ---------------------------------------------------------------------------
-
 
   @override
   Widget build(BuildContext context) {
@@ -475,141 +486,43 @@ class _AdminDashboardState extends State<AdminDashboard>
     );
   }
 
-
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 17, 16, 20),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Color(0xFF102D46),
-            Color(0xFF14465A),
-            Color(0xFF006D69),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(25),
-        ),
+      padding: const EdgeInsets.fromLTRB(18, 12, 12, 20),
+      decoration: AppTheme.headerGradientDecoration(borderRadius: 0).copyWith(
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: 5,
-            top: -35,
-            child: Icon(
-              Icons.admin_panel_settings_rounded,
-              size: 145,
-              color: Colors.white.withValues(alpha: .055),
-            ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          if (widget.onBack != null)
+            BackButton(color: Colors.white, onPressed: widget.onBack),
+          const ProfilePhotoButton(radius: 20),
+          const SizedBox(width: 12),
+          const Expanded(
+              child: Text('StockLink',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -.4,
+                  ))),
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: () => _confirmLogout(context),
+            icon: const Icon(Icons.logout_rounded, color: Colors.white),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  if (widget.onBack != null)
-                    IconButton(
-                      onPressed: widget.onBack,
-                      icon: const Icon(
-                        Icons.arrow_back_rounded,
-                        color: Colors.white,
-                      ),
-                    ),
-                  const ProfilePhotoButton(radius: 21),
-                  const SizedBox(width: 11),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'STOCKLINK',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 17,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                        Text(
-                          'ADMINISTRATION PORTAL',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 9,
-                            letterSpacing: 1.3,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Logout',
-                    onPressed: () => _confirmLogout(context),
-                    icon: const Icon(
-                      Icons.logout_rounded,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Control Center',
-                style: TextStyle(
+        ]),
+        const SizedBox(height: 16),
+        Text('Admin dashboard',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Colors.white,
-                  fontSize: 25,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                'Manage businesses, users, disputes and platform activity.',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: .78),
-                  fontSize: 11.5,
-                ),
-              ),
-              const SizedBox(height: 15),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .13),
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: .18),
-                  ),
-                ),
-                child: const Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Icon(
-                    Icons.circle,
-                      size: 8,
-                      color: Color(0xFF5DF2B1),
-                    ),
-                    SizedBox(width: 7),
-                    Text(
-                      'ADMIN SESSION ACTIVE',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: .8,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+                  fontWeight: FontWeight.w700,
+                )),
+        const SizedBox(height: 4),
+        const Text('Review accounts, resolve reports and manage the fleet.',
+            style: TextStyle(color: Color(0xFFDBF3EF), height: 1.4)),
+      ]),
     );
   }
 
@@ -782,15 +695,15 @@ class _AdminDashboardState extends State<AdminDashboard>
           child: url.isEmpty
               ? const Center(child: Text('No document image uploaded.'))
               : CachedNetworkImage(
-            imageUrl: url,
-            fit: BoxFit.contain,
-            placeholder: (_, __) => const Center(
-              child: CircularProgressIndicator(),
-            ),
-            errorWidget: (_, __, ___) => const Center(
-              child: Text('Failed to load document image.'),
-            ),
-          ),
+                  imageUrl: url,
+                  fit: BoxFit.contain,
+                  placeholder: (_, __) => const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                  errorWidget: (_, __, ___) => const Center(
+                    child: Text('Failed to load document image.'),
+                  ),
+                ),
         ),
         actions: [
           TextButton(
@@ -809,9 +722,8 @@ class _AdminDashboardState extends State<AdminDashboard>
     final cityController = TextEditingController(text: user.city);
     final addressController = TextEditingController(text: user.address);
 
-    String selectedRole = AppConstants.roles.contains(user.role)
-        ? user.role
-        : 'shopkeeper';
+    String selectedRole =
+        AppConstants.roles.contains(user.role) ? user.role : 'shopkeeper';
 
     showDialog(
       context: context,
@@ -851,10 +763,10 @@ class _AdminDashboardState extends State<AdminDashboard>
                     items: AppConstants.roles
                         .map(
                           (r) => DropdownMenuItem(
-                        value: r,
-                        child: Text(r.toUpperCase()),
-                      ),
-                    )
+                            value: r,
+                            child: Text(r.toUpperCase()),
+                          ),
+                        )
                         .toList(),
                     onChanged: (value) {
                       if (value != null) {
@@ -889,10 +801,11 @@ class _AdminDashboardState extends State<AdminDashboard>
                     phone: phoneController.text.trim(),
                     city: cityController.text.trim(),
                     role: selectedRole,
-                    updatedAddress: addressController.text.trim() != user.address ||
-                            cityController.text.trim() != user.city
-                        ? addressController.text.trim()
-                        : null,
+                    updatedAddress:
+                        addressController.text.trim() != user.address ||
+                                cityController.text.trim() != user.city
+                            ? addressController.text.trim()
+                            : null,
                   );
 
                   await _logAdminAction(
@@ -923,10 +836,10 @@ class _AdminDashboardState extends State<AdminDashboard>
   }
 
   Widget _dialogField(
-      String label,
-      TextEditingController controller,
-      String hint,
-      ) {
+    String label,
+    TextEditingController controller,
+    String hint,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -959,7 +872,8 @@ class _AdminDashboardState extends State<AdminDashboard>
       docs.add({'name': 'Company Logo', 'url': user.companyLogoUrl});
     }
     if (user.companyDocumentUrl.isNotEmpty) {
-      docs.add({'name': 'Company FBR Document', 'url': user.companyDocumentUrl});
+      docs.add(
+          {'name': 'Company FBR Document', 'url': user.companyDocumentUrl});
     }
     if (user.shopImageUrl.isNotEmpty) {
       docs.add({'name': 'Shop / Store Photo', 'url': user.shopImageUrl});
@@ -971,7 +885,8 @@ class _AdminDashboardState extends State<AdminDashboard>
       docs.add({'name': 'CNIC Back', 'url': user.cnicBackUrl});
     }
     if (user.drivingLicenseUrl.isNotEmpty) {
-      docs.add({'name': 'Driving License / Permit', 'url': user.drivingLicenseUrl});
+      docs.add(
+          {'name': 'Driving License / Permit', 'url': user.drivingLicenseUrl});
     }
     if (user.vehicleImageUrl.isNotEmpty) {
       docs.add({'name': 'Vehicle Photo', 'url': user.vehicleImageUrl});
@@ -1022,7 +937,7 @@ class _AdminDashboardState extends State<AdminDashboard>
             _statusBadge(user.approvalStatus),
             const SizedBox(height: 13),
             if ((user.approvalStatus == 'rejected' ||
-                user.approvalStatus == 'blocked') &&
+                    user.approvalStatus == 'blocked') &&
                 user.rejectionReason.isNotEmpty)
               Container(
                 width: double.infinity,
@@ -1094,7 +1009,7 @@ class _AdminDashboardState extends State<AdminDashboard>
                 ),
               ),
             ...docs.map(
-                  (doc) => Container(
+              (doc) => Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
@@ -1299,11 +1214,13 @@ class _AdminDashboardState extends State<AdminDashboard>
             users.where((u) => u.approvalStatus == 'pending').length;
         final approvedCount =
             users.where((u) => u.approvalStatus == 'approved').length;
-        final rejectedCount = users.where(
+        final rejectedCount = users
+            .where(
               (u) =>
-          u.approvalStatus == 'rejected' ||
-              u.approvalStatus == 'blocked',
-        ).length;
+                  u.approvalStatus == 'rejected' ||
+                  u.approvalStatus == 'blocked',
+            )
+            .length;
 
         final filtered = users.where((user) {
           final query = _searchQuery.toLowerCase();
@@ -1316,8 +1233,7 @@ class _AdminDashboardState extends State<AdminDashboard>
           final matchesRole = _roleFilter == 'All' ||
               user.role.toLowerCase() == _roleFilter.toLowerCase();
 
-          final matchesCity =
-              _cityFilter == 'All' || user.city == _cityFilter;
+          final matchesCity = _cityFilter == 'All' || user.city == _cityFilter;
 
           final matchesStatus = _statusFilter == 'All' ||
               user.approvalStatus.toLowerCase() ==
@@ -1326,14 +1242,12 @@ class _AdminDashboardState extends State<AdminDashboard>
                   (user.approvalStatus == 'rejected' ||
                       user.approvalStatus == 'blocked'));
 
-          return matchesSearch &&
-              matchesRole &&
-              matchesCity &&
-              matchesStatus;
+          return matchesSearch && matchesRole && matchesCity && matchesStatus;
         }).toList();
 
         return ListView(
-          padding: EdgeInsets.symmetric(horizontal: phoneGutter(context)).copyWith(top: 8, bottom: 40),
+          padding: EdgeInsets.symmetric(horizontal: phoneGutter(context))
+              .copyWith(top: 8, bottom: 40),
           children: [
             _sectionHeading(
               'Applications & Users',
@@ -1382,12 +1296,12 @@ class _AdminDashboardState extends State<AdminDashboard>
                       ),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                        onPressed: () {
-                          _searchController.clear();
-                              setState(() => _searchQuery = '');
-                        },
-                        icon: const Icon(Icons.close_rounded),
-                      )
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            )
                           : null,
                       filled: true,
                       fillColor: _background,
@@ -1403,48 +1317,45 @@ class _AdminDashboardState extends State<AdminDashboard>
                   ),
                   const SizedBox(height: 9),
                   EqualWidthStrip(
-                      children: [
-                        _filterDropdown(
-                          label: 'Role',
-                          value: _roleFilter,
-                          values: [
-                            'All',
-                            'Company',
-                            'Wholesaler',
-                            'Shopkeeper',
-                            'Transporter',
-                            'Admin',
-                          ],
-                          onChanged: (v) =>
-                              setState(() => _roleFilter = v),
-                        ),
-                        _filterDropdown(
-                          label: 'City',
-                          value: _cityFilter,
-                          values: [
-                            'All',
-                            'Islamabad',
-                            'Lahore',
-                            'Karachi',
-                            'Rawalpindi',
-                          ],
-                          onChanged: (v) =>
-                              setState(() => _cityFilter = v),
-                        ),
-                        _filterDropdown(
-                          label: 'Status',
-                          value: _statusFilter,
-                          values: [
-                            'All',
-                            'Pending',
-                            'Approved',
-                            'Rejected',
-                          ],
-                          onChanged: (v) =>
-                              setState(() => _statusFilter = v),
-                        ),
-                      ],
-                    ),
+                    children: [
+                      _filterDropdown(
+                        label: 'Role',
+                        value: _roleFilter,
+                        values: [
+                          'All',
+                          'Company',
+                          'Wholesaler',
+                          'Shopkeeper',
+                          'Transporter',
+                          'Admin',
+                        ],
+                        onChanged: (v) => setState(() => _roleFilter = v),
+                      ),
+                      _filterDropdown(
+                        label: 'City',
+                        value: _cityFilter,
+                        values: [
+                          'All',
+                          'Islamabad',
+                          'Lahore',
+                          'Karachi',
+                          'Rawalpindi',
+                        ],
+                        onChanged: (v) => setState(() => _cityFilter = v),
+                      ),
+                      _filterDropdown(
+                        label: 'Status',
+                        value: _statusFilter,
+                        values: [
+                          'All',
+                          'Pending',
+                          'Approved',
+                          'Rejected',
+                        ],
+                        onChanged: (v) => setState(() => _statusFilter = v),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -1461,7 +1372,6 @@ class _AdminDashboardState extends State<AdminDashboard>
                     color: _navy,
                   ),
                 ),
-
                 _statusBadge('${filtered.length} RESULTS'),
               ],
             ),
@@ -1507,7 +1417,8 @@ class _AdminDashboardState extends State<AdminDashboard>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: const TextStyle(color: AppTheme.textMuted)),
+                    Text(label,
+                        style: const TextStyle(color: AppTheme.textMuted)),
                     Text(item, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                 ),
@@ -1521,10 +1432,10 @@ class _AdminDashboardState extends State<AdminDashboard>
           items: values
               .map(
                 (item) => DropdownMenuItem(
-              value: item,
-              child: Text(item),
-            ),
-          )
+                  value: item,
+                  child: Text(item),
+                ),
+              )
               .toList(),
           onChanged: (v) {
             if (v != null) onChanged(v);
@@ -1541,8 +1452,8 @@ class _AdminDashboardState extends State<AdminDashboard>
     final Color accent = isPending
         ? AppTheme.warning
         : isApproved
-        ? AppTheme.success
-        : AppTheme.error;
+            ? AppTheme.success
+            : AppTheme.error;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 11),
@@ -1590,7 +1501,6 @@ class _AdminDashboardState extends State<AdminDashboard>
                         const SizedBox(height: 4),
                         Text(
                           '${user.role.toUpperCase()} • ${user.email}',
-
                           softWrap: true,
                           style: const TextStyle(
                             fontSize: 10.5,
@@ -1621,7 +1531,7 @@ class _AdminDashboardState extends State<AdminDashboard>
               ),
             ),
             if ((user.approvalStatus == 'rejected' ||
-                user.approvalStatus == 'blocked') &&
+                    user.approvalStatus == 'blocked') &&
                 user.rejectionReason.isNotEmpty) ...[
               const SizedBox(height: 9),
               Text(
@@ -1730,7 +1640,10 @@ class _AdminDashboardState extends State<AdminDashboard>
 
   Widget _buildReturnsTab() {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('disputes').orderBy('createdAt', descending: true).snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('disputes')
+          .orderBy('createdAt', descending: true)
+          .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -1738,63 +1651,68 @@ class _AdminDashboardState extends State<AdminDashboard>
 
         final docs = snapshot.data?.docs ?? [];
         final total = docs.length;
-        final pending = docs.where((d) => (d.data() as Map)['status'] == 'PENDING_INVESTIGATION').length;
-        final approved = docs.where((d) => (d.data() as Map)['status'] == 'RETURN_APPROVED').length;
+        final pending = docs
+            .where(
+                (d) => (d.data() as Map)['status'] == 'PENDING_INVESTIGATION')
+            .length;
+        final approved = docs
+            .where((d) => (d.data() as Map)['status'] == 'RETURN_APPROVED')
+            .length;
 
         return ListView(
           padding: const EdgeInsets.all(15),
           children: [
-              _sectionHeading(
-                'Returns & Fraud Investigation',
-                'Review return requests and open the fraud and conduct queue.',
-                icon: Icons.assignment_return_rounded,
+            _sectionHeading(
+              'Returns & Fraud Investigation',
+              'Review return requests and open the fraud and conduct queue.',
+              icon: Icons.assignment_return_rounded,
+            ),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (_) => const ConductReviewScreen()),
               ),
-              FilledButton.icon(
-                onPressed: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(builder: (_) => const ConductReviewScreen()),
-                ),
-                icon: const Icon(Icons.flag_outlined),
-                label: const Text('Review fraud and conduct reports'),
+              icon: const Icon(Icons.flag_outlined),
+              label: const Text('Review fraud and conduct reports'),
+            ),
+            const SizedBox(height: 12),
+            _responsiveStatCards([
+              _statCard(
+                title: 'Total Requests',
+                value: '$total',
+                icon: Icons.receipt_long_rounded,
+                color: _blue,
               ),
-              const SizedBox(height: 12),
-              _responsiveStatCards([
-                _statCard(
-                  title: 'Total Requests',
-                  value: '$total',
-                  icon: Icons.receipt_long_rounded,
-                  color: _blue,
-                ),
-                _statCard(
-                  title: 'Pending',
-                  value: '$pending',
-                  icon: Icons.pending_actions_rounded,
-                  color: Colors.orange,
-                ),
-                _statCard(
-                  title: 'Approved',
-                  value: '$approved',
-                  icon: Icons.check_circle_rounded,
-                  color: AppTheme.success,
-                ),
-              ]),
-              const SizedBox(height: 14),
-              const Text(
-                'Return Requests & Fraud Claims',
-                style: TextStyle(
-                  color: _navy,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                ),
+              _statCard(
+                title: 'Pending',
+                value: '$pending',
+                icon: Icons.pending_actions_rounded,
+                color: Colors.orange,
               ),
-              const SizedBox(height: 9),
-              if (docs.isEmpty)
-                _emptyState(
-                  'No return requests or disputes reported yet.',
-                  Icons.assignment_turned_in_outlined,
-                )
-              else
-                for (final doc in docs)
-                  _returnDocCard(doc.id, doc.data() as Map<String, dynamic>),
+              _statCard(
+                title: 'Approved',
+                value: '$approved',
+                icon: Icons.check_circle_rounded,
+                color: AppTheme.success,
+              ),
+            ]),
+            const SizedBox(height: 14),
+            const Text(
+              'Return Requests & Fraud Claims',
+              style: TextStyle(
+                color: _navy,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 9),
+            if (docs.isEmpty)
+              _emptyState(
+                'No return requests or disputes reported yet.',
+                Icons.assignment_turned_in_outlined,
+              )
+            else
+              for (final doc in docs)
+                _returnDocCard(doc.id, doc.data() as Map<String, dynamic>),
           ],
         );
       },
@@ -1920,17 +1838,18 @@ class _AdminDashboardState extends State<AdminDashboard>
               CardActions(
                 children: [
                   _primaryButton(
-                      label: 'Approve & +1 Demerit',
-                      icon: Icons.check_rounded,
-                      color: AppTheme.success,
-                      onPressed: () => _approveDispute(docId, requestId, targetSupplier),
-                    ),
+                    label: 'Approve & +1 Demerit',
+                    icon: Icons.check_rounded,
+                    color: AppTheme.success,
+                    onPressed: () =>
+                        _approveDispute(docId, requestId, targetSupplier),
+                  ),
                   _primaryButton(
-                      label: 'Reject Claim',
-                      icon: Icons.close_rounded,
-                      color: AppTheme.error,
-                      onPressed: () => _rejectDispute(docId, requestId),
-                    ),
+                    label: 'Reject Claim',
+                    icon: Icons.close_rounded,
+                    color: AppTheme.error,
+                    onPressed: () => _rejectDispute(docId, requestId),
+                  ),
                 ],
               ),
             ] else if (isApproved) ...[
@@ -1950,7 +1869,8 @@ class _AdminDashboardState extends State<AdminDashboard>
     );
   }
 
-  Future<void> _approveDispute(String docId, String requestId, String targetSupplier) async {
+  Future<void> _approveDispute(
+      String docId, String requestId, String targetSupplier) async {
     try {
       await _demeritService.processDisputeApproval(
         disputeDocId: docId,
@@ -1966,7 +1886,8 @@ class _AdminDashboardState extends State<AdminDashboard>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Approved Return $requestId! Awarded +1 Demerit Point.'),
+            content:
+                Text('Approved Return $requestId! Awarded +1 Demerit Point.'),
             backgroundColor: AppTheme.success,
           ),
         );
@@ -1974,7 +1895,9 @@ class _AdminDashboardState extends State<AdminDashboard>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error approving dispute: $e'), backgroundColor: AppTheme.error),
+          SnackBar(
+              content: Text('Error approving dispute: $e'),
+              backgroundColor: AppTheme.error),
         );
       }
     }
@@ -1994,13 +1917,17 @@ class _AdminDashboardState extends State<AdminDashboard>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Rejected return dispute $requestId.'), backgroundColor: AppTheme.error),
+          SnackBar(
+              content: Text('Rejected return dispute $requestId.'),
+              backgroundColor: AppTheme.error),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error rejecting dispute: $e'), backgroundColor: AppTheme.error),
+          SnackBar(
+              content: Text('Error rejecting dispute: $e'),
+              backgroundColor: AppTheme.error),
         );
       }
     }
@@ -2019,7 +1946,8 @@ class _AdminDashboardState extends State<AdminDashboard>
         }
 
         final users = (snapshot.data?.docs ?? [])
-            .map((doc) => AppUser.fromMap(doc.id, doc.data() as Map<String, dynamic>))
+            .map((doc) =>
+                AppUser.fromMap(doc.id, doc.data() as Map<String, dynamic>))
             .where((u) => u.role != 'admin')
             .toList();
 
@@ -2027,7 +1955,8 @@ class _AdminDashboardState extends State<AdminDashboard>
         final eligible = users.where((u) => u.demeritPoints >= 5).length;
 
         return ListView(
-          padding: EdgeInsets.symmetric(horizontal: phoneGutter(context)).copyWith(top: 8, bottom: 40),
+          padding: EdgeInsets.symmetric(horizontal: phoneGutter(context))
+              .copyWith(top: 8, bottom: 40),
           children: [
             _sectionHeading(
               'Demerit Points & Business Accounts',
@@ -2107,7 +2036,9 @@ class _AdminDashboardState extends State<AdminDashboard>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        user.businessName.isNotEmpty ? user.businessName : user.displayName,
+                        user.businessName.isNotEmpty
+                            ? user.businessName
+                            : user.displayName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -2136,8 +2067,8 @@ class _AdminDashboardState extends State<AdminDashboard>
                     isBanned
                         ? 'BANNED'
                         : isWarning
-                        ? 'WARNING'
-                        : 'ACTIVE',
+                            ? 'WARNING'
+                            : 'ACTIVE',
                   ),
                 ),
               ],
@@ -2158,14 +2089,17 @@ class _AdminDashboardState extends State<AdminDashboard>
                             : user.demeritPoints > 0
                                 ? AppTheme.warning
                                 : AppTheme.success,
-                    icon: isWarning ? Icons.warning_rounded : Icons.shield_rounded,
+                    icon: isWarning
+                        ? Icons.warning_rounded
+                        : Icons.shield_rounded,
                   ),
                 ),
                 const SizedBox(width: 9),
                 Expanded(
                   flex: 2,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF2F7F7),
                       borderRadius: BorderRadius.circular(13),
@@ -2175,11 +2109,13 @@ class _AdminDashboardState extends State<AdminDashboard>
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         InkWell(
-                          onTap: () => _updateUserDemerits(user.uid, user.demeritPoints - 1),
+                          onTap: () => _updateUserDemerits(
+                              user.uid, user.demeritPoints - 1),
                           borderRadius: BorderRadius.circular(20),
                           child: const Padding(
                             padding: EdgeInsets.all(4),
-                            child: Icon(Icons.remove_circle_outline, color: AppTheme.success, size: 26),
+                            child: Icon(Icons.remove_circle_outline,
+                                color: AppTheme.success, size: 26),
                           ),
                         ),
                         Text(
@@ -2191,11 +2127,13 @@ class _AdminDashboardState extends State<AdminDashboard>
                           ),
                         ),
                         InkWell(
-                          onTap: () => _updateUserDemerits(user.uid, user.demeritPoints + 1),
+                          onTap: () => _updateUserDemerits(
+                              user.uid, user.demeritPoints + 1),
                           borderRadius: BorderRadius.circular(20),
                           child: const Padding(
                             padding: EdgeInsets.all(4),
-                            child: Icon(Icons.add_circle, color: AppTheme.error, size: 26),
+                            child: Icon(Icons.add_circle,
+                                color: AppTheme.error, size: 26),
                           ),
                         ),
                       ],
@@ -2209,7 +2147,8 @@ class _AdminDashboardState extends State<AdminDashboard>
               width: double.infinity,
               child: _primaryButton(
                 label: isBanned ? 'UNBAN ACCOUNT' : 'BAN ACCOUNT',
-                icon: isBanned ? Icons.check_circle_rounded : Icons.block_rounded,
+                icon:
+                    isBanned ? Icons.check_circle_rounded : Icons.block_rounded,
                 color: isBanned ? AppTheme.success : AppTheme.error,
                 onPressed: () => _toggleBanUser(user.uid, isBanned),
               ),
@@ -2231,7 +2170,9 @@ class _AdminDashboardState extends State<AdminDashboard>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error updating points: $e'), backgroundColor: AppTheme.error),
+          SnackBar(
+              content: Text('Error updating points: $e'),
+              backgroundColor: AppTheme.error),
         );
       }
     }
@@ -2242,13 +2183,18 @@ class _AdminDashboardState extends State<AdminDashboard>
       await _demeritService.toggleUserBan(
         userId: uid,
         banUser: !currentlyBanned,
-        reason: !currentlyBanned ? 'Banned by Admin from Demerits Control Panel' : 'Unbanned by Admin',
+        reason: !currentlyBanned
+            ? 'Banned by Admin from Demerits Control Panel'
+            : 'Unbanned by Admin',
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(currentlyBanned ? 'User account unbanned successfully.' : 'User account banned by Admin.'),
-            backgroundColor: currentlyBanned ? AppTheme.success : AppTheme.error,
+            content: Text(currentlyBanned
+                ? 'User account unbanned successfully.'
+                : 'User account banned by Admin.'),
+            backgroundColor:
+                currentlyBanned ? AppTheme.success : AppTheme.error,
           ),
         );
       }
@@ -2256,8 +2202,11 @@ class _AdminDashboardState extends State<AdminDashboard>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(currentlyBanned ? 'Unbanned user account.' : 'Banned user account.'),
-            backgroundColor: currentlyBanned ? AppTheme.success : AppTheme.error,
+            content: Text(currentlyBanned
+                ? 'Unbanned user account.'
+                : 'Banned user account.'),
+            backgroundColor:
+                currentlyBanned ? AppTheme.success : AppTheme.error,
           ),
         );
       }
@@ -2332,7 +2281,9 @@ class _AdminDashboardState extends State<AdminDashboard>
         if (snapshot.hasError) {
           return _cloudError('Fleet unavailable', snapshot.error);
         }
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
         final vehicles = snapshot.data ?? [];
         final totalVehicles = vehicles.length;
         final inTransit = vehicles.where((v) => v.isInTransit).length;
@@ -2428,7 +2379,8 @@ class _AdminDashboardState extends State<AdminDashboard>
                               ),
                             ),
                             onPressed: () {
-                              Navigator.of(context).push<void>(MaterialPageRoute(
+                              Navigator.of(context)
+                                  .push<void>(MaterialPageRoute(
                                 builder: (_) => const FleetManagementScreen(),
                               ));
                             },
@@ -2453,7 +2405,9 @@ class _AdminDashboardState extends State<AdminDashboard>
                           child: _metricBox(
                             title: 'ACTIVE FLEET',
                             value: '$totalVehicles Units',
-                            limit: cities.isNotEmpty ? cities : 'No recorded cities',
+                            limit: cities.isNotEmpty
+                                ? cities
+                                : 'No recorded cities',
                             color: _blue,
                             icon: Icons.directions_bus_rounded,
                           ),
@@ -2487,76 +2441,78 @@ class _AdminDashboardState extends State<AdminDashboard>
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: Center(child: Text('No active fleet vehicles recorded.')),
+                    child: Center(
+                        child: Text('No active fleet vehicles recorded.')),
                   ),
                 )
               else
                 ...vehicles.map((v) => _pageCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const CircleAvatar(
-                            radius: 20,
-                            backgroundColor: Color(0xFFE7F4F1),
-                            child: Icon(
-                              Icons.local_shipping_rounded,
-                              color: _blue,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${v.plateNumber} (${v.vehicleModel})',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 14,
-                                    color: _navy,
-                                  ),
+                          Row(
+                            children: [
+                              const CircleAvatar(
+                                radius: 20,
+                                backgroundColor: Color(0xFFE7F4F1),
+                                child: Icon(
+                                  Icons.local_shipping_rounded,
+                                  color: _blue,
+                                  size: 20,
                                 ),
-                                Text(
-                                  'Driver: ${v.assignedDriverName.isNotEmpty ? v.assignedDriverName : "Unassigned"}',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppTheme.textMuted,
-                                  ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${v.plateNumber} (${v.vehicleModel})',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 14,
+                                        color: _navy,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Driver: ${v.assignedDriverName.isNotEmpty ? v.assignedDriverName : "Unassigned"}',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppTheme.textMuted,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              _statusBadge(v.statusDisplay.toUpperCase()),
+                            ],
                           ),
-                          _statusBadge(v.statusDisplay.toUpperCase()),
+                          const Divider(height: 20),
+                          _smallInfo(
+                            Icons.location_on_rounded,
+                            '${v.currentCity} (${v.currentLatitude.toStringAsFixed(3)}, ${v.currentLongitude.toStringAsFixed(3)})',
+                          ),
+                          const SizedBox(height: 6),
+                          _smallInfo(
+                            Icons.speed_rounded,
+                            'Speed: ${v.speedKmH.toStringAsFixed(0)} km/h • Fuel: ${v.fuelLevelPercent}%',
+                          ),
+                          if (v.assignedDriverUid.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              child: _primaryButton(
+                                label: 'ISSUE DRIVER PENALTY',
+                                icon: Icons.gavel_rounded,
+                                color: AppTheme.error,
+                                onPressed: () =>
+                                    _confirmDriverPenaltyForVehicle(v),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
-                      const Divider(height: 20),
-                      _smallInfo(
-                        Icons.location_on_rounded,
-                        '${v.currentCity} (${v.currentLatitude.toStringAsFixed(3)}, ${v.currentLongitude.toStringAsFixed(3)})',
-                      ),
-                      const SizedBox(height: 6),
-                      _smallInfo(
-                        Icons.speed_rounded,
-                        'Speed: ${v.speedKmH.toStringAsFixed(0)} km/h • Fuel: ${v.fuelLevelPercent}%',
-                      ),
-                      if (v.assignedDriverUid.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: _primaryButton(
-                            label: 'ISSUE DRIVER PENALTY',
-                            icon: Icons.gavel_rounded,
-                            color: AppTheme.error,
-                            onPressed: () => _confirmDriverPenaltyForVehicle(v),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                )),
+                    )),
             ],
           ),
         );
@@ -2596,7 +2552,8 @@ class _AdminDashboardState extends State<AdminDashboard>
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Demerit issued and deduction amount recorded.')),
+          const SnackBar(
+              content: Text('Demerit issued and deduction amount recorded.')),
         );
       }
     } catch (error) {
@@ -2616,19 +2573,28 @@ class _AdminDashboardState extends State<AdminDashboard>
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _auditStream,
       builder: (context, snapshot) {
-        final logs = snapshot.data?.docs.map((doc) {
-          final data = doc.data();
-          final createdAt = data['createdAt'];
-          return <String, dynamic>{
-            'action': data['action']?.toString() ?? 'LOG',
-            'details': data['details']?.toString() ?? '',
-            'admin': data['admin']?.toString() ??
-                data['actorUid']?.toString() ?? 'Admin System',
-            'timestamp': createdAt is Timestamp ? createdAt.toDate() : null,
-          };
-        }).where((log) => ['action', 'details', 'admin'].any(
-          (field) => log[field].toString().toLowerCase().contains(_auditQuery),
-        )).toList() ?? [];
+        final logs = snapshot.data?.docs
+                .map((doc) {
+                  final data = doc.data();
+                  final createdAt = data['createdAt'];
+                  return <String, dynamic>{
+                    'action': data['action']?.toString() ?? 'LOG',
+                    'details': data['details']?.toString() ?? '',
+                    'admin': data['admin']?.toString() ??
+                        data['actorUid']?.toString() ??
+                        'Admin System',
+                    'timestamp':
+                        createdAt is Timestamp ? createdAt.toDate() : null,
+                  };
+                })
+                .where((log) => ['action', 'details', 'admin'].any(
+                      (field) => log[field]
+                          .toString()
+                          .toLowerCase()
+                          .contains(_auditQuery),
+                    ))
+                .toList() ??
+            [];
 
         return ListView.builder(
           padding: const EdgeInsets.all(15),
@@ -2687,14 +2653,14 @@ class _AdminDashboardState extends State<AdminDashboard>
     final color = isApproval
         ? AppTheme.success
         : isRejection
-        ? AppTheme.error
-        : _blue;
+            ? AppTheme.error
+            : _blue;
 
     final icon = isApproval
         ? Icons.check_circle_outline_rounded
         : isRejection
-        ? Icons.block_rounded
-        : Icons.info_outline_rounded;
+            ? Icons.block_rounded
+            : Icons.info_outline_rounded;
 
     final timestamp = log['timestamp'] as DateTime?;
 
@@ -2762,7 +2728,9 @@ class _AdminDashboardState extends State<AdminDashboard>
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        timestamp == null ? 'Saving…' : Formatters.date(timestamp),
+                        timestamp == null
+                            ? 'Saving…'
+                            : Formatters.date(timestamp),
                         style: const TextStyle(
                           fontSize: 9.5,
                           color: AppTheme.textMuted,
@@ -2779,7 +2747,6 @@ class _AdminDashboardState extends State<AdminDashboard>
     );
   }
 }
-
 
 class AccountAuditDialog extends StatelessWidget {
   const AccountAuditDialog({
@@ -2821,10 +2788,13 @@ class AccountAuditDialog extends StatelessWidget {
               ElevatedButtonTheme(
                 data: ElevatedButtonThemeData(
                   style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                     minimumSize: const Size(48, 48),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                 ),
                 child: CardActions(
@@ -2847,7 +2817,6 @@ class AccountAuditDialog extends StatelessWidget {
   }
 }
 
-
 class AdminNavigation extends StatelessWidget {
   const AdminNavigation({super.key, required this.controller});
 
@@ -2856,11 +2825,23 @@ class AdminNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const tabs = [
-      Tab(icon: StockLinkIconTile(icon: Icons.people_alt_rounded, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Users'))),
-      Tab(icon: StockLinkIconTile(icon: Icons.assignment_return_rounded, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Returns'))),
-      Tab(icon: StockLinkIconTile(icon: Icons.star_rounded, accent: Icons.circle, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Demerits'))),
-      Tab(icon: StockLinkIconTile(icon: Icons.directions_car_rounded, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Fleet'))),
-      Tab(icon: StockLinkIconTile(icon: Icons.fact_check_rounded, size: 27), child: FittedBox(fit: BoxFit.scaleDown, child: Text('Audit Logs'))),
+      Tab(
+          icon: StockLinkIconTile(icon: Icons.people_alt_rounded, size: 27),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text('Users'))),
+      Tab(
+          icon: StockLinkIconTile(
+              icon: Icons.assignment_return_rounded, size: 27),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text('Returns'))),
+      Tab(
+          icon: StockLinkIconTile(
+              icon: Icons.star_rounded, accent: Icons.circle, size: 27),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text('Demerits'))),
+      Tab(
+          icon: StockLinkIconTile(icon: Icons.directions_car_rounded, size: 27),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text('Fleet'))),
+      Tab(
+          icon: StockLinkIconTile(icon: Icons.fact_check_rounded, size: 27),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text('Audit Logs'))),
     ];
 
     return Container(
@@ -2883,30 +2864,30 @@ class AdminNavigation extends StatelessWidget {
         final minWidth = 56.0 * (scale < 1 ? 1 : scale);
         final scroll = constraints.maxWidth < minWidth * tabs.length;
         return TabBar(
-        controller: controller,
-        isScrollable: scroll,
-        tabAlignment: scroll ? TabAlignment.start : TabAlignment.fill,
-        labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-        indicatorPadding: const EdgeInsets.symmetric(horizontal: 2),
-        dividerColor: Colors.transparent,
-        indicatorSize: TabBarIndicatorSize.tab,
-        indicator: BoxDecoration(
-          color: _AdminDashboardState._blue,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        labelColor: Colors.white,
-        unselectedLabelColor: AppTheme.textMuted,
-        labelStyle: const TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w900,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-        ),
-        tabs: scroll
-            ? [for (final tab in tabs) SizedBox(width: minWidth, child: tab)]
-            : tabs,
+          controller: controller,
+          isScrollable: scroll,
+          tabAlignment: scroll ? TabAlignment.start : TabAlignment.fill,
+          labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+          indicatorPadding: const EdgeInsets.symmetric(horizontal: 2),
+          dividerColor: Colors.transparent,
+          indicatorSize: TabBarIndicatorSize.tab,
+          indicator: BoxDecoration(
+            color: _AdminDashboardState._blue,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          labelColor: Colors.white,
+          unselectedLabelColor: AppTheme.textMuted,
+          labelStyle: const TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w900,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+          ),
+          tabs: scroll
+              ? [for (final tab in tabs) SizedBox(width: minWidth, child: tab)]
+              : tabs,
         );
       }),
     );

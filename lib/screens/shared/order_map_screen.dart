@@ -1,3 +1,5 @@
+import '../../widgets/status_badge.dart';
+import '../../widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../../widgets/responsive_layout.dart';
@@ -86,7 +88,7 @@ class _OrderMapScreenState extends State<OrderMapScreen> {
     return Scaffold(
       appBar: AppBar(
         title: StockLinkScreenTitle(
-            order == null ? 'Delivery maps' : 'Delivery location',
+            order == null ? 'Delivery routes' : 'Delivery location',
             icon: Icons.map_rounded),
         leading:
             widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
@@ -144,16 +146,21 @@ class _OrderMapScreenState extends State<OrderMapScreen> {
               .where((order) => order.fulfillment == 'delivery')
               .toList();
           if (orders.isEmpty) {
-            return const Center(child: Text('No delivery orders yet.'));
+            return const EmptyState(
+                icon: Icons.map_outlined,
+                title: 'No deliveries yet',
+                message: 'Orders with a delivery address will appear here.');
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: orders.length,
-            separatorBuilder: (context, index) => const Divider(),
+            separatorBuilder: (context, index) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final order = orders[index];
-              return ListTile(
-                leading: const Icon(Icons.location_on_outlined),
+              return Card(
+                  child: ListTile(
+                leading:
+                    const StockLinkIconTile(icon: Icons.location_on_outlined),
                 title: Text('Order ${_orderReference(order.id)}'),
                 subtitle: Text(formatDeliveryAddress(
                     order.deliveryAddress, order.deliveryCity)),
@@ -163,7 +170,7 @@ class _OrderMapScreenState extends State<OrderMapScreen> {
                       builder: (_) => OrderMapScreen(
                           order: order, viewerRole: widget.viewerRole)),
                 ),
-              );
+              ));
             },
           );
         },
@@ -345,12 +352,7 @@ class _DeliveryDetailsState extends State<_DeliveryDetails> {
           children: [
             Text('Order #${_orderReference(_order.id)}',
                 style: Theme.of(context).textTheme.titleLarge),
-            Chip(
-              avatar: Icon(_order.isDelivered
-                  ? Icons.check_circle_outline
-                  : Icons.local_shipping_outlined),
-              label: Text(_order.trackingLabel),
-            ),
+            StatusBadge(_order.trackingLabel),
           ],
         ),
         Card(
@@ -358,12 +360,14 @@ class _DeliveryDetailsState extends State<_DeliveryDetails> {
             children: [
               if (widget.driverUid != null && pickup.isNotEmpty)
                 ListTile(
-                  leading: const Icon(Icons.storefront_outlined),
+                  leading: const StockLinkIconTile(
+                      icon: Icons.storefront_outlined, size: 36),
                   title: const Text('Pickup'),
                   subtitle: SelectableText(pickup),
                 ),
               ListTile(
-                leading: const Icon(Icons.location_on_outlined),
+                leading: const StockLinkIconTile(
+                    icon: Icons.location_on_outlined, size: 36),
                 title: const Text('Drop-off'),
                 subtitle:
                     SelectableText(address.isEmpty ? 'Unavailable' : address),

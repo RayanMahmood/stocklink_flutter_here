@@ -98,7 +98,7 @@ class DashboardShell extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.blue.withValues(alpha: 0.28),
+                  color: AppTheme.navy.withValues(alpha: 0.10),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
@@ -107,8 +107,10 @@ class DashboardShell extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                OverflowBar(
+                  alignment: MainAxisAlignment.spaceBetween,
+                  spacing: 10,
+                  overflowSpacing: 8,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -207,8 +209,8 @@ class DashboardShell extends StatelessWidget {
                         subtitle.isNotEmpty
                             ? subtitle
                             : (isTransporter
-                                ? 'Logistics & Route Dispatch Hub'
-                                : 'StockLink Wholesale Supply Network'),
+                                ? 'Jobs and delivery routes'
+                                : 'Wholesale marketplace'),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -284,6 +286,9 @@ class DashboardShell extends StatelessWidget {
             }
           },
           type: BottomNavigationBarType.fixed,
+          showUnselectedLabels: MediaQuery.sizeOf(context).width >= 360 &&
+              MediaQuery.textScalerOf(context).scale(12) <= 14,
+          showSelectedLabels: MediaQuery.textScalerOf(context).scale(12) <= 16,
           backgroundColor: Colors.white,
           selectedItemColor: AppTheme.blue,
           unselectedItemColor: AppTheme.textMuted,

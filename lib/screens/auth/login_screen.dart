@@ -35,7 +35,6 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _errorMessage;
 
   static const Color _background = AppTheme.background;
-  static const Color _fieldBorder = AppTheme.border;
 
   @override
   void initState() {
@@ -218,162 +217,140 @@ class _LoginScreenState extends State<LoginScreen> {
         builder: (context, constraints) {
           final compact = constraints.maxHeight < 580;
           final inset = (constraints.maxWidth * 0.06).clamp(14.0, 25.0);
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              // WAVE FOOTER
-              if (!compact)
-                const Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: 115,
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: _LoginWavePainter(),
-                    ),
-                  ),
-                ),
-
-              // LOGIN CONTENT
-              SafeArea(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 520),
-                    child: SingleChildScrollView(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding:
-                          EdgeInsets.symmetric(horizontal: inset, vertical: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // BACK BUTTON
-                          if (Navigator.canPop(context))
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: IconButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-                                icon: const Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  color: Color(0xFF8A9BB7),
-                                  size: 19,
-                                ),
-                              ),
-                            )
-                          else
-                            SizedBox(height: compact ? 4 : 35),
-
-                          const SizedBox(height: 8),
-
-                          // STOCKLINK BRANDING
-                          _buildBranding(),
-
-                          SizedBox(height: compact ? 14 : 27),
-
-                          // EMAIL FIELD
-                          _buildEmailField(),
-
-                          const SizedBox(height: 13),
-
-                          // PASSWORD FIELD
-                          _buildPasswordField(),
-
-                          const SizedBox(height: 5),
-
-                          // REMEMBER ME AND FORGOT PASSWORD
-                          OverflowBar(
-                            alignment: MainAxisAlignment.spaceBetween,
-                            spacing: 8,
-                            overflowSpacing: 6,
-                            children: [
-                              GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    _rememberMe = !_rememberMe;
-                                  });
-                                },
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    SizedBox(
-                                      height: 24,
-                                      width: 24,
-                                      child: Checkbox(
-                                        value: _rememberMe,
-                                        activeColor: AppTheme.blue,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(5),
-                                        ),
-                                        onChanged: (val) {
-                                          setState(() {
-                                            _rememberMe = val ?? true;
-                                          });
-                                        },
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    const Flexible(
-                                        child: Text(
-                                      'Remember Me',
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppTheme.navy,
-                                      ),
-                                    )),
-                                  ],
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: widget.onNavigateToForgotPassword,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: AppTheme.blue,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                    vertical: 7,
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Forgot Password?',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                            ],
+          return SafeArea(
+            child: Align(
+              alignment: Alignment.center,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.symmetric(horizontal: inset, vertical: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // BACK BUTTON
+                      if (Navigator.canPop(context))
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: IconButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: AppTheme.blue,
+                              size: 19,
+                            ),
                           ),
+                        )
+                      else
+                        SizedBox(height: compact ? 4 : 12),
 
-                          // ERROR MESSAGE
-                          if (_errorMessage != null) ...[
-                            const SizedBox(height: 7),
-                            _buildErrorBanner(),
-                            const SizedBox(height: 12),
-                          ],
+                      const SizedBox(height: 8),
 
-                          const SizedBox(height: 7),
+                      // STOCKLINK BRANDING
+                      _buildBranding(),
 
-                          // SIGN IN BUTTON
-                          _buildSignInButton(),
+                      SizedBox(height: compact ? 14 : 27),
 
-                          const SizedBox(height: 20),
+                      // EMAIL FIELD
+                      _buildEmailField(),
 
-                          // REGISTER LINK
-                          _buildRegisterLink(),
+                      const SizedBox(height: 13),
 
-                          SizedBox(height: compact ? 24 : 112),
+                      // PASSWORD FIELD
+                      _buildPasswordField(),
+
+                      const SizedBox(height: 5),
+
+                      // REMEMBER ME AND FORGOT PASSWORD
+                      OverflowBar(
+                        alignment: MainAxisAlignment.spaceBetween,
+                        spacing: 8,
+                        overflowSpacing: 6,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _rememberMe = !_rememberMe;
+                              });
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: Checkbox(
+                                    value: _rememberMe,
+                                    activeColor: AppTheme.blue,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    onChanged: (val) {
+                                      setState(() {
+                                        _rememberMe = val ?? true;
+                                      });
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Flexible(
+                                    child: Text(
+                                  'Remember Me',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.navy,
+                                  ),
+                                )),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: widget.onNavigateToForgotPassword,
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppTheme.blue,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 7,
+                              ),
+                            ),
+                            child: const Text(
+                              'Forgot Password?',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
-                    ),
+
+                      // ERROR MESSAGE
+                      if (_errorMessage != null) ...[
+                        const SizedBox(height: 7),
+                        _buildErrorBanner(),
+                        const SizedBox(height: 12),
+                      ],
+
+                      const SizedBox(height: 7),
+
+                      // SIGN IN BUTTON
+                      _buildSignInButton(),
+
+                      const SizedBox(height: 20),
+
+                      // REGISTER LINK
+                      _buildRegisterLink(),
+
+                      SizedBox(height: compact ? 12 : 28),
+                    ],
                   ),
                 ),
               ),
-            ],
+            ),
           );
         },
       ),
@@ -385,159 +362,94 @@ class _LoginScreenState extends State<LoginScreen> {
   // ==========================================
 
   Widget _buildBranding() {
-    return const Column(
-      children: [
-        StockLinkIconTile(size: 76, iconSize: 57),
-        SizedBox(height: 9),
-        Text.rich(
-          TextSpan(children: [
-            TextSpan(text: 'Stock'),
-            TextSpan(text: 'Link', style: TextStyle(color: AppTheme.teal)),
-          ]),
-          style: TextStyle(
-            fontSize: 29,
-            fontWeight: FontWeight.w900,
-            color: AppTheme.navy,
-            letterSpacing: -1.2,
+    return Container(
+      decoration: AppTheme.headerGradientDecoration(),
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              StockLinkIconTile(size: 48, iconSize: 36),
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: 'Stock'),
+                  TextSpan(
+                      text: 'Link', style: TextStyle(color: Color(0xFF88EDDA))),
+                ]),
+                style: TextStyle(
+                    fontSize: 28,
+                    height: 1.1,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: -0.8),
+              ),
+            ],
           ),
-        ),
-        SizedBox(height: 1),
-
-        // WELCOME TEXT
-        Text(
-          'Sign in to your business account',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            color: AppTheme.navy,
-          ),
-        ),
-      ],
+          const SizedBox(height: 20),
+          Text('Welcome back',
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineSmall
+                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          const Text('Sign in to your business account',
+              style: TextStyle(fontSize: 14, height: 1.4, color: Colors.white)),
+        ],
+      ),
     );
   }
-
-  // ==========================================
-  // EMAIL INPUT FIELD
-  // ==========================================
 
   Widget _buildEmailField() {
-    return Container(
-      decoration: _fieldDecoration(),
-      child: TextField(
-        controller: _emailController,
-        keyboardType: TextInputType.emailAddress,
-        textInputAction: TextInputAction.next,
-        autocorrect: false,
-        onChanged: (_) {
-          if (_errorMessage != null) {
-            setState(() => _errorMessage = null);
-          }
-        },
-        onSubmitted: (_) {
-          FocusScope.of(context).nextFocus();
-        },
-        decoration: _inputDecoration(
-          hint: 'Email Address',
-          icon: Icons.mail_outline_rounded,
-        ),
+    return TextField(
+      controller: _emailController,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      autocorrect: false,
+      onChanged: (_) {
+        if (_errorMessage != null) {
+          setState(() => _errorMessage = null);
+        }
+      },
+      onSubmitted: (_) {
+        FocusScope.of(context).nextFocus();
+      },
+      decoration: AppTheme.inputDecoration(
+        hintText: 'Email address',
+        prefixIcon: const Icon(Icons.mail_outline_rounded),
       ),
     );
   }
-
-  // ==========================================
-  // PASSWORD INPUT FIELD
-  // ==========================================
 
   Widget _buildPasswordField() {
-    return Container(
-      decoration: _fieldDecoration(),
-      child: TextField(
-        controller: _passwordController,
-        obscureText: _obscurePassword,
-        textInputAction: TextInputAction.done,
-        onChanged: (_) {
-          if (_errorMessage != null) {
-            setState(() => _errorMessage = null);
-          }
-        },
-        onSubmitted: (_) {
-          if (!_busy) _submit();
-        },
-        decoration: _inputDecoration(
-          hint: 'Password',
-          icon: Icons.lock_outline_rounded,
-          suffix: IconButton(
-            onPressed: () {
-              setState(() {
-                _obscurePassword = !_obscurePassword;
-              });
-            },
-            icon: Icon(
-              _obscurePassword
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
-              color: const Color(0xFF63758F),
-              size: 20,
-            ),
-          ),
+    return TextField(
+      controller: _passwordController,
+      obscureText: _obscurePassword,
+      textInputAction: TextInputAction.done,
+      onChanged: (_) {
+        if (_errorMessage != null) {
+          setState(() => _errorMessage = null);
+        }
+      },
+      onSubmitted: (_) {
+        if (!_busy) _submit();
+      },
+      decoration: AppTheme.inputDecoration(
+        hintText: 'Password',
+        prefixIcon: const Icon(Icons.lock_outline_rounded),
+        suffixIcon: IconButton(
+          tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+          icon: Icon(_obscurePassword
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined),
         ),
       ),
     );
   }
-
-  // ==========================================
-  // COMMON INPUT DECORATION
-  // ==========================================
-
-  BoxDecoration _fieldDecoration() {
-    return BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(13),
-      border: Border.all(
-        color: _fieldBorder,
-        width: 1,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: AppTheme.navy.withValues(alpha: 0.035),
-          blurRadius: 9,
-          offset: const Offset(0, 3),
-        ),
-      ],
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData icon,
-    Widget? suffix,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xFF687991),
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-      ),
-      prefixIcon: Icon(
-        icon,
-        color: const Color(0xFF526781),
-        size: 20,
-      ),
-      suffixIcon: suffix,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 17,
-      ),
-      border: InputBorder.none,
-      enabledBorder: InputBorder.none,
-      focusedBorder: InputBorder.none,
-    );
-  }
-
-  // ==========================================
-  // ERROR BANNER
-  // ==========================================
 
   Widget _buildErrorBanner() {
     return Container(
@@ -585,7 +497,7 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: AppTheme.blue,
           disabledBackgroundColor: AppTheme.blue.withValues(alpha: 0.6),
           foregroundColor: Colors.white,
-          elevation: 3,
+          elevation: 0,
           shadowColor: AppTheme.blue.withValues(alpha: 0.25),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(13),
@@ -622,126 +534,19 @@ class _LoginScreenState extends State<LoginScreen> {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         const Text(
-          "Don't have an account? ",
+          "Don't have an account?",
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 12,
-            color: Color(0xFF526781),
+            fontSize: 14,
+            color: AppTheme.textMuted,
             fontWeight: FontWeight.w500,
           ),
         ),
-        GestureDetector(
-          onTap: widget.onNavigateToRegister,
-          child: const Text(
-            'Register',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w900,
-              color: AppTheme.blue,
-            ),
-          ),
+        TextButton(
+          onPressed: widget.onNavigateToRegister,
+          child: const Text('Register'),
         ),
       ],
     );
-  }
-}
-
-// ==============================================
-// BLUE WAVE FOOTER PAINTER
-// ==============================================
-
-class _LoginWavePainter extends CustomPainter {
-  const _LoginWavePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final firstWave = Path()
-      ..moveTo(0, size.height * 0.60)
-      ..cubicTo(
-        size.width * 0.20,
-        size.height * 0.25,
-        size.width * 0.35,
-        size.height * 0.35,
-        size.width * 0.55,
-        size.height * 0.55,
-      )
-      ..cubicTo(
-        size.width * 0.76,
-        size.height * 0.77,
-        size.width * 0.88,
-        size.height * 0.20,
-        size.width,
-        size.height * 0.25,
-      )
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-
-    final firstPaint = Paint()
-      ..color = AppTheme.surfaceElevated
-      ..style = PaintingStyle.fill;
-
-    canvas.drawPath(firstWave, firstPaint);
-
-    final secondWave = Path()
-      ..moveTo(0, size.height * 0.76)
-      ..cubicTo(
-        size.width * 0.24,
-        size.height * 0.48,
-        size.width * 0.40,
-        size.height * 0.70,
-        size.width * 0.60,
-        size.height * 0.72,
-      )
-      ..cubicTo(
-        size.width * 0.78,
-        size.height * 0.75,
-        size.width * 0.88,
-        size.height * 0.35,
-        size.width,
-        size.height * 0.43,
-      )
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-
-    final secondPaint = Paint()
-      ..color = AppTheme.teal
-      ..style = PaintingStyle.fill;
-
-    canvas.drawPath(secondWave, secondPaint);
-
-    final thirdWave = Path()
-      ..moveTo(0, size.height * 0.91)
-      ..cubicTo(
-        size.width * 0.25,
-        size.height * 0.72,
-        size.width * 0.42,
-        size.height * 0.85,
-        size.width * 0.62,
-        size.height * 0.88,
-      )
-      ..cubicTo(
-        size.width * 0.82,
-        size.height * 0.92,
-        size.width * 0.91,
-        size.height * 0.65,
-        size.width,
-        size.height * 0.69,
-      )
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-
-    final thirdPaint = Paint()
-      ..color = AppTheme.navy
-      ..style = PaintingStyle.fill;
-
-    canvas.drawPath(thirdWave, thirdPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _LoginWavePainter oldDelegate) {
-    return false;
   }
 }

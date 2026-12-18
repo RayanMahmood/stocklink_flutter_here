@@ -1,3 +1,4 @@
+import '../../widgets/stocklink_icon_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../core/formatters.dart';
@@ -181,7 +182,8 @@ class _BusinessScreenState extends State<BusinessScreen> {
         length: 4,
         child: Scaffold(
             appBar: AppBar(
-                title: const Text('My business'),
+                title: const StockLinkScreenTitle('My business',
+                    icon: Icons.insights_rounded),
                 bottom: const TabBar(
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
@@ -239,9 +241,11 @@ class _BusinessScreenState extends State<BusinessScreen> {
       child: Text(text, style: Theme.of(context).textTheme.titleMedium));
   Widget summary(BusinessReport report) =>
       ListView(padding: const EdgeInsets.all(14), children: [
-        Wrap(spacing: 6, children: [
+        Wrap(spacing: 6, runSpacing: 4, children: [
           for (final p in ReportPeriod.values)
             ChoiceChip(
+                showCheckmark: false,
+                selectedColor: AppTheme.surfaceElevated,
                 label: Text(const [
                   'Today',
                   'Week',
@@ -254,10 +258,33 @@ class _BusinessScreenState extends State<BusinessScreen> {
         ]),
         heading(
             '${Formatters.date(range.start)} – ${Formatters.date(range.end)}'),
+        Container(
+          decoration: AppTheme.headerGradientDecoration(),
+          padding: const EdgeInsets.all(20),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  Icon(Icons.insights_rounded, color: Color(0xFF98EFDF)),
+                  Text('Estimated operating profit',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w600)),
+                ]),
+            const SizedBox(height: 10),
+            Text(report.profit == null ? 'Incomplete' : pkr(report.profit!),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    )),
+            if (report.profit == null)
+              const Text('Complete the missing costs and quantities below.',
+                  style: TextStyle(color: Colors.white)),
+          ]),
+        ),
+        const SizedBox(height: 12),
         panel([
-          const Text('Estimated operating profit'),
-          Text(report.profit == null ? 'Incomplete' : pkr(report.profit!),
-              style: Theme.of(context).textTheme.headlineSmall),
           metric(
               'Delivered sales (${report.sales.length})', pkr(report.revenue)),
           metric('Cost of goods sold',
@@ -283,6 +310,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
           const Text(
               'Pakistan time • Missing delivery dates use the last update or order date.'),
         ]),
+        const SizedBox(height: 12),
         FilledButton.icon(
             onPressed: () => exportPdf(
                 context,
@@ -290,6 +318,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
                 () => reportPdf(widget.user.businessName, report)),
             icon: const Icon(Icons.picture_as_pdf),
             label: const Text('Export business report')),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
             onPressed: () => edit(),
             icon: const Icon(Icons.add),

@@ -1,4 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
@@ -8,22 +9,22 @@ class AppTheme {
   static const Color blueDark = Color(0xFF10405B);
   static const Color teal = Color(0xFF00766F);
   static const Color cyan = Color(0xFF12877E);
-  static const Color background = Color(0xFFF2F7F7);
+  static const Color background = Color(0xFFF4F7FA);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceElevated = Color(0xFFE7F4F1);
-  static const Color border = Color(0xFFCCDEDE);
+  static const Color surfaceElevated = Color(0xFFE3F4F0);
+  static const Color border = Color(0xFFD8E3E8);
   static const Color textMuted = Color(0xFF486170);
-  static const Color success = Color(0xFF10B981);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFEF4444);
+  static const Color success = Color(0xFF087554);
+  static const Color warning = Color(0xFF9A5506);
+  static const Color error = Color(0xFFBD3545);
   static const Color purple = Color(0xFF265575);
 
   // Elevation BoxShadow Helper
   static List<BoxShadow> get cardShadow => const [
         BoxShadow(
-          color: Color(0x0F0F172A),
+          color: Color(0x09102D46),
           blurRadius: 16,
-          offset: Offset(0, 6),
+          offset: Offset(0, 3),
         ),
       ];
 
@@ -31,7 +32,7 @@ class AppTheme {
   static BoxDecoration cardDecoration({
     Color color = surface,
     Color borderColor = border,
-    double borderRadius = 20,
+    double borderRadius = 16,
     List<BoxShadow>? shadows,
   }) {
     return BoxDecoration(
@@ -54,7 +55,7 @@ class AppTheme {
   // Modern Linear Gradient Header
   static BoxDecoration headerGradientDecoration({
     List<Color>? colors,
-    double borderRadius = 24,
+    double borderRadius = 20,
   }) {
     return BoxDecoration(
       gradient: LinearGradient(
@@ -65,8 +66,8 @@ class AppTheme {
       borderRadius: BorderRadius.circular(borderRadius),
       boxShadow: [
         BoxShadow(
-          color: blue.withValues(alpha: 0.25),
-          blurRadius: 20,
+          color: navy.withValues(alpha: 0.12),
+          blurRadius: 16,
           offset: const Offset(0, 8),
         ),
       ],
@@ -87,7 +88,7 @@ class AppTheme {
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       labelStyle: const TextStyle(
           color: textMuted, fontSize: 14, fontWeight: FontWeight.w500),
       hintStyle: const TextStyle(color: textMuted, fontSize: 14),
@@ -133,6 +134,29 @@ class AppTheme {
         clipBehavior: Clip.antiAlias,
       ),
       primaryColor: blue,
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: blue,
+        linearTrackColor: surfaceElevated,
+      ),
+      listTileTheme: const ListTileThemeData(
+        iconColor: blue,
+        textColor: navy,
+        titleTextStyle:
+            TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: navy),
+        subtitleTextStyle:
+            TextStyle(fontSize: 13, height: 1.45, color: textMuted),
+        minVerticalPadding: 10,
+      ),
+      tabBarTheme: const TabBarThemeData(
+        labelColor: blue,
+        unselectedLabelColor: textMuted,
+        indicatorColor: blue,
+        dividerColor: border,
+        indicatorSize: TabBarIndicatorSize.tab,
+        labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        unselectedLabelStyle:
+            TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+      ),
       visualDensity: VisualDensity.standard,
       colorScheme: ColorScheme.fromSeed(
         seedColor: blue,
@@ -148,17 +172,49 @@ class AppTheme {
         onSurface: navy,
         error: error,
       ),
-      textTheme: const TextTheme(
-        headlineMedium:
-            TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.7),
-        titleLarge:
-            TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.35),
-        titleMedium: TextStyle(fontWeight: FontWeight.w700),
-        labelLarge: TextStyle(fontWeight: FontWeight.w700),
-      ).apply(bodyColor: navy, displayColor: navy),
+      textTheme: Typography.material2021()
+          .black
+          .apply(
+            bodyColor: navy,
+            displayColor: navy,
+          )
+          .copyWith(
+            headlineMedium: const TextStyle(
+                fontSize: 26,
+                height: 1.18,
+                color: navy,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.65),
+            titleLarge: const TextStyle(
+                fontSize: 21,
+                height: 1.25,
+                color: navy,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.45),
+            titleMedium: const TextStyle(
+                fontSize: 17,
+                height: 1.3,
+                color: navy,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2),
+            titleSmall: const TextStyle(
+                fontSize: 14,
+                height: 1.35,
+                color: navy,
+                fontWeight: FontWeight.w600),
+            bodyMedium:
+                const TextStyle(fontSize: 14, height: 1.45, color: navy),
+            bodySmall:
+                const TextStyle(fontSize: 12, height: 1.45, color: textMuted),
+            labelLarge: const TextStyle(
+                fontSize: 14, fontWeight: FontWeight.w600, color: navy),
+          ),
       dividerTheme: const DividerThemeData(color: border, thickness: 1),
       chipTheme: ChipThemeData(
         selectedColor: surfaceElevated,
+        labelStyle: const TextStyle(
+            color: navy, fontSize: 13, fontWeight: FontWeight.w600),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
         backgroundColor: surface,
         checkmarkColor: teal,
         side: const BorderSide(color: border),
@@ -166,8 +222,8 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: surface,
-        elevation: 2,
-        shadowColor: const Color(0x14102D46),
+        elevation: 0,
+        shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         margin: const EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(
@@ -178,6 +234,14 @@ class AppTheme {
       inputDecorationTheme: const InputDecorationTheme().copyWith(
         filled: true,
         fillColor: surface,
+        prefixIconColor: blue,
+        suffixIconColor: textMuted,
+        hintStyle: const TextStyle(color: textMuted, fontSize: 14),
+        labelStyle: const TextStyle(color: textMuted, fontSize: 14),
+        floatingLabelStyle:
+            const TextStyle(color: blue, fontWeight: FontWeight.w600),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: border),
@@ -194,8 +258,8 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 48),
-          shadowColor: const Color(0x29102D46),
-          elevation: 2,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
         ),
@@ -215,29 +279,41 @@ class AppTheme {
       navigationBarTheme: const NavigationBarThemeData(
         height: 68,
         backgroundColor: surface,
-        indicatorColor: Color(0xFFC9EFE7),
+        indicatorColor: surfaceElevated,
+        iconTheme: WidgetStateProperty.fromMap({
+          WidgetState.selected: IconThemeData(color: blue, size: 24),
+          WidgetState.any: IconThemeData(color: textMuted, size: 24),
+        }),
+        labelTextStyle: WidgetStateProperty.fromMap({
+          WidgetState.selected:
+              TextStyle(color: blue, fontWeight: FontWeight.w700, fontSize: 12),
+          WidgetState.any: TextStyle(
+              color: textMuted, fontWeight: FontWeight.w500, fontSize: 12),
+        }),
         elevation: 0,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: surface,
         elevation: 0,
         centerTitle: false,
+        titleSpacing: 12,
+        surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         iconTheme: IconThemeData(color: blue),
         titleTextStyle: TextStyle(
           color: navy,
           fontSize: 18,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.4,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: blue,
           foregroundColor: Colors.white,
-          minimumSize: const Size(48, 52),
-          shadowColor: const Color(0x29102D46),
-          elevation: 2,
+          minimumSize: const Size(48, 48),
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -252,7 +328,8 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: navy,
           minimumSize: const Size(48, 48),
-          side: const BorderSide(color: border, width: 1.5),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          side: const BorderSide(color: Color(0xffb5cbd0)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),

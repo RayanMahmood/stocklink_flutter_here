@@ -24,7 +24,8 @@ class ApprovalPendingScreen extends StatelessWidget {
       appBar: AppBar(
         title: StockLinkScreenTitle(
           isRejected ? 'Registration rejected' : 'Approval pending',
-          icon: isRejected ? Icons.gpp_bad_rounded : Icons.verified_user_rounded,
+          icon:
+              isRejected ? Icons.gpp_bad_rounded : Icons.verified_user_rounded,
         ),
         leading: onBackToLogin != null
             ? IconButton(
@@ -40,7 +41,7 @@ class ApprovalPendingScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.all(28),
+                padding: const EdgeInsets.all(20),
                 decoration: AppTheme.cardDecoration(borderRadius: 24),
                 child: Column(
                   children: [
@@ -53,18 +54,19 @@ class ApprovalPendingScreen extends StatelessWidget {
                             : const Color(0xFFFEF3C7),
                         shape: BoxShape.circle,
                       ),
-                      child: Center(
-                        child: Text(
-                          isRejected ? '❌' : '⏳',
-                          style: const TextStyle(fontSize: 36),
-                        ),
+                      child: Icon(
+                        isRejected
+                            ? Icons.assignment_late_outlined
+                            : Icons.pending_actions_rounded,
+                        size: 34,
+                        color: isRejected ? AppTheme.error : AppTheme.warning,
                       ),
                     ),
                     const SizedBox(height: 18),
                     Text(
                       isRejected
-                          ? 'Registration Application Rejected'
-                          : 'Business Profile Under Review',
+                          ? 'Application declined'
+                          : 'Application under review',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 20,
@@ -75,8 +77,8 @@ class ApprovalPendingScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     Text(
                       isRejected
-                          ? 'Your StockLink registration request was rejected by an administrator due to non-compliance or incomplete verification documents.'
-                          : 'Your business account registration and verification documents are currently pending approval by StockLink administrators...',
+                          ? 'The review team declined your registration. Check the feedback below or contact support for help.'
+                          : 'Our team is reviewing your business details and documents. You can access the marketplace once your account is approved.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 13,
@@ -160,11 +162,12 @@ class ApprovalPendingScreen extends StatelessWidget {
                           onPressed: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                  content:
-                                      Text('Support line: support@stocklink.com')),
+                                  content: Text(
+                                      'Support line: support@stocklink.com')),
                             );
                           },
-                          icon: const Icon(Icons.support_agent_rounded, size: 18),
+                          icon:
+                              const Icon(Icons.support_agent_rounded, size: 18),
                           label: const Text('Contact Support'),
                         ),
                         ElevatedButton.icon(

@@ -60,23 +60,23 @@ class _ParcelPainter extends CustomPainter {
     const right = Offset(91, 30);
     const front = Offset(53, 51);
     const bottom = Offset(53, 83);
-    face([left, front, bottom, const Offset(10, 61)], const Color(0xFF3986E9),
-        const Color(0xFF1550A8));
-    face([front, right, const Offset(91, 61), bottom], const Color(0xFF3479DA),
-        const Color(0xFF193E81));
-    face([left, back, right, front], const Color(0xFFD0F3FF),
-        const Color(0xFF6FACFF));
+    face([left, front, bottom, const Offset(10, 61)], const Color(0xFF4CD6C0),
+        const Color(0xFF0B958C));
+    face([front, right, const Offset(91, 61), bottom], const Color(0xFF22ADAB),
+        const Color(0xFF056269));
+    face([left, back, right, front], const Color(0xFFE2FFFA),
+        const Color(0xFF74DCD2));
 
     // Packing tape follows the top and front planes of the parcel.
     face(
       const [Offset(25, 22), Offset(34, 17), Offset(77, 38), Offset(68, 43)],
       const Color(0xFFF0FAFF),
-      const Color(0xFFAADAFF),
+      const Color(0xFFB6FEF0),
     );
     face(
       const [Offset(68, 43), Offset(77, 38), Offset(77, 68), Offset(68, 73)],
-      const Color(0xFFAADAFF),
-      const Color(0xFF80B9FA),
+      const Color(0xFFB6FEF0),
+      const Color(0xFF67CBC3),
     );
     canvas.drawLine(
       left,

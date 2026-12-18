@@ -1,3 +1,5 @@
+import '../../widgets/empty_state.dart';
+import '../../widgets/marketplace_search.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
@@ -30,7 +32,8 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const StockLinkScreenTitle('Price Comparison', icon: Icons.sell_rounded),
+        title: const StockLinkScreenTitle('Compare prices',
+            icon: Icons.sell_rounded),
         leading: widget.onBack != null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -45,13 +48,9 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               color: AppTheme.surface,
-              child: TextField(
-                onChanged: (v) => setState(() => _searchQuery = v.trim()),
-                decoration: AppTheme.inputDecoration(
-                  hintText: 'Search product or brand to compare wholesale prices...',
-                  prefixIcon:
-                      const Icon(Icons.search_rounded, color: AppTheme.textMuted),
-                ),
+              child: MarketplaceSearch(
+                hint: 'Search products or brands',
+                onChanged: (value) => setState(() => _searchQuery = value),
               ),
             ),
             const Divider(height: 1),
@@ -65,6 +64,12 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                     return const Center(child: CircularProgressIndicator());
                   }
 
+                  if (snapshot.hasError) {
+                    return const EmptyState(
+                        icon: Icons.cloud_off_rounded,
+                        title: 'Prices unavailable',
+                        message: 'Check your connection and try again.');
+                  }
                   final allProducts = snapshot.data ?? [];
 
                   // Group products by normalized title or model number
@@ -81,36 +86,26 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                     if (_searchQuery.isEmpty) return true;
                     final groupProducts = groups[k]!;
                     return groupProducts.any((p) =>
-                        p.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-                        p.brand.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-                        p.categoryName.toLowerCase().contains(_searchQuery.toLowerCase()));
+                        p.title
+                            .toLowerCase()
+                            .contains(_searchQuery.toLowerCase()) ||
+                        p.brand
+                            .toLowerCase()
+                            .contains(_searchQuery.toLowerCase()) ||
+                        p.categoryName
+                            .toLowerCase()
+                            .contains(_searchQuery.toLowerCase()));
                   }).toList();
 
                   if (filteredKeys.isEmpty) {
-                    return const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.compare_arrows_rounded,
-                                size: 54, color: AppTheme.textMuted),
-                            SizedBox(height: 12),
-                            Text(
-                              'No products available for price comparison',
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.navy),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Try searching for different hardware items or brands.',
-                              style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
-                            ),
-                          ],
-                        ),
-                      ),
+                    return EmptyState(
+                      icon: Icons.compare_arrows_rounded,
+                      title: _searchQuery.isEmpty
+                          ? 'No offers to compare'
+                          : 'No matching offers',
+                      message: _searchQuery.isEmpty
+                          ? 'Supplier prices will appear here when products are listed.'
+                          : 'Try another product name or brand.',
                     );
                   }
 
@@ -143,25 +138,29 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                                     width: 44,
                                     height: 44,
                                     color: AppTheme.surfaceElevated,
-                                    child: sampleProduct.imageUrl.startsWith('http')
+                                    child: sampleProduct.imageUrl
+                                            .startsWith('http')
                                         ? CachedNetworkImage(
                                             imageUrl: sampleProduct.imageUrl,
                                             fit: BoxFit.cover,
                                             errorWidget: (_, __, ___) => Center(
                                               child: Text(sampleProduct.emoji,
-                                                  style: const TextStyle(fontSize: 22)),
+                                                  style: const TextStyle(
+                                                      fontSize: 22)),
                                             ),
                                           )
                                         : Center(
                                             child: Text(sampleProduct.emoji,
-                                                style: const TextStyle(fontSize: 22)),
+                                                style: const TextStyle(
+                                                    fontSize: 22)),
                                           ),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         sampleProduct.title,
@@ -173,7 +172,8 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                                       Text(
                                         'Category: ${sampleProduct.categoryName}${sampleProduct.brand.isNotEmpty ? " • Brand: ${sampleProduct.brand}" : ""}',
                                         style: const TextStyle(
-                                            fontSize: 11.5, color: AppTheme.textMuted),
+                                            fontSize: 11.5,
+                                            color: AppTheme.textMuted),
                                       ),
                                     ],
                                   ),
@@ -226,19 +226,20 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                                           decoration: BoxDecoration(
                                             color: isBestPrice
                                                 ? const Color(0xFFA7F3D0)
-                                                : const Color(0xFFDBEAFE),
-                                            borderRadius: BorderRadius.circular(6),
+                                                : const Color(0xFFE3F4F0),
+                                            borderRadius:
+                                                BorderRadius.circular(6),
                                           ),
                                           child: Text(
                                             isBestPrice
-                                                ? 'BEST PRICE SUPPLIER'
-                                                : 'VERIFIED SUPPLIER',
+                                                ? 'Lowest price'
+                                                : 'Supplier offer',
                                             style: TextStyle(
                                               color: isBestPrice
                                                   ? const Color(0xFF065F46)
                                                   : AppTheme.blue,
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w900,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
                                               letterSpacing: 0.5,
                                             ),
                                           ),
@@ -265,11 +266,13 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                                     Text(
                                       'MOQ: ${offer.minimumQuantity} ${offer.unit}',
                                       style: const TextStyle(
-                                          fontSize: 11, color: AppTheme.textMuted),
+                                          fontSize: 11,
+                                          color: AppTheme.textMuted),
                                     ),
                                     const SizedBox(height: 8),
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Expanded(
                                           child: FittedBox(
@@ -277,7 +280,8 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                                             alignment: Alignment.centerLeft,
                                             child: RichText(
                                               text: TextSpan(
-                                                text: 'Rs ${offer.price.toStringAsFixed(0)} ',
+                                                text:
+                                                    'Rs ${offer.price.toStringAsFixed(0)} ',
                                                 style: TextStyle(
                                                   fontSize: 18,
                                                   fontWeight: FontWeight.w900,
@@ -290,7 +294,8 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                                                     text: '/ ${offer.unit}',
                                                     style: const TextStyle(
                                                       fontSize: 11,
-                                                      fontWeight: FontWeight.normal,
+                                                      fontWeight:
+                                                          FontWeight.normal,
                                                       color: AppTheme.textMuted,
                                                     ),
                                                   ),
@@ -306,14 +311,20 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                                                 ? AppTheme.success
                                                 : AppTheme.blue,
                                             minimumSize: const Size(90, 36),
-                                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10),
                                           ),
                                           onPressed: () {
-                                            context.read<CartProvider>().add(offer);
-                                            if (widget.onSelectSupplier != null) {
-                                              widget.onSelectSupplier!(offer.supplierName);
+                                            context
+                                                .read<CartProvider>()
+                                                .add(offer);
+                                            if (widget.onSelectSupplier !=
+                                                null) {
+                                              widget.onSelectSupplier!(
+                                                  offer.supplierName);
                                             }
-                                            ScaffoldMessenger.of(context).showSnackBar(
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
                                               SnackBar(
                                                 content: Text(
                                                     'Added offer from ${offer.supplierName} (Rs ${offer.price.toStringAsFixed(0)}) to cart'),
@@ -321,9 +332,13 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                                               ),
                                             );
                                           },
-                                          icon: const Icon(Icons.add_shopping_cart_rounded, size: 14),
+                                          icon: const Icon(
+                                              Icons.add_shopping_cart_rounded,
+                                              size: 14),
                                           label: const Text('Add to Cart',
-                                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                                              style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.bold)),
                                         ),
                                       ],
                                     ),

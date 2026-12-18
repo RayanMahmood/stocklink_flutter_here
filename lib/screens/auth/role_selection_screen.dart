@@ -60,31 +60,19 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_rounded, color: AppTheme.navy, size: 20),
+                  icon: const Icon(Icons.arrow_back_ios_rounded,
+                      color: AppTheme.navy, size: 20),
                   onPressed: widget.onBack ?? () => Navigator.pop(context),
                 ),
               ),
               const SizedBox(height: 10),
 
-              // Team Illustration header representation
-              Center(
-                child: Container(
-                  height: 110,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppTheme.surfaceElevated,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Center(
-                    child: Icon(Icons.supervised_user_circle_rounded, size: 72, color: AppTheme.blue),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
+              const Center(child: StockLinkIconTile(size: 56, iconSize: 42)),
+              const SizedBox(height: 16),
 
               // Titles
               const Text(
-                'Choose Your Role',
+                'Choose your role',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 26,
@@ -95,7 +83,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Continue as:',
+                'Select how you use StockLink.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -110,76 +98,88 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                 final id = roleInfo['id'] as String;
                 final isSelected = _selectedRole == id;
 
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedRole = id),
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: isSelected ? AppTheme.blue : AppTheme.border,
-                        width: isSelected ? 2.5 : 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: isSelected ? AppTheme.blue.withValues(alpha: 0.15) : Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        StockLinkIconTile(
-                          icon: roleInfo['icon'] as IconData,
-                          size: 48,
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                roleInfo['title'] as String,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppTheme.navy,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                roleInfo['subtitle'] as String,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.textMuted,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
+                return Semantics(
+                    selected: isSelected,
+                    button: true,
+                    child: GestureDetector(
+                      onTap: () => setState(() => _selectedRole = id),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppTheme.surfaceElevated
+                              : AppTheme.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isSelected ? AppTheme.blue : AppTheme.border,
+                            width: isSelected ? 1.5 : 1,
                           ),
-                        ),
-                        Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isSelected ? AppTheme.blue : Colors.transparent,
-                            border: Border.all(
-                              color: isSelected ? AppTheme.blue : AppTheme.border,
-                              width: 2,
+                          boxShadow: [
+                            BoxShadow(
+                              color: isSelected
+                                  ? AppTheme.blue.withValues(alpha: 0.15)
+                                  : Colors.black.withValues(alpha: 0.03),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                          child: isSelected
-                              ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
-                              : null,
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                );
+                        child: Row(
+                          children: [
+                            StockLinkIconTile(
+                              icon: roleInfo['icon'] as IconData,
+                              size: 38,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    roleInfo['title'] as String,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppTheme.navy,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    roleInfo['subtitle'] as String,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppTheme.textMuted,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isSelected
+                                    ? AppTheme.blue
+                                    : Colors.transparent,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppTheme.blue
+                                      : AppTheme.border,
+                                  width: 2,
+                                ),
+                              ),
+                              child: isSelected
+                                  ? const Icon(Icons.check_rounded,
+                                      size: 16, color: Colors.white)
+                                  : null,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ));
               }),
               const SizedBox(height: 20),
 
@@ -188,8 +188,9 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.blue,
                   minimumSize: const Size.fromHeight(54),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                  elevation: 0,
                   shadowColor: AppTheme.blue.withValues(alpha: 0.4),
                 ),
                 onPressed: () {
@@ -206,11 +207,15 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                       child: Text(
                         'Continue',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white),
+                        style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white),
                       ),
                     ),
                     SizedBox(width: 8),
-                    Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+                    Icon(Icons.arrow_forward_rounded,
+                        size: 18, color: Colors.white),
                   ],
                 ),
               ),

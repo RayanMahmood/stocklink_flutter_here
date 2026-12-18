@@ -1,3 +1,4 @@
+import 'responsive_layout.dart';
 import 'package:material_ui/material_ui.dart';
 import '../models/category_model.dart';
 import '../models/models.dart';
@@ -45,12 +46,15 @@ void showAddProductModal(
       return StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
+            insetPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
             title: Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded, color: AppTheme.navy),
+                  icon: const Icon(Icons.arrow_back_rounded,
+                      color: AppTheme.navy),
                   onPressed: () => Navigator.pop(context),
                   tooltip: 'Back',
                   padding: EdgeInsets.zero,
@@ -65,7 +69,7 @@ void showAddProductModal(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Publish Catalogue Product',
+                        'New listing',
                         style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
@@ -83,47 +87,49 @@ void showAddProductModal(
                 ),
               ],
             ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Product Title *',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.textMuted)),
-                  const SizedBox(height: 4),
-                  TextField(
-                    controller: titleController,
-                    decoration: AppTheme.inputDecoration(
-                        hintText: 'e.g. NVidia RTX 4080 GPU or iPhone 15'),
-                  ),
-                  const SizedBox(height: 12),
+            content: SizedBox(
+              width: 480,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Product Title *',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.textMuted)),
+                    const SizedBox(height: 4),
+                    TextField(
+                      controller: titleController,
+                      decoration: AppTheme.inputDecoration(
+                          hintText: 'e.g. NVidia RTX 4080 GPU or iPhone 15'),
+                    ),
+                    const SizedBox(height: 12),
 
-                  // 40-Category Picker
-                  CategoryPickerField(
-                    selectedCategory: selectedCategory,
-                    selectedSubcategory: selectedSubcategory,
-                    enabled: !isSubmitting,
-                    onCategorySelected: (cat) {
-                      setDialogState(() {
-                        selectedCategory = cat;
-                        selectedSubcategory = null;
-                      });
-                    },
-                    onSubcategorySelected: (sub) {
-                      setDialogState(() {
-                        selectedSubcategory = sub;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 12),
+                    // 40-Category Picker
+                    CategoryPickerField(
+                      selectedCategory: selectedCategory,
+                      selectedSubcategory: selectedSubcategory,
+                      enabled: !isSubmitting,
+                      onCategorySelected: (cat) {
+                        setDialogState(() {
+                          selectedCategory = cat;
+                          selectedSubcategory = null;
+                        });
+                      },
+                      onSubcategorySelected: (sub) {
+                        setDialogState(() {
+                          selectedSubcategory = sub;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 12),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
+                    ResponsiveTiles(
+                      minimumTileWidth: 165,
+                      children: [
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text('Brand',
@@ -139,10 +145,7 @@ void showAddProductModal(
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text('Model Number',
@@ -158,15 +161,14 @@ void showAddProductModal(
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
+                    ResponsiveTiles(
+                      minimumTileWidth: 165,
+                      children: [
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text('Price (Rs) *',
@@ -183,10 +185,7 @@ void showAddProductModal(
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text('Stock Quantity *',
@@ -203,15 +202,14 @@ void showAddProductModal(
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
 
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
+                    ResponsiveTiles(
+                      minimumTileWidth: 165,
+                      children: [
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text('Min Order Qty *',
@@ -228,10 +226,7 @@ void showAddProductModal(
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text('Product Unit *',
@@ -259,42 +254,42 @@ void showAddProductModal(
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  const Text('Technical Specs & Description',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.textMuted)),
-                  const SizedBox(height: 4),
-                  TextField(
-                    controller: descController,
-                    maxLines: 2,
-                    decoration: AppTheme.inputDecoration(
-                        hintText:
-                            'Enter technical specifications & details...'),
-                  ),
-                  const SizedBox(height: 10),
-
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Availability Status',
-                        style: TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.bold)),
-                    subtitle: Text(
-                      isAvailable ? 'In Stock' : 'Out of Stock',
-                      style: const TextStyle(fontSize: 11),
+                      ],
                     ),
-                    value: isAvailable,
-                    activeThumbColor: AppTheme.teal,
-                    onChanged: (val) {
-                      setDialogState(() => isAvailable = val);
-                    },
-                  ),
-                ],
+                    const SizedBox(height: 12),
+
+                    const Text('Description and specifications',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.textMuted)),
+                    const SizedBox(height: 4),
+                    TextField(
+                      controller: descController,
+                      maxLines: 2,
+                      decoration: AppTheme.inputDecoration(
+                          hintText:
+                              'Enter technical specifications & details...'),
+                    ),
+                    const SizedBox(height: 10),
+
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Availability Status',
+                          style: TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.bold)),
+                      subtitle: Text(
+                        isAvailable ? 'In Stock' : 'Out of Stock',
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                      value: isAvailable,
+                      activeThumbColor: AppTheme.teal,
+                      onChanged: (val) {
+                        setDialogState(() => isAvailable = val);
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
             actions: [

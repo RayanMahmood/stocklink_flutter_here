@@ -23,35 +23,11 @@ class DemeritStatusCard extends StatelessWidget {
     final isCritical = points >= 5 || isBanned;
     final isWarning = points >= 1 && points < 5;
 
-    final cardBg = isCritical
-        ? const Color(0xFFFEF2F2)
-        : isWarning
-            ? const Color(0xFFFFFBEB)
-            : const Color(0xFFF2F7F7);
-
-    final borderColor = isCritical
-        ? const Color(0xFFFCA5A5)
-        : isWarning
-            ? const Color(0xFFFDE68A)
-            : const Color(0xFFE2E8F0);
-
     final iconColor = isCritical
         ? AppTheme.error
         : isWarning
             ? AppTheme.warning
             : AppTheme.success;
-
-    final badgeColor = isCritical
-        ? AppTheme.error
-        : isWarning
-            ? AppTheme.warning
-            : AppTheme.success;
-
-    final badgeBg = isCritical
-        ? const Color(0xFFFEE2E2)
-        : isWarning
-            ? const Color(0xFFFEF3C7)
-            : const Color(0xFFDCFCE7);
 
     final statusText = isBanned
         ? 'ACCOUNT SUSPENDED'
@@ -62,96 +38,58 @@ class DemeritStatusCard extends StatelessWidget {
                 : 'GOOD STANDING';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: EdgeInsets.all(compact ? 12 : 16),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: iconColor.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+      padding: EdgeInsets.all(compact ? 14 : 18),
+      decoration: AppTheme.cardDecoration(
+        borderColor: isCritical
+            ? AppTheme.error.withValues(alpha: .45)
+            : AppTheme.border,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                height: compact ? 36 : 42,
-                width: compact ? 36 : 42,
-                decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  isCritical
-                      ? Icons.warning_rounded
-                      : isWarning
-                          ? Icons.warning_amber_rounded
-                          : Icons.shield_rounded,
-                  color: iconColor,
-                  size: compact ? 20 : 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          '$points / 5 Demerit Points',
-                          style: TextStyle(
-                            fontSize: compact ? 13.5 : 15,
-                            fontWeight: FontWeight.w900,
-                            color: AppTheme.navy,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+          Row(children: [
+            Icon(
+                isCritical
+                    ? Icons.warning_amber_rounded
+                    : Icons.shield_outlined,
+                color: iconColor,
+                size: 22),
+            const SizedBox(width: 8),
+            Expanded(
+                child: Text(statusText,
+                    style: TextStyle(
+                        color: iconColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700))),
+          ]),
+          const SizedBox(height: 10),
+          Text('$points / 5 Demerit Points',
+              style: compact
+                  ? Theme.of(context).textTheme.titleMedium
+                  : Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
+          Semantics(
+            label: '$points demerit points. Warning at 5.',
+            child: Row(
+              spacing: 5,
+              children: List.generate(
+                  5,
+                  (index) => Expanded(
+                        child: Container(
+                          height: 7,
                           decoration: BoxDecoration(
-                            color: badgeBg,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            statusText,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w900,
-                              color: badgeColor,
-                              letterSpacing: 0.4,
-                            ),
+                            borderRadius: BorderRadius.circular(6),
+                            color: index < points ? iconColor : AppTheme.border,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    const SizedBox(height: 10),
-                    LinearProgressIndicator(value: (points / 5).clamp(0.0,1.0).toDouble(),
-                      color: iconColor, minHeight: 6, borderRadius: BorderRadius.circular(6)),
-                    const SizedBox(height: 6),
-                    const Text(
-                      '5 points trigger a warning. Admins review suspensions.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.textMuted,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                      )),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            '5 points trigger a warning. Admins review suspensions.',
+            style:
+                TextStyle(fontSize: 13, color: AppTheme.textMuted, height: 1.4),
           ),
 
           // Ban Warning Alert Banner Box
@@ -162,7 +100,8 @@ class DemeritStatusCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.error.withValues(alpha: 0.3)),
+                border:
+                    Border.all(color: AppTheme.error.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
@@ -175,7 +114,7 @@ class DemeritStatusCard extends StatelessWidget {
                           ? 'Your account is suspended due to policy violations. Contact StockLink Admin.'
                           : 'Your account has reached the warning threshold. You can appeal below.',
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.error,
                         height: 1.3,
@@ -190,8 +129,8 @@ class DemeritStatusCard extends StatelessWidget {
             const Text(
               'Review your point history before submitting an appeal.',
               style: TextStyle(
-                fontSize: 11,
-                color: Color(0xFFB45309),
+                fontSize: 13,
+                color: AppTheme.warning,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -233,7 +172,8 @@ class DemeritStatusCard extends StatelessWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           scrollable: true,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Text('Demerit penalty appeal'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -249,8 +189,10 @@ class DemeritStatusCard extends StatelessWidget {
                 maxLines: 4,
                 maxLength: 1000,
                 decoration: InputDecoration(
-                  hintText: 'Provide detailed justification, order IDs, or dispute context...',
-                  hintStyle: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
+                  hintText:
+                      'Provide detailed justification, order IDs, or dispute context...',
+                  hintStyle: const TextStyle(
+                      fontSize: 11.5, color: AppTheme.textMuted),
                   filled: true,
                   fillColor: const Color(0xFFF2F7F7),
                   border: OutlineInputBorder(
@@ -269,7 +211,8 @@ class DemeritStatusCard extends StatelessWidget {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.blue,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: submitting
                   ? null
@@ -277,7 +220,9 @@ class DemeritStatusCard extends StatelessWidget {
                       final reason = controller.text.trim();
                       if (reason.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Please enter a reason for your appeal.')),
+                          const SnackBar(
+                              content: Text(
+                                  'Please enter a reason for your appeal.')),
                         );
                         return;
                       }
@@ -296,7 +241,8 @@ class DemeritStatusCard extends StatelessWidget {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Demerit appeal submitted to Admin successfully!'),
+                              content: Text(
+                                  'Demerit appeal submitted to Admin successfully!'),
                               backgroundColor: AppTheme.success,
                             ),
                           );
@@ -304,16 +250,23 @@ class DemeritStatusCard extends StatelessWidget {
                       } catch (e) {
                         if (ctx.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Appeal error: $e'), backgroundColor: AppTheme.error),
+                            SnackBar(
+                                content: Text('Appeal error: $e'),
+                                backgroundColor: AppTheme.error),
                           );
                         }
                       } finally {
-                        if (ctx.mounted) setDialogState(() => submitting = false);
+                        if (ctx.mounted) {
+                          setDialogState(() => submitting = false);
+                        }
                       }
                     },
               child: submitting
                   ? const SizedBox(
-                      height: 16, width: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      height: 16,
+                      width: 16,
+                      child: CircularProgressIndicator(
+                          color: Colors.white, strokeWidth: 2))
                   : const Text('Submit Appeal'),
             ),
           ],

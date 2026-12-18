@@ -1,3 +1,4 @@
+import '../../widgets/section_heading.dart';
 import 'business_screen.dart';
 import '../../widgets/order_insights.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,7 +52,8 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+            child: const Text('Cancel',
+                style: TextStyle(color: AppTheme.textMuted)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -100,7 +102,8 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
       stream: _catalogService.watchSellerProducts(wholesalerUid),
       builder: (context, sellerProductsSnapshot) {
         final sellerProducts = sellerProductsSnapshot.data ?? [];
-        final lowStockItems = sellerProducts.where((p) => p.stockCount < 30).toList();
+        final lowStockItems =
+            sellerProducts.where((p) => p.stockCount < 30).toList();
 
         return StreamBuilder<List<MarketOrder>>(
           stream: profile != null
@@ -119,24 +122,34 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                 return DashboardShell(
                   role: UserRole.wholesaler,
                   userName: wholesalerName,
-                  title: 'Welcome Back,',
-                  subtitle: wholesalerName,
-                  headerGradient: const [AppTheme.navy, AppTheme.blue, AppTheme.teal],
+                  title: wholesalerName,
+                  subtitle: 'Sales, purchases and inventory',
+                  headerGradient: const [
+                    AppTheme.navy,
+                    AppTheme.blue,
+                    AppTheme.teal
+                  ],
                   onNavigate: widget.onNavigate,
                   onLogout: widget.onLogout,
                   stats: [
                     StatCard(
                       label: 'Listings',
-                      value: sellerProductsSnapshot.hasError ? '--' : '${sellerProducts.length}',
+                      value: sellerProductsSnapshot.hasError
+                          ? '--'
+                          : '${sellerProducts.length}',
                     ),
                     StatCard(
-                      label: 'Sales Orders',
-                      value: salesOrdersSnapshot.hasError ? '--' : '${salesOrders.length}',
+                      label: 'Sales',
+                      value: salesOrdersSnapshot.hasError
+                          ? '--'
+                          : '${salesOrders.length}',
                       valueColor: AppTheme.teal,
                     ),
                     StatCard(
-                      label: 'Factory Orders',
-                      value: purchaseOrdersSnapshot.hasError ? '--' : '${purchaseOrders.length}',
+                      label: 'Purchases',
+                      value: purchaseOrdersSnapshot.hasError
+                          ? '--'
+                          : '${purchaseOrders.length}',
                       valueColor: AppTheme.purple,
                     ),
                   ],
@@ -158,7 +171,7 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                           child: OutlinedButton.icon(
                             onPressed: () => openDemeritAccount(context),
                             icon: const Icon(Icons.shield_outlined, size: 18),
-                            label: const Text('Demerits & Submitted Reports'),
+                            label: const Text('Demerits and reports'),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -169,27 +182,38 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                           const SizedBox(height: 16),
                         ],
 
-                        if(profile!=null && profile.isApproved && profile.role=='wholesaler') ...[
+                        if (profile != null &&
+                            profile.isApproved &&
+                            profile.role == 'wholesaler') ...[
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton.icon(
                               onPressed: () => Navigator.of(context).push<void>(
-                                MaterialPageRoute(builder: (_) => BusinessScreen(user: profile)),
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        BusinessScreen(user: profile)),
                               ),
                               icon: const Icon(Icons.analytics_outlined),
-                              label: const Text('My business', textAlign: TextAlign.center),
+                              label: const Text('My business',
+                                  textAlign: TextAlign.center),
                             ),
                           ),
                           const SizedBox(height: 12),
                         ],
                         // Quick Financial Summary Banner
-                        OrderOverview(uid: wholesalerUid, sales: salesOrdersSnapshot, purchases: purchaseOrdersSnapshot,openOrders: (buying) {
- if (buying) {
-   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrdersScreen(purchasesOnly:true)));
- } else {
-   widget.onNavigate?.call('/orders');
- }
-}),
+                        OrderOverview(
+                            uid: wholesalerUid,
+                            sales: salesOrdersSnapshot,
+                            purchases: purchaseOrdersSnapshot,
+                            openOrders: (buying) {
+                              if (buying) {
+                                Navigator.of(context).push(MaterialPageRoute(
+                                    builder: (_) => const OrdersScreen(
+                                        purchasesOnly: true)));
+                              } else {
+                                widget.onNavigate?.call('/orders');
+                              }
+                            }),
                         const SizedBox(height: 18),
 
                         // Primary Action Hub
@@ -214,16 +238,21 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                         ),
                         const SizedBox(height: 12),
                         if (salesOrdersSnapshot.hasError)
-                          _buildMessageCard(Icons.error_outline_rounded, 'Unable to load sales orders.')
-                        else if (salesOrdersSnapshot.connectionState == ConnectionState.waiting && salesOrders.isEmpty)
-                          _buildMessageCard(Icons.hourglass_empty_rounded, 'Loading sales orders...')
+                          _buildMessageCard(Icons.error_outline_rounded,
+                              'Unable to load sales orders.')
+                        else if (salesOrdersSnapshot.connectionState ==
+                                ConnectionState.waiting &&
+                            salesOrders.isEmpty)
+                          _buildMessageCard(Icons.hourglass_empty_rounded,
+                              'Loading sales orders...')
                         else if (salesOrders.isEmpty)
                           _buildMessageCard(
                             Icons.shopping_bag_outlined,
                             'No sales orders received yet. Shopkeeper orders will appear here.',
                           )
                         else
-                          ...salesOrders.take(3).map((order) => _buildOrderCard(order, isSales: true)),
+                          ...salesOrders.take(3).map(
+                              (order) => _buildOrderCard(order, isSales: true)),
                         const SizedBox(height: 22),
 
                         // Recent Factory Purchase Orders (To Manufacturers)
@@ -232,11 +261,14 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                             'Bulk Factory Purchases',
                             'View All',
                             () => Navigator.of(context).push<void>(
-                              MaterialPageRoute(builder: (_) => const OrdersScreen(purchasesOnly: true)),
+                              MaterialPageRoute(
+                                  builder: (_) =>
+                                      const OrdersScreen(purchasesOnly: true)),
                             ),
                           ),
                           const SizedBox(height: 12),
-                          ...purchaseOrders.take(2).map((order) => _buildOrderCard(order, isSales: false)),
+                          ...purchaseOrders.take(2).map((order) =>
+                              _buildOrderCard(order, isSales: false)),
                           const SizedBox(height: 22),
                         ],
 
@@ -252,9 +284,13 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                         ),
                         const SizedBox(height: 12),
                         if (sellerProductsSnapshot.hasError)
-                          _buildMessageCard(Icons.error_outline_rounded, 'Unable to load listed products.')
-                        else if (sellerProductsSnapshot.connectionState == ConnectionState.waiting && sellerProducts.isEmpty)
-                          _buildMessageCard(Icons.hourglass_empty_rounded, 'Loading wholesale products...')
+                          _buildMessageCard(Icons.error_outline_rounded,
+                              'Unable to load listed products.')
+                        else if (sellerProductsSnapshot.connectionState ==
+                                ConnectionState.waiting &&
+                            sellerProducts.isEmpty)
+                          _buildMessageCard(Icons.hourglass_empty_rounded,
+                              'Loading wholesale products...')
                         else if (sellerProducts.isEmpty)
                           _buildMessageCard(
                             Icons.inventory_2_outlined,
@@ -280,10 +316,12 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                                         child: ProductGridCard(
                                           product: product,
                                           onTap: () {
-                                            if (widget.onSelectProduct != null) {
+                                            if (widget.onSelectProduct !=
+                                                null) {
                                               widget.onSelectProduct!(product);
                                             } else {
-                                              widget.onNavigate?.call('/catalog');
+                                              widget.onNavigate
+                                                  ?.call('/catalog');
                                             }
                                           },
                                           onAddToCart: () {
@@ -298,14 +336,20 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                                         child: OutlinedButton.icon(
                                           style: OutlinedButton.styleFrom(
                                             foregroundColor: AppTheme.error,
-                                            side: const BorderSide(color: AppTheme.error),
+                                            side: const BorderSide(
+                                                color: AppTheme.error),
                                             padding: EdgeInsets.zero,
                                           ),
-                                          onPressed: () => _removeProduct(product.id, product.title),
-                                          icon: const Icon(Icons.delete_outline_rounded, size: 15),
+                                          onPressed: () => _removeProduct(
+                                              product.id, product.title),
+                                          icon: const Icon(
+                                              Icons.delete_outline_rounded,
+                                              size: 15),
                                           label: const Text(
                                             'Delete Listing',
-                                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                                            style: TextStyle(
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.bold),
                                           ),
                                         ),
                                       ),
@@ -330,42 +374,27 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
 
   Widget _buildPrimaryActionButtons() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.teal,
-            minimumSize: const Size.fromHeight(52),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
-          onPressed: () => widget.onNavigate?.call('/publish-product-wholesaler'),
-          icon: const Icon(Icons.add_rounded, size: 22),
-          label: const Text('+ Add Wholesale Listing', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+        FilledButton.icon(
+          onPressed: () =>
+              widget.onNavigate?.call('/publish-product-wholesaler'),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('New wholesale listing'),
         ),
-        const SizedBox(height: 10),
-        Row(
+        const SizedBox(height: 8),
+        CardActions(
+          minimumWidth: 156,
           children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(46),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                onPressed: () => widget.onNavigate?.call('/inventory'),
-                icon: const Icon(Icons.inventory_2_outlined, size: 18, color: AppTheme.blue),
-                label: const Text('Inventory', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-              ),
+            OutlinedButton.icon(
+              onPressed: () => widget.onNavigate?.call('/inventory'),
+              icon: const Icon(Icons.inventory_2_outlined, size: 19),
+              label: const Text('Inventory'),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(46),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                onPressed: () => widget.onNavigate?.call('/catalog'),
-                icon: const Icon(Icons.storefront_rounded, size: 18, color: AppTheme.teal),
-                label: const Text('Factory Market', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-              ),
+            OutlinedButton.icon(
+              onPressed: () => widget.onNavigate?.call('/catalog'),
+              icon: const Icon(Icons.storefront_outlined, size: 19),
+              label: const Text('Buy stock'),
             ),
           ],
         ),
@@ -375,8 +404,9 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
 
   Widget _buildRecentSuppliers(List<MarketOrder> purchases) {
     final seen = <String>{};
-    final recent = purchases.where((order) =>
-        order.sellerId.isNotEmpty && seen.add(order.sellerId)).take(3);
+    final recent = purchases
+        .where((order) => order.sellerId.isNotEmpty && seen.add(order.sellerId))
+        .take(3);
     if (purchases.isEmpty) {
       return _buildMessageCard(
         Icons.factory_outlined,
@@ -389,14 +419,17 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
           Card(
             child: ListTile(
               leading: const Icon(Icons.factory_outlined),
-              title: Text(order.sellerName.isEmpty ? 'Factory supplier' : order.sellerName),
+              title: Text(order.sellerName.isEmpty
+                  ? 'Factory supplier'
+                  : order.sellerName),
               subtitle: const Text('View latest purchase'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push<void>(
-                MaterialPageRoute(builder: (_) => OrdersScreen(
-                  initialOrder: order,
-                  purchasesOnly: true,
-                )),
+                MaterialPageRoute(
+                    builder: (_) => OrdersScreen(
+                          initialOrder: order,
+                          purchasesOnly: true,
+                        )),
               ),
             ),
           ),
@@ -413,7 +446,10 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
         children: [
           const Text(
             'Wholesale Management & Operations',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.navy),
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.navy),
           ),
           const SizedBox(height: 14),
           _buildOpTile(
@@ -452,7 +488,8 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
     );
   }
 
-  Widget _buildOpTile(IconData icon, String title, String subtitle, Color color, VoidCallback onTap) {
+  Widget _buildOpTile(IconData icon, String title, String subtitle, Color color,
+      VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -467,7 +504,9 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
           children: [
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10)),
               child: StockLinkIconTile(icon: icon, size: 36),
             ),
             const SizedBox(width: 12),
@@ -475,8 +514,14 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.navy)),
-                  Text(subtitle, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                  Text(title,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: AppTheme.navy)),
+                  Text(subtitle,
+                      style: const TextStyle(
+                          fontSize: 11, color: AppTheme.textMuted)),
                 ],
               ),
             ),
@@ -488,19 +533,26 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
   }
 
   Widget _buildOrderCard(MarketOrder order, {required bool isSales}) {
-    final orderNumber = order.id.substring(0, order.id.length > 8 ? 8 : order.id.length).toUpperCase();
+    final orderNumber = order.id
+        .substring(0, order.id.length > 8 ? 8 : order.id.length)
+        .toUpperCase();
     final isPending = order.isPending;
     final isDelivered = order.isDelivered;
 
-    final Color statusColor = isPending ? AppTheme.warning : (isDelivered ? AppTheme.success : AppTheme.teal);
-    final Color statusBg = isPending ? const Color(0xFFFEF3C7) : (isDelivered ? const Color(0xFFECFDF5) : const Color(0xFFCCFBF1));
+    final Color statusColor = isPending
+        ? AppTheme.warning
+        : (isDelivered ? AppTheme.success : AppTheme.teal);
+    final Color statusBg = isPending
+        ? const Color(0xFFFEF3C7)
+        : (isDelivered ? const Color(0xFFECFDF5) : const Color(0xFFCCFBF1));
 
     return InkWell(
       onTap: () => Navigator.of(context).push<void>(
-        MaterialPageRoute(builder: (_) => OrdersScreen(
-          initialOrder: order,
-          purchasesOnly: !isSales,
-        )),
+        MaterialPageRoute(
+            builder: (_) => OrdersScreen(
+                  initialOrder: order,
+                  purchasesOnly: !isSales,
+                )),
       ),
       borderRadius: BorderRadius.circular(16),
       child: Container(
@@ -513,7 +565,8 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
               height: 44,
               width: 44,
               decoration: BoxDecoration(
-                color: isSales ? const Color(0xFFE7F4F1) : const Color(0xFFF3E8FF),
+                color:
+                    isSales ? const Color(0xFFE7F4F1) : const Color(0xFFF3E8FF),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -529,31 +582,46 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
                 children: [
                   Text(
                     '#SL$orderNumber',
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: AppTheme.navy),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        color: AppTheme.navy),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     isSales
-                        ? (order.buyerBusinessName.isNotEmpty ? order.buyerBusinessName : order.buyerName)
-                        : (order.sellerName.isNotEmpty ? order.sellerName : 'Manufacturer'),
+                        ? (order.buyerBusinessName.isNotEmpty
+                            ? order.buyerBusinessName
+                            : order.buyerName)
+                        : (order.sellerName.isNotEmpty
+                            ? order.sellerName
+                            : 'Manufacturer'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
+                    style: const TextStyle(
+                        fontSize: 11.5, color: AppTheme.textMuted),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Rs. ${order.total.toStringAsFixed(0)}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.blue),
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.blue),
                   ),
                 ],
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(
+                  color: statusBg, borderRadius: BorderRadius.circular(8)),
               child: Text(
                 order.status.toUpperCase(),
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
+                style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: statusColor),
               ),
             ),
           ],
@@ -572,44 +640,32 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 22),
+          const Icon(Icons.warning_amber_rounded,
+              color: Colors.orange, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Low Stock Warning: $count wholesale item(s) have fewer than 30 units.',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF92400E)),
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF92400E)),
             ),
           ),
           IconButton(
             tooltip: 'Restock inventory',
             onPressed: () => widget.onNavigate?.call('/inventory'),
-            icon: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.orange),
+            icon: const Icon(Icons.arrow_forward_ios_rounded,
+                size: 14, color: Colors.orange),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSectionHeader(String title, String actionLabel, VoidCallback onTap) {
-    return OverflowBar(
-      alignment: MainAxisAlignment.spaceBetween,
-      spacing: 8,
-      overflowSpacing: 6,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.navy),
-        ),
-        GestureDetector(
-          onTap: onTap,
-          child: Text(
-            '$actionLabel >',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.blue),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildSectionHeader(
+          String title, String actionLabel, VoidCallback onTap) =>
+      SectionHeading(title: title, actionLabel: actionLabel, onAction: onTap);
 
   Widget _buildMessageCard(IconData icon, String message) {
     return Container(
@@ -623,7 +679,10 @@ class _WholesalerDashboardState extends State<WholesalerDashboard> {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(fontSize: 13, color: AppTheme.textMuted, fontWeight: FontWeight.w500),
+              style: const TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.textMuted,
+                  fontWeight: FontWeight.w500),
             ),
           ),
         ],

@@ -1,3 +1,4 @@
+import '../../widgets/status_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import 'package:provider/provider.dart';
@@ -18,7 +19,8 @@ void openDemeritAccount(BuildContext context, {bool showSubmitted = false}) {
   if (uid == null) return;
   Navigator.of(context).push<void>(
     MaterialPageRoute(
-      builder: (_) => DemeritAccountScreen(uid: uid, showSubmitted: showSubmitted),
+      builder: (_) =>
+          DemeritAccountScreen(uid: uid, showSubmitted: showSubmitted),
     ),
   );
 }
@@ -44,7 +46,8 @@ Future<void> showConductReportDialog(
           children: [
             Text('Order $orderId'),
             const SizedBox(height: 8),
-            const Text('Describe what happened and include any relevant evidence references.'),
+            const Text(
+                'Describe what happened and include any relevant evidence references.'),
             const SizedBox(height: 8),
             TextField(
               minLines: 3,
@@ -52,7 +55,8 @@ Future<void> showConductReportDialog(
               maxLength: 1000,
               enabled: !saving,
               onChanged: (value) => reason = value,
-              decoration: InputDecoration(labelText: 'What happened?', errorText: error),
+              decoration: InputDecoration(
+                  labelText: 'What happened?', errorText: error),
             ),
           ],
         ),
@@ -62,27 +66,30 @@ Future<void> showConductReportDialog(
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: saving ? null : () async {
-              if (reason.trim().length < 10) {
-                update(() => error = 'Enter at least 10 characters.');
-                return;
-              }
-              update(() {
-                saving = true;
-                error = null;
-              });
-              try {
-                await service.submit(orderId: orderId, kind: kind, reason: reason);
-                if (dialog.mounted) Navigator.pop(dialog, true);
-              } catch (failure) {
-                if (dialog.mounted) {
-                  update(() {
-                  saving = false;
-                  error = 'Could not submit: $failure';
-                });
-                }
-              }
-            },
+            onPressed: saving
+                ? null
+                : () async {
+                    if (reason.trim().length < 10) {
+                      update(() => error = 'Enter at least 10 characters.');
+                      return;
+                    }
+                    update(() {
+                      saving = true;
+                      error = null;
+                    });
+                    try {
+                      await service.submit(
+                          orderId: orderId, kind: kind, reason: reason);
+                      if (dialog.mounted) Navigator.pop(dialog, true);
+                    } catch (failure) {
+                      if (dialog.mounted) {
+                        update(() {
+                          saving = false;
+                          error = 'Could not submit: $failure';
+                        });
+                      }
+                    }
+                  },
             child: Text(saving ? 'Submitting…' : 'Submit for review'),
           ),
         ],
@@ -104,7 +111,9 @@ Future<void> showConductReportDialog(
 
 class DemeritAccountScreen extends StatefulWidget {
   const DemeritAccountScreen({
-    super.key, required this.uid, this.showSubmitted = false,
+    super.key,
+    required this.uid,
+    this.showSubmitted = false,
   });
 
   final String uid;
@@ -125,7 +134,8 @@ class _DemeritAccountScreenState extends State<DemeritAccountScreen> {
   Widget build(BuildContext context) {
     final profile = context.watch<SessionProvider>().profile;
     if (profile?.uid != widget.uid) {
-      return const Scaffold(body: Center(child: Text('Sign in to view your account.')));
+      return const Scaffold(
+          body: Center(child: Text('Sign in to view your account.')));
     }
 
     return DefaultTabController(
@@ -133,58 +143,74 @@ class _DemeritAccountScreenState extends State<DemeritAccountScreen> {
       initialIndex: widget.showSubmitted ? 2 : 0,
       child: Scaffold(
         appBar: AppBar(
-          title: const StockLinkScreenTitle('Demerits and reports', icon: Icons.shield_outlined),
+          title: const StockLinkScreenTitle('Demerits and reports',
+              icon: Icons.shield_outlined),
           bottom: const TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             tabs: [
-              Tab(icon: Icon(Icons.shield_outlined), text: 'Points'),
-              Tab(icon: Icon(Icons.inbox_outlined), text: 'Received'),
-              Tab(icon: Icon(Icons.outbox_outlined), text: 'Submitted'),
-              Tab(icon: Icon(Icons.gavel_rounded), text: 'Appeals'),
+              Tab(text: 'Points'),
+              Tab(text: 'Received'),
+              Tab(text: 'Submitted'),
+              Tab(text: 'Appeals'),
             ],
           ),
         ),
-        body: SafeArea(top: false, child: TabBarView(
-          children: [
-            _recordList<DemeritLog>(
-              _points,
-              empty: 'No point changes recorded.',
-              header: DemeritStatusCard(user: profile!),
-              entry: (log) => Card(child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      _statusBadge('${log.pointsDelta > 0 ? '+' : ''}${log.pointsDelta} points', color: log.pointsDelta > 0 ? AppTheme.error : AppTheme.blue),
-                      Text('Balance ${log.newPoints}'),
-                    ]),
-                    const SizedBox(height: 8),
-                    Text(log.reason),
-                    if (log.orderId.isNotEmpty) Text('Order ${log.orderId}'),
-                    Text(Formatters.date(log.createdAt)),
-                  ],
+        body: SafeArea(
+            top: false,
+            child: TabBarView(
+              children: [
+                _recordList<DemeritLog>(
+                  _points,
+                  empty: 'No point changes recorded.',
+                  header: DemeritStatusCard(user: profile!),
+                  entry: (log) => Card(
+                      child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                            spacing: 12,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              _statusBadge(
+                                  '${log.pointsDelta > 0 ? '+' : ''}${log.pointsDelta} points',
+                                  color: log.pointsDelta > 0
+                                      ? AppTheme.error
+                                      : AppTheme.blue),
+                              Text('Balance ${log.newPoints}'),
+                            ]),
+                        const SizedBox(height: 8),
+                        Text(log.reason,
+                            style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 6),
+                        if (log.orderId.isNotEmpty)
+                          Text('Order ${log.orderId}'),
+                        Text(Formatters.date(log.createdAt),
+                            style: const TextStyle(color: AppTheme.textMuted)),
+                      ],
+                    ),
+                  )),
                 ),
-              )),
-            ),
-            _recordList<ConductReport>(
-              _received,
-              empty: 'No reports received.',
-              entry: (report) => _reportCard(context, report),
-            ),
-            _recordList<ConductReport>(
-              _filed,
-              empty: 'No reports submitted.',
-              entry: (report) => _reportCard(context, report),
-            ),
-            _recordList<DemeritAppeal>(
-              _appeals,
-              empty: 'No appeals submitted.',
-              entry: (appeal) => _appealCard(context, appeal),
-            ),
-          ],
-        )),
+                _recordList<ConductReport>(
+                  _received,
+                  empty: 'No reports received.',
+                  entry: (report) => _reportCard(context, report),
+                ),
+                _recordList<ConductReport>(
+                  _filed,
+                  empty: 'No reports submitted.',
+                  entry: (report) => _reportCard(context, report),
+                ),
+                _recordList<DemeritAppeal>(
+                  _appeals,
+                  empty: 'No appeals submitted.',
+                  entry: (appeal) => _appealCard(context, appeal),
+                ),
+              ],
+            )),
       ),
     );
   }
@@ -226,11 +252,17 @@ class _ConductReviewScreenState extends State<ConductReviewScreen> {
                 initialValue: points,
                 decoration: const InputDecoration(labelText: 'Decision'),
                 items: [
-                  const DropdownMenuItem(value: 0, child: Text('Dismiss without points')),
-                  for (var value = 1; value <= DemeritService.banThreshold; value++)
-                    DropdownMenuItem(value: value, child: Text('Issue $value demerit point(s)')),
+                  const DropdownMenuItem(
+                      value: 0, child: Text('Dismiss without points')),
+                  for (var value = 1;
+                      value <= DemeritService.banThreshold;
+                      value++)
+                    DropdownMenuItem(
+                        value: value,
+                        child: Text('Issue $value demerit point(s)')),
                 ],
-                onChanged: saving ? null : (value) => update(() => points = value!),
+                onChanged:
+                    saving ? null : (value) => update(() => points = value!),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -239,7 +271,8 @@ class _ConductReviewScreenState extends State<ConductReviewScreen> {
                 maxLength: 1000,
                 enabled: !saving,
                 onChanged: (value) => note = value,
-                decoration: InputDecoration(labelText: 'Decision reason', errorText: error),
+                decoration: InputDecoration(
+                    labelText: 'Decision reason', errorText: error),
               ),
             ],
           ),
@@ -249,23 +282,26 @@ class _ConductReviewScreenState extends State<ConductReviewScreen> {
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: saving ? null : () async {
-                update(() {
-                  saving = true;
-                  error = null;
-                });
-                try {
-                  await _service.review(report, points: points, note: note);
-                  if (dialog.mounted) Navigator.pop(dialog, true);
-                } catch (failure) {
-                  if (dialog.mounted) {
-                    update(() {
-                    saving = false;
-                    error = 'Could not save: $failure';
-                  });
-                  }
-                }
-              },
+              onPressed: saving
+                  ? null
+                  : () async {
+                      update(() {
+                        saving = true;
+                        error = null;
+                      });
+                      try {
+                        await _service.review(report,
+                            points: points, note: note);
+                        if (dialog.mounted) Navigator.pop(dialog, true);
+                      } catch (failure) {
+                        if (dialog.mounted) {
+                          update(() {
+                            saving = false;
+                            error = 'Could not save: $failure';
+                          });
+                        }
+                      }
+                    },
               child: Text(saving ? 'Saving…' : 'Record decision'),
             ),
           ],
@@ -303,12 +339,13 @@ class _ConductReviewScreenState extends State<ConductReviewScreen> {
             } catch (failure) {
               if (dialog.mounted) {
                 update(() {
-                saving = false;
-                error = 'Could not save: $failure';
-              });
+                  saving = false;
+                  error = 'Could not save: $failure';
+                });
               }
             }
           }
+
           return AlertDialog(
             scrollable: true,
             title: const Text('Review demerit appeal'),
@@ -352,38 +389,42 @@ class _ConductReviewScreenState extends State<ConductReviewScreen> {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-    length: 2,
-    child: Scaffold(
-      appBar: AppBar(
-        title: const StockLinkScreenTitle('Investigation queue', icon: Icons.fact_check_rounded),
-        bottom: const TabBar(tabs: [Tab(text: 'Reports'), Tab(text: 'Appeals')]),
-      ),
-      body: TabBarView(
-        children: [
-          _recordList<ConductReport>(
-            _reports,
-            empty: 'No reports awaiting review or previously decided.',
-            entry: (report) => _reportCard(
-              context,
-              report,
-              admin: true,
-              onReview: report.isPending ? () => _review(report) : null,
-            ),
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const StockLinkScreenTitle('Investigation queue',
+                icon: Icons.fact_check_rounded),
+            bottom: const TabBar(
+                tabs: [Tab(text: 'Reports'), Tab(text: 'Appeals')]),
           ),
-          _recordList<DemeritAppeal>(
-            _appeals,
-            empty: 'No appeals submitted.',
-            entry: (appeal) => _appealCard(
-              context,
-              appeal,
-              showAccount: true,
-              onReview: appeal.status == 'PENDING' ? () => _reviewAppeal(appeal) : null,
-            ),
+          body: TabBarView(
+            children: [
+              _recordList<ConductReport>(
+                _reports,
+                empty: 'No reports awaiting review or previously decided.',
+                entry: (report) => _reportCard(
+                  context,
+                  report,
+                  admin: true,
+                  onReview: report.isPending ? () => _review(report) : null,
+                ),
+              ),
+              _recordList<DemeritAppeal>(
+                _appeals,
+                empty: 'No appeals submitted.',
+                entry: (appeal) => _appealCard(
+                  context,
+                  appeal,
+                  showAccount: true,
+                  onReview: appeal.status == 'PENDING'
+                      ? () => _reviewAppeal(appeal)
+                      : null,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
 
 Widget _appealCard(
@@ -391,102 +432,143 @@ Widget _appealCard(
   DemeritAppeal appeal, {
   bool showAccount = false,
   VoidCallback? onReview,
-}) => Card(
-  child: Padding(
-    padding: const EdgeInsets.all(14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _statusBadge(appeal.status), const SizedBox(height: 8),
-        if (showAccount) Text('${appeal.userName} • ${appeal.userId}'),
-        Text(Formatters.date(appeal.createdAt)),
-        const SizedBox(height: 8),
-        Text(appeal.reason),
-        if (appeal.adminNotes.isNotEmpty) Text('Decision: ${appeal.adminNotes}'),
-        if (onReview != null)
-          FilledButton(onPressed: onReview, child: const Text('Review appeal')),
-      ],
-    ),
-  ),
-);
+}) =>
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _statusBadge(appeal.status),
+            const SizedBox(height: 8),
+            if (showAccount) Text('${appeal.userName} • ${appeal.userId}'),
+            Text(Formatters.date(appeal.createdAt)),
+            const SizedBox(height: 8),
+            Text(appeal.reason),
+            if (appeal.adminNotes.isNotEmpty)
+              Text('Decision: ${appeal.adminNotes}'),
+            if (onReview != null)
+              FilledButton(
+                  onPressed: onReview, child: const Text('Review appeal')),
+          ],
+        ),
+      ),
+    );
 
 Widget _recordList<T>(
   Stream<List<T>> stream, {
   required String empty,
   required Widget Function(T) entry,
   Widget? header,
-}) => StreamBuilder<List<T>>(
-  stream: stream,
-  builder: (context, snapshot) {
-    if (snapshot.hasError) {
-      return Center(child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text('Unable to load records: ${snapshot.error}'),
-      ));
-    }
-    if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-    final records = snapshot.data!;
-    final headerCount = header == null ? 0 : 1;
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: headerCount + (records.isEmpty ? 1 : records.length),
-      itemBuilder: (context, index) {
-        if (header != null && index == 0) {
-          return Padding(padding: const EdgeInsets.only(bottom: 12), child: header);
+}) =>
+    StreamBuilder<List<T>>(
+      stream: stream,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+              child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text('Unable to load records: ${snapshot.error}'),
+          ));
         }
-        if (records.isEmpty) {
-          return Card(child: Padding(padding: const EdgeInsets.all(24),child: Column(children:[
-            const Icon(Icons.inbox_outlined,size:36,color: AppTheme.blue),
-            const SizedBox(height:10),Text(empty,textAlign:TextAlign.center),
-          ])));
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
         }
-        return Padding(padding:const EdgeInsets.only(bottom:10),child:entry(records[index-headerCount]));
+        final records = snapshot.data!;
+        final headerCount = header == null ? 0 : 1;
+        return ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: headerCount + (records.isEmpty ? 1 : records.length),
+          itemBuilder: (context, index) {
+            if (header != null && index == 0) {
+              return Padding(
+                  padding: const EdgeInsets.only(bottom: 12), child: header);
+            }
+            if (records.isEmpty) {
+              return Card(
+                  child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(children: [
+                        const StockLinkIconTile(
+                            icon: Icons.inbox_outlined, size: 52),
+                        const SizedBox(height: 10),
+                        Text(empty, textAlign: TextAlign.center),
+                      ])));
+            }
+            return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: entry(records[index - headerCount]));
+          },
+        );
       },
     );
-  },
-);
 
 Widget _reportCard(
   BuildContext context,
   ConductReport report, {
   bool admin = false,
   VoidCallback? onReview,
-}) => Card(
-  child: Padding(
-    padding: const EdgeInsets.all(14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(report.kind.label, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 4),
-        _statusBadge(report.statusLabel), const SizedBox(height: 10),
-        Text('Order ${report.orderId}'),
-        if (report.createdAt != null) Text(Formatters.date(report.createdAt!)),
-        if (admin) ...[
-          Text('Reported by ${report.reporterUid}'),
-          Text('Reported account ${report.targetUid}'),
-        ],
-        const SizedBox(height: 8),
-        Text(report.reason),
-        if (report.reviewNote.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text('Decision: ${report.reviewNote}'),
-        ],
-        if (onReview != null) ...[
-          const SizedBox(height: 8),
-          FilledButton(onPressed: onReview, child: const Text('Review report')),
-        ],
-      ],
-    ),
-  ),
-);
+}) =>
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: 8,
+                overflowSpacing: 6,
+                children: [
+                  Text(report.kind.label,
+                      style: Theme.of(context).textTheme.titleMedium),
+                  _statusBadge(report.statusLabel),
+                ]),
+            const Divider(height: 22),
+            Text('Order ${report.orderId}'),
+            if (report.createdAt != null)
+              Text(Formatters.date(report.createdAt!)),
+            if (admin) ...[
+              Text('Reported by ${report.reporterUid}'),
+              Text('Reported account ${report.targetUid}'),
+            ],
+            const SizedBox(height: 8),
+            Text(report.reason),
+            if (report.reviewNote.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                    color: AppTheme.background,
+                    borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Review decision',
+                          style: Theme.of(context).textTheme.titleSmall),
+                      const SizedBox(height: 4),
+                      Text(report.reviewNote),
+                    ]),
+              ),
+            ],
+            if (onReview != null) ...[
+              const SizedBox(height: 8),
+              FilledButton(
+                  onPressed: onReview, child: const Text('Review report')),
+            ],
+          ],
+        ),
+      ),
+    );
 
 Widget _statusBadge(String label, {Color? color}) {
   final value = label.toLowerCase();
-  final tone = color ?? (value.contains('reject') ? AppTheme.error :
-    value.contains('pending') ? const Color(0xff885100) : AppTheme.blue);
-  return DecoratedBox(decoration:BoxDecoration(
-    color:tone.withValues(alpha:.10),borderRadius:BorderRadius.circular(14)),
-    child:Padding(padding:const EdgeInsets.symmetric(horizontal:12,vertical:6),
-      child:Text(label.replaceAll('_',' '),style:TextStyle(color:tone,fontWeight:FontWeight.w700))));
+  final tone = color ??
+      (value.contains('reject')
+          ? AppTheme.error
+          : value.contains('pending')
+              ? const Color(0xff885100)
+              : AppTheme.blue);
+  return StatusBadge(label.replaceAll('_', ' '), color: tone);
 }

@@ -1,3 +1,4 @@
+import '../../theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import 'package:image_picker/image_picker.dart';
@@ -41,7 +42,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } on FormatException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
       }
     } catch (_) {
       if (mounted) {
@@ -60,7 +62,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const StockLinkScreenTitle('My profile', icon: Icons.person_rounded),
+        title: const StockLinkScreenTitle('My profile',
+            icon: Icons.person_rounded),
         leading:
             widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
       ),
@@ -69,13 +72,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Card(
+                DecoratedBox(
+                  decoration: AppTheme.headerGradientDecoration(),
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       children: [
                         CircleAvatar(
-                          radius: 48,
+                          radius: 42,
+                          backgroundColor: AppTheme.surfaceElevated,
+                          foregroundColor: AppTheme.blue,
                           foregroundImage: user.profilePhotoUrl.isEmpty
                               ? null
                               : NetworkImage(user.profilePhotoUrl),
@@ -86,10 +92,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(height: 12),
                         Text(user.displayName,
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.titleLarge),
+                            style: theme.textTheme.titleLarge
+                                ?.copyWith(color: Colors.white)),
                         if (user.businessName.isNotEmpty)
-                          Text(user.businessName, textAlign: TextAlign.center),
-                        TextButton.icon(
+                          Text(user.businessName,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Color(0xFFDBF3EF))),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: AppTheme.navy,
+                          ),
                           onPressed: _uploading ? null : _changePhoto,
                           icon: const Icon(Icons.add_a_photo_outlined),
                           label: Text(_uploading
@@ -102,10 +116,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 22),
                 Text('Account details',
                     style: Theme.of(context).textTheme.titleLarge),
-                const Text('Contact an admin to update these details.'),
+                const Text('Contact an admin to update these details.',
+                    style: TextStyle(color: AppTheme.textMuted)),
                 const SizedBox(height: 8),
                 Card(
                   child: Column(
@@ -129,14 +144,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   DemeritStatusCard(user: user),
                 ],
                 if (widget.onBack == null) ...[
+                  const SizedBox(height: 10),
                   OutlinedButton(
                     onPressed: () => context.push('/orders'),
                     child: const Text('My orders and tracking'),
                   ),
+                  const SizedBox(height: 10),
                   OutlinedButton(
                     onPressed: () => context.push('/notifications'),
                     child: const Text('Notifications'),
                   ),
+                  const SizedBox(height: 10),
                   OutlinedButton(
                     onPressed: () async {
                       await context.read<SessionProvider>().signOut();
@@ -152,7 +170,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _detail(String label, String value) => ListTile(
         dense: true,
-        title: Text(label),
-        subtitle: Text(value.isEmpty ? 'Not provided' : value),
+        title: Text(label,
+            style: const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+        subtitle: Text(value.isEmpty ? 'Not provided' : value,
+            style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.navy)),
       );
 }

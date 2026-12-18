@@ -1,3 +1,4 @@
+import '../../widgets/marketplace_search.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../../widgets/responsive_layout.dart';
@@ -205,7 +206,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const StockLinkScreenTitle('Inventory Control',
+        title: const StockLinkScreenTitle('Inventory',
             icon: Icons.warehouse_rounded),
         leading: widget.onBack != null
             ? IconButton(
@@ -224,18 +225,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Search Bar
-                    TextField(
-                      onChanged: (val) {
-                        setState(() {
-                          _searchQuery = val;
-                        });
-                      },
-                      decoration: AppTheme.inputDecoration(
-                        hintText:
-                            'Search inventory items by title, category, brand...',
-                        prefixIcon: const Icon(Icons.search_rounded,
-                            color: AppTheme.textMuted),
-                      ),
+                    MarketplaceSearch(
+                      hint: 'Search inventory',
+                      onChanged: (value) =>
+                          setState(() => _searchQuery = value),
                     ),
                     const SizedBox(height: 16),
 
@@ -245,7 +238,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       overflowSpacing: 6,
                       children: [
                         const Text(
-                          'Active Stock Items',
+                          'Stock levels',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -254,12 +247,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         ),
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(130, 40),
+                            minimumSize: const Size(112, 48),
                             backgroundColor: AppTheme.blue,
                           ),
                           onPressed: _openPublishProduct,
                           icon: const Icon(Icons.add_rounded, size: 18),
-                          label: const Text('+ Publish Product',
+                          label: const Text('New product',
                               style: TextStyle(
                                   fontSize: 12.5, fontWeight: FontWeight.w800)),
                         ),
@@ -308,7 +301,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                               size: 56, color: AppTheme.textMuted),
                           SizedBox(height: 12),
                           Text(
-                            'No inventory items found.',
+                            'No matching inventory items',
                             style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,

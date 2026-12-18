@@ -1,3 +1,4 @@
+import '../../widgets/section_heading.dart';
 import '../../widgets/order_insights.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
@@ -53,7 +54,9 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
       builder: (context, ordersSnapshot) {
         final orders = ordersSnapshot.data ?? [];
         final activeDeliveries = orders
-            .where((o) => o.fulfillment == 'delivery' && (o.isDispatched || o.isConfirmed))
+            .where((o) =>
+                o.fulfillment == 'delivery' &&
+                (o.isDispatched || o.isConfirmed))
             .toList();
 
         final totalSpent = orders.fold<double>(
@@ -69,9 +72,9 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
             return DashboardShell(
               role: UserRole.shopkeeper,
               userName: shopName,
-              title: 'Welcome Back,',
-              subtitle: shopName,
-              headerGradient: const [AppTheme.purple, AppTheme.blue, AppTheme.cyan],
+              title: shopName,
+              subtitle: 'Purchases and deliveries',
+              headerGradient: const [AppTheme.navy, AppTheme.blue],
               onNavigate: widget.onNavigate,
               onLogout: widget.onLogout,
               stats: [
@@ -80,12 +83,14 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                   value: ordersSnapshot.hasError ? '--' : '${orders.length}',
                 ),
                 StatCard(
-                  label: 'Active Deliveries',
-                  value: ordersSnapshot.hasError ? '--' : '${activeDeliveries.length}',
+                  label: 'In transit',
+                  value: ordersSnapshot.hasError
+                      ? '--'
+                      : '${activeDeliveries.length}',
                   valueColor: AppTheme.teal,
                 ),
                 StatCard(
-                  label: 'Delivered Order Value',
+                  label: 'Spent',
                   value: ordersSnapshot.hasError
                       ? '--'
                       : 'Rs. ${totalSpent > 99999 ? "${(totalSpent / 1000).toStringAsFixed(0)}k" : totalSpent.toStringAsFixed(0)}',
@@ -110,7 +115,7 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                       child: OutlinedButton.icon(
                         onPressed: () => openDemeritAccount(context),
                         icon: const Icon(Icons.shield_outlined, size: 18),
-                        label: const Text('Demerits & Submitted Reports'),
+                        label: const Text('Demerits and reports'),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -121,16 +126,19 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                       const SizedBox(height: 16),
                     ],
 
-                    OrderOverview(uid: profile?.uid ?? '', purchases: ordersSnapshot, openOrders: (_) => widget.onNavigate?.call('/orders')),
+                    OrderOverview(
+                        uid: profile?.uid ?? '',
+                        purchases: ordersSnapshot,
+                        openOrders: (_) => widget.onNavigate?.call('/orders')),
                     const SizedBox(height: 16),
                     // Best Prices Compare & Save Promo Banner Card
                     _buildWholesalePromoBanner(),
                     const SizedBox(height: 18),
 
-                    // Popular Categories Section
+                    // Categories Section
                     _buildSectionHeader(
                       'Popular Categories',
-                      'View Catalog',
+                      'View catalog',
                       () => widget.onNavigate?.call('/catalog'),
                     ),
                     const SizedBox(height: 12),
@@ -140,14 +148,18 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                     // Featured Wholesale Products Section (Live Market)
                     _buildSectionHeader(
                       'Featured products',
-                      'See All Marketplace',
+                      'See all',
                       () => widget.onNavigate?.call('/catalog'),
                     ),
                     const SizedBox(height: 12),
                     if (productsSnapshot.hasError)
-                      _buildMessageCard(Icons.error_outline_rounded, 'Unable to load wholesale products.')
-                    else if (productsSnapshot.connectionState == ConnectionState.waiting && products.isEmpty)
-                      _buildMessageCard(Icons.hourglass_empty_rounded, 'Loading wholesale products...')
+                      _buildMessageCard(Icons.error_outline_rounded,
+                          'Unable to load wholesale products.')
+                    else if (productsSnapshot.connectionState ==
+                            ConnectionState.waiting &&
+                        products.isEmpty)
+                      _buildMessageCard(Icons.hourglass_empty_rounded,
+                          'Loading wholesale products...')
                     else if (products.isEmpty)
                       _buildMessageCard(
                         Icons.storefront_outlined,
@@ -159,7 +171,8 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                           return GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            itemCount: products.length > 4 ? 4 : products.length,
+                            itemCount:
+                                products.length > 4 ? 4 : products.length,
                             gridDelegate: ProductGridLayout(
                               textScaler: MediaQuery.textScalerOf(context),
                               spacing: 12,
@@ -179,7 +192,8 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                                 onAddToCart: () {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Added ${product.title} to cart'),
+                                      content: Text(
+                                          'Added ${product.title} to cart'),
                                       duration: const Duration(seconds: 1),
                                     ),
                                   );
@@ -199,16 +213,22 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                     ),
                     const SizedBox(height: 12),
                     if (ordersSnapshot.hasError)
-                      _buildMessageCard(Icons.error_outline_rounded, 'Unable to load order history.')
-                    else if (ordersSnapshot.connectionState == ConnectionState.waiting && orders.isEmpty)
-                      _buildMessageCard(Icons.hourglass_empty_rounded, 'Loading order history...')
+                      _buildMessageCard(Icons.error_outline_rounded,
+                          'Unable to load order history.')
+                    else if (ordersSnapshot.connectionState ==
+                            ConnectionState.waiting &&
+                        orders.isEmpty)
+                      _buildMessageCard(Icons.hourglass_empty_rounded,
+                          'Loading order history...')
                     else if (orders.isEmpty)
                       _buildMessageCard(
                         Icons.receipt_long_outlined,
                         'No orders placed yet. Browse catalogue and place your first wholesale order!',
                       )
                     else
-                      ...orders.take(3).map((order) => _buildRecentOrderTile(order)),
+                      ...orders
+                          .take(3)
+                          .map((order) => _buildRecentOrderTile(order)),
                     const SizedBox(height: 22),
 
                     // Retailer Operations Hub
@@ -229,7 +249,9 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
   }
 
   Widget _buildActiveDeliveryBanner(MarketOrder order) {
-    final orderNumber = order.id.substring(0, order.id.length > 8 ? 8 : order.id.length).toUpperCase();
+    final orderNumber = order.id
+        .substring(0, order.id.length > 8 ? 8 : order.id.length)
+        .toUpperCase();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -246,7 +268,8 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
               color: const Color(0xFFDCFCE7),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(Icons.local_shipping_rounded, color: AppTheme.teal, size: 28),
+            child: const Icon(Icons.local_shipping_rounded,
+                color: AppTheme.teal, size: 28),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -256,32 +279,43 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: AppTheme.teal,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text(
                         'IN TRANSIT',
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: Colors.white),
+                        style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '#SL$orderNumber',
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: AppTheme.navy),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                          color: AppTheme.navy),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Delivering to: ${order.deliveryCity}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.navy),
+                  style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.navy),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'Supplier: ${order.sellerName.isNotEmpty ? order.sellerName : "Wholesaler"}',
-                  style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                  style:
+                      const TextStyle(fontSize: 11, color: AppTheme.textMuted),
                 ),
               ],
             ),
@@ -293,7 +327,8 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
               padding: const EdgeInsets.symmetric(horizontal: 10),
             ),
             onPressed: () => widget.onNavigate?.call('/map'),
-            child: const Text('Track Map', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+            child: const Text('Track Map',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -326,12 +361,18 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
               children: [
                 const Text(
                   'Best Prices Wholesale',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white70),
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white70),
                 ),
                 const SizedBox(height: 2),
                 const Text(
                   'Compare & Save More',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white),
                 ),
                 const SizedBox(height: 8),
                 ElevatedButton(
@@ -342,7 +383,9 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),
                   onPressed: () => widget.onNavigate?.call('/compare'),
-                  child: const Text('Compare Prices ➔', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  child: const Text('Compare Prices ➔',
+                      style:
+                          TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -354,103 +397,70 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
     );
   }
 
-  Widget _buildCategoriesRow() {
-    return Row(
-      children: [
-        _buildCategoryCard('Electronics', Icons.laptop_mac_rounded, AppTheme.blue),
-        const SizedBox(width: 10),
-        _buildCategoryCard('Hardware', Icons.build_rounded, AppTheme.teal),
-        const SizedBox(width: 10),
-        _buildCategoryCard('Building', Icons.home_rounded, AppTheme.purple),
-      ],
-    );
-  }
+  Widget _buildCategoriesRow() => EqualWidthStrip(
+        minimumWidth: 100,
+        children: [
+          for (final category in const [
+            ('Electronics', Icons.laptop_mac_rounded),
+            ('Hardware', Icons.build_rounded),
+            ('Building', Icons.home_rounded),
+          ])
+            OutlinedButton(
+              onPressed: () => widget.onNavigate?.call('/catalog'),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppTheme.surface,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+                side: const BorderSide(color: AppTheme.border),
+              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                StockLinkIconTile(icon: category.$2, size: 38),
+                const SizedBox(height: 8),
+                Text(category.$1,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13)),
+              ]),
+            ),
+        ],
+      );
 
-  Widget _buildCategoryCard(String title, IconData icon, Color color) {
-    return Expanded(
-      child: InkWell(
-        onTap: () => widget.onNavigate?.call('/catalog'),
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-          decoration: AppTheme.cardDecoration(),
-          child: Column(
+  Widget _buildRetailerOperations() => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Buying tools', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 12),
+          CardActions(
+            minimumWidth: 150,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
+              for (final action in const [
+                ('Catalog', Icons.storefront_outlined, '/catalog'),
+                ('Compare', Icons.compare_arrows_rounded, '/compare'),
+                ('Track', Icons.map_outlined, '/map'),
+                ('My orders', Icons.receipt_long_outlined, '/orders'),
+              ])
+                OutlinedButton.icon(
+                  onPressed: () => widget.onNavigate?.call(action.$3),
+                  icon: Icon(action.$2, size: 19),
+                  label: Text(action.$1),
                 ),
-                child: StockLinkIconTile(icon: icon, size: 38),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.navy),
-              ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRetailerOperations() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: AppTheme.cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Retailer Operations & Tools',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.navy,
-            ),
-          ),
-          const SizedBox(height: 14),
-          OutlinedButton.icon(
-            onPressed: () => widget.onNavigate?.call('/catalog'),
-            icon: const Text('🏪', style: TextStyle(fontSize: 18)),
-            label: const Text('Browse Wholesale Catalogue'),
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => widget.onNavigate?.call('/compare'),
-            icon: const Text('📊', style: TextStyle(fontSize: 18)),
-            label: const Text('Compare Supplier Wholesale Prices'),
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => widget.onNavigate?.call('/map'),
-            icon: const Text('🗺️', style: TextStyle(fontSize: 18)),
-            label: const Text('Live Delivery Tracking Map'),
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => widget.onNavigate?.call('/orders'),
-            icon: const Text('🚚', style: TextStyle(fontSize: 18)),
-            label: const Text('My Purchase Orders & History'),
-          ),
         ],
-      ),
-    );
-  }
+      );
 
   Widget _buildRecentOrderTile(MarketOrder order) {
-    final orderNumber = order.id.substring(0, order.id.length > 8 ? 8 : order.id.length).toUpperCase();
+    final orderNumber = order.id
+        .substring(0, order.id.length > 8 ? 8 : order.id.length)
+        .toUpperCase();
     final isPending = order.isPending;
     final isDelivered = order.isDelivered;
 
-    final Color statusColor = isPending ? AppTheme.warning : (isDelivered ? AppTheme.success : AppTheme.teal);
-    final Color statusBg = isPending ? const Color(0xFFFEF3C7) : (isDelivered ? const Color(0xFFECFDF5) : const Color(0xFFCCFBF1));
+    final Color statusColor = isPending
+        ? AppTheme.warning
+        : (isDelivered ? AppTheme.success : AppTheme.teal);
+    final Color statusBg = isPending
+        ? const Color(0xFFFEF3C7)
+        : (isDelivered ? const Color(0xFFECFDF5) : const Color(0xFFCCFBF1));
 
     return InkWell(
       onTap: () => Navigator.of(context).push<void>(
@@ -470,7 +480,8 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                 color: const Color(0xFFE7F4F1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.receipt_long_rounded, color: AppTheme.blue, size: 22),
+              child: const Icon(Icons.receipt_long_rounded,
+                  color: AppTheme.blue, size: 22),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -479,29 +490,42 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
                 children: [
                   Text(
                     '#SL$orderNumber',
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: AppTheme.navy),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        color: AppTheme.navy),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    order.sellerName.isNotEmpty ? order.sellerName : 'Wholesale Supplier',
+                    order.sellerName.isNotEmpty
+                        ? order.sellerName
+                        : 'Wholesale Supplier',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
+                    style: const TextStyle(
+                        fontSize: 11.5, color: AppTheme.textMuted),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Rs. ${order.total.toStringAsFixed(0)}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppTheme.blue),
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.blue),
                   ),
                 ],
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(
+                  color: statusBg, borderRadius: BorderRadius.circular(8)),
               child: Text(
                 order.trackingLabel,
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
+                style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: statusColor),
               ),
             ),
           ],
@@ -526,13 +550,17 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
               children: [
                 const Text(
                   'Ready to checkout?',
-                  style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.navy, fontSize: 14),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.navy,
+                      fontSize: 14),
                 ),
                 Text(
                   cart.isEmpty
                       ? 'Your shopping cart is empty'
                       : '${cart.count} item(s) in cart (Rs. ${cart.subtotal.toStringAsFixed(0)})',
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  style:
+                      const TextStyle(fontSize: 12, color: AppTheme.textMuted),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -552,26 +580,9 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
     );
   }
 
-  Widget _buildSectionHeader(String title, String actionLabel, VoidCallback onTap) {
-    return OverflowBar(
-      alignment: MainAxisAlignment.spaceBetween,
-      spacing: 8,
-      overflowSpacing: 6,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.navy),
-        ),
-        GestureDetector(
-          onTap: onTap,
-          child: Text(
-            '$actionLabel >',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.blue),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildSectionHeader(
+          String title, String actionLabel, VoidCallback onTap) =>
+      SectionHeading(title: title, actionLabel: actionLabel, onAction: onTap);
 
   Widget _buildMessageCard(IconData icon, String message) {
     return Container(
@@ -585,7 +596,10 @@ class _ShopkeeperDashboardState extends State<ShopkeeperDashboard> {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(fontSize: 13, color: AppTheme.textMuted, fontWeight: FontWeight.w500),
+              style: const TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.textMuted,
+                  fontWeight: FontWeight.w500),
             ),
           ),
         ],

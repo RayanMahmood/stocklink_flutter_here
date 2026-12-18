@@ -1,6 +1,5 @@
 import '../../widgets/profile_photo_button.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../widgets/stocklink_icon_tile.dart';
 import '../../widgets/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -106,7 +105,7 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
         return DashboardShell(
           role: UserRole.transporter,
           userName: driverName,
-          title: 'Driver Dashboard',
+          title: 'Delivery dashboard',
           subtitle: city.isEmpty ? 'Assigned deliveries' : city,
           headerGradient: const [AppTheme.navy, AppTheme.blue],
           onNavigate: (route) {
@@ -121,12 +120,12 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
           onLogout: widget.onLogout,
           stats: [
             StatCard(
-              label: 'Assigned orders',
+              label: 'Assigned',
               value: '${activeOrders.length} Active',
               valueColor: AppTheme.purple,
             ),
             StatCard(
-              label: 'Delivered so far',
+              label: 'Delivered',
               value: '${completedOrders.length} Orders',
               valueColor: AppTheme.success,
             ),
@@ -158,13 +157,13 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
                             children: [
                               FilledButton.icon(
                                 onPressed: () => _openDeliveries(context),
-                                icon: const StockLinkIconTile(icon: Icons.local_shipping_rounded, size: 26),
+                                icon: const Icon(Icons.local_shipping_outlined),
                                 label: const Text('Manage deliveries'),
                               ),
                               OutlinedButton.icon(
                                 onPressed: () => openDemeritAccount(context),
                                 icon: const Icon(Icons.shield_outlined),
-                                label: const Text('View demerits and reports'),
+                                label: const Text('Demerits and reports'),
                               ),
                             ],
                           ),
@@ -173,8 +172,7 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
                           // Driver Personal Profile & Demerit Points Card
                           Container(
                             padding: const EdgeInsets.all(18),
-                            decoration:
-                                AppTheme.cardDecoration(borderRadius: 22),
+                            decoration: AppTheme.cardDecoration(),
                             child: Column(
                               children: [
                                 Row(
@@ -222,95 +220,23 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 14),
-                                const Divider(height: 1),
-                                const SizedBox(height: 12),
-                                OverflowBar(
-                                  alignment: MainAxisAlignment.spaceBetween,
-                                  spacing: 8,
-                                  overflowSpacing: 6,
-                                  children: [
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        const Text('Demerit Points Status',
-                                            style: TextStyle(
-                                                fontSize: 11,
-                                                color: AppTheme.textMuted,
-                                                fontWeight: FontWeight.w600)),
-                                        const SizedBox(height: 2),
-                                        Row(
-                                          children: [
-                                            Icon(
-                                              (profile?.demeritPoints ?? 0) >= 5
-                                                  ? Icons.warning_amber_rounded
-                                                  : (profile?.demeritPoints ??
-                                                              0) >=
-                                                          1
-                                                      ? Icons.shield_outlined
-                                                      : Icons.shield_rounded,
-                                              color: (profile?.demeritPoints ??
-                                                          0) >=
-                                                      5
-                                                  ? AppTheme.error
-                                                  : (profile?.demeritPoints ??
-                                                              0) >=
-                                                          1
-                                                      ? AppTheme.warning
-                                                      : AppTheme.success,
-                                              size: 16,
-                                            ),
-                                            const SizedBox(width: 4),
-                                            Text(
-                                                '${profile?.demeritPoints ?? 0} / 5 Demerit Points',
-                                                style: const TextStyle(
-                                                    fontSize: 13,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: AppTheme.navy)),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: (profile?.demeritPoints ?? 0) >=
-                                                5
-                                            ? const Color(0xFFFEF2F2)
-                                            : (profile?.demeritPoints ?? 0) >= 1
-                                                ? const Color(0xFFFFFBEB)
-                                                : const Color(0xFFECFDF5),
-                                        borderRadius: const BorderRadius.all(
-                                            Radius.circular(10)),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 5),
+                                // Warnings and appeals are already visible in the dashboard header.
+                                if (profile != null &&
+                                    profile.demeritPoints == 0 &&
+                                    !profile.isBanned) ...[
+                                  const Divider(height: 28),
+                                  const Row(children: [
+                                    Icon(Icons.verified_user_outlined,
+                                        color: AppTheme.success, size: 20),
+                                    SizedBox(width: 8),
+                                    Expanded(
                                         child: Text(
-                                          (profile?.demeritPoints ?? 0) >= 5
-                                              ? 'STATUS: BAN WARNING'
-                                              : (profile?.demeritPoints ?? 0) >=
-                                                      1
-                                                  ? 'HEALTH: ATTENTION NEEDED'
-                                                  : 'PROFILE HEALTH: EXCELLENT',
-                                          style: TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w900,
-                                              color: (profile?.demeritPoints ??
-                                                          0) >=
-                                                      5
-                                                  ? AppTheme.error
-                                                  : (profile?.demeritPoints ??
-                                                              0) >=
-                                                          1
-                                                      ? AppTheme.warning
-                                                      : AppTheme.success,
-                                              letterSpacing: 0.5),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                            'Good standing  •  0 demerit points',
+                                            style: TextStyle(
+                                                color: AppTheme.success,
+                                                fontWeight: FontWeight.w600))),
+                                  ]),
+                                ],
                               ],
                             ),
                           ),
@@ -318,7 +244,7 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
 
                           // Active Orders Section
                           const Text(
-                            'Active Delivery Orders',
+                            'Active deliveries',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
@@ -481,47 +407,42 @@ class _TransporterDashboardState extends State<TransporterDashboard> {
                                     CardActions(
                                       children: [
                                         ElevatedButton.icon(
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppTheme.success,
-                                              minimumSize:
-                                                  const Size(48, 48),
-                                            ),
-                                            onPressed: () => _callReceiver(
-                                                context, order.buyerPhone),
-                                            icon: const Icon(
-                                                Icons.phone_in_talk_rounded,
-                                                size: 18),
-                                            label: const Text('Call Receiver',
-                                                style: TextStyle(
-                                                    fontWeight:
-                                                        FontWeight.bold)),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppTheme.success,
+                                            minimumSize: const Size(48, 48),
                                           ),
+                                          onPressed: () => _callReceiver(
+                                              context, order.buyerPhone),
+                                          icon: const Icon(
+                                              Icons.phone_in_talk_rounded,
+                                              size: 18),
+                                          label: const Text('Call Receiver',
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.bold)),
+                                        ),
                                         ElevatedButton.icon(
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppTheme.purple,
-                                              minimumSize:
-                                                  const Size(48, 48),
-                                            ),
-                                            onPressed: () {
-                                              Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                  builder: (_) =>
-                                                      OrderMapScreen(
-                                                    viewerRole:
-                                                        UserRole.transporter,
-                                                    order: order,
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                            icon: const Icon(Icons.map_rounded,
-                                                size: 18),
-                                            label: const Text('Live Map',
-                                                style: TextStyle(
-                                                    fontWeight:
-                                                        FontWeight.bold)),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppTheme.purple,
+                                            minimumSize: const Size(48, 48),
                                           ),
+                                          onPressed: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) => OrderMapScreen(
+                                                  viewerRole:
+                                                      UserRole.transporter,
+                                                  order: order,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          icon: const Icon(Icons.map_rounded,
+                                              size: 18),
+                                          label: const Text('Live Map',
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.bold)),
+                                        ),
                                       ],
                                     ),
                                   ],

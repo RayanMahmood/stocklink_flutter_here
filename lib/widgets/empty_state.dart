@@ -18,21 +18,26 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) => Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(28),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            _RaisedIcon(icon: icon),
-            const SizedBox(height: 16),
-            Text(title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.blueGrey)),
-            if (action != null) ...[const SizedBox(height: 18), action!],
-          ]),
+          child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                _RaisedIcon(icon: icon),
+                const SizedBox(height: 16),
+                Text(title,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Text(message,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          height: 1.5,
+                        )),
+                if (action != null) ...[const SizedBox(height: 18), action!],
+              ])),
         ),
       );
 }
@@ -52,8 +57,8 @@ class _RaisedIcon extends StatelessWidget {
           Transform.rotate(
             angle: -0.16,
             child: Container(
-              width: 57,
-              height: 57,
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
                 color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(18),

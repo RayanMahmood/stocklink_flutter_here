@@ -24,10 +24,6 @@ class _SplashScreenState extends State<SplashScreen>
   Timer? _autoProceedTimer;
   bool _finished = false;
 
-  static const String _warehouseImage =
-      'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d'
-      '?auto=format&fit=crop&w=1200&q=90';
-
   @override
   void initState() {
     super.initState();
@@ -108,63 +104,16 @@ class _SplashScreenState extends State<SplashScreen>
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // ==================================
-                // FULL SCREEN WAREHOUSE BACKGROUND
-                // ==================================
-
-                Positioned.fill(
-                  child: Image.network(
-                    _warehouseImage,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Color(0xFF14465A),
-                              Color(0xFF006D69),
-                              Color(0xFF102D46),
-                            ],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.warehouse_rounded,
-                            color: Color(0xFF65D8F0),
-                            size: 115,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-                // ==================================
-                // BLUE DARK GRADIENT OVERLAY
-                // ==================================
-
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          const Color(0xFF102D46).withValues(alpha: 0.12),
-                          const Color(0xFF006D69).withValues(alpha: 0.25),
-                          const Color(0xFF10405B).withValues(alpha: 0.72),
-                          const Color(0xFF102D46).withValues(alpha: 0.98),
-                        ],
-                        stops: const [
-                          0.0,
-                          0.28,
-                          0.60,
-                          1.0,
-                        ],
-                      ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF102D46),
+                        Color(0xFF114456),
+                        Color(0xFF006D69)
+                      ],
                     ),
                   ),
                 ),
@@ -299,13 +248,13 @@ class _SplashScreenState extends State<SplashScreen>
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFF1BB7A9),
+                                Color(0xFF9BEEDB),
                               ),
                             ),
                           ),
                           SizedBox(height: 12),
                           Text(
-                            'Loading...',
+                            'Opening StockLink…',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 14,

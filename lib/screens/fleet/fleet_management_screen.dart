@@ -3,7 +3,7 @@ import '../../widgets/stocklink_icon_tile.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/app_theme.dart';
+import '../../theme/app_theme.dart';
 import '../../core/formatters.dart';
 import '../../models/app_user.dart';
 import '../../models/fleet_model.dart';
@@ -41,7 +41,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
         Navigator.of(dialog).pop();
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(success)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(success)));
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -83,11 +84,10 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F9),
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
-        title: const StockLinkScreenTitle('Fleet Control & Live Logistics', icon: Icons.directions_car_rounded, textColor: Colors.white),
-        backgroundColor: AppTheme.navy,
-        foregroundColor: Colors.white,
+        title: const StockLinkScreenTitle('Fleet',
+            icon: Icons.directions_car_rounded),
         actions: [
           IconButton(
             icon: const Icon(Icons.add_location_alt_rounded),
@@ -106,12 +106,16 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
           tabAlignment: TabAlignment.start,
           indicatorColor: AppTheme.blue,
           indicatorWeight: 3,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
+          labelColor: AppTheme.blue,
+          unselectedLabelColor: AppTheme.textMuted,
           tabs: const [
-            Tab(icon: Icon(Icons.local_shipping_rounded), text: 'Vehicles & GPS'),
+            Tab(
+                icon: Icon(Icons.local_shipping_rounded),
+                text: 'Vehicles & GPS'),
             Tab(icon: Icon(Icons.badge_rounded), text: 'Drivers'),
-            Tab(icon: Icon(Icons.home_repair_service_rounded), text: 'Servicing'),
+            Tab(
+                icon: Icon(Icons.home_repair_service_rounded),
+                text: 'Servicing'),
           ],
         ),
       ),
@@ -169,14 +173,18 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
         }).toList();
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             ResponsiveTiles(
               children: [
-                _summaryCard('TOTAL', '$totalCount', AppTheme.navy, Icons.directions_bus_rounded),
-                _summaryCard('IN TRANSIT', '$inTransitCount', AppTheme.blue, Icons.local_shipping_rounded),
-                _summaryCard('AVAILABLE', '$availableCount', AppTheme.success, Icons.check_circle_rounded),
-                _summaryCard('SERVICE', '$maintenanceCount', AppTheme.warning, Icons.engineering_rounded),
+                _summaryCard('Total vehicles', '$totalCount', AppTheme.navy,
+                    Icons.directions_bus_rounded),
+                _summaryCard('In transit', '$inTransitCount', AppTheme.blue,
+                    Icons.local_shipping_rounded),
+                _summaryCard('Available', '$availableCount', AppTheme.success,
+                    Icons.check_circle_rounded),
+                _summaryCard('In service', '$maintenanceCount',
+                    AppTheme.warning, Icons.engineering_rounded),
               ],
             ),
             const SizedBox(height: 16),
@@ -214,41 +222,19 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
 
   Widget _summaryCard(String title, String count, Color color, IconData icon) {
     return Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.2)),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            )
-          ],
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(height: 4),
-            Text(
-              count,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: color,
-              ),
-            ),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey.shade600,
-              ),
-            ),
-          ],
-        ),
+      decoration: AppTheme.cardDecoration(),
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, color: color, size: 22),
+        const SizedBox(height: 10),
+        Text(count, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 2),
+        Text(title,
+            style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textMuted,
+                fontWeight: FontWeight.w600)),
+      ]),
     );
   }
 
@@ -340,7 +326,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
@@ -362,7 +349,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
             // Location & Telemetry Details
             Row(
               children: [
-                const Icon(Icons.location_on_rounded, size: 16, color: AppTheme.blue),
+                const Icon(Icons.location_on_rounded,
+                    size: 16, color: AppTheme.blue),
                 const SizedBox(width: 6),
                 Text(
                   '${vehicle.currentCity} (${vehicle.currentLatitude.toStringAsFixed(4)}, ${vehicle.currentLongitude.toStringAsFixed(4)})',
@@ -377,19 +365,25 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
             const SizedBox(height: 6),
             Row(
               children: [
-                Icon(Icons.speed_rounded, size: 16, color: Colors.amber.shade800),
+                Icon(Icons.speed_rounded,
+                    size: 16, color: Colors.amber.shade800),
                 const SizedBox(width: 6),
                 Text(
                   'Speed: ${vehicle.speedKmH.toStringAsFixed(0)} km/h',
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  style:
+                      const TextStyle(fontSize: 12, color: AppTheme.textMuted),
                 ),
                 const SizedBox(width: 16),
                 Icon(Icons.local_gas_station_rounded,
-                    size: 16, color: vehicle.fuelLevelPercent < 30 ? Colors.red : Colors.green),
+                    size: 16,
+                    color: vehicle.fuelLevelPercent < 30
+                        ? Colors.red
+                        : Colors.green),
                 const SizedBox(width: 6),
                 Text(
                   'Fuel: ${vehicle.fuelLevelPercent}%',
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  style:
+                      const TextStyle(fontSize: 12, color: AppTheme.textMuted),
                 ),
               ],
             ),
@@ -404,7 +398,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.person_rounded, size: 18, color: AppTheme.navy),
+                  const Icon(Icons.person_rounded,
+                      size: 18, color: AppTheme.navy),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -426,14 +421,16 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                     InkWell(
                       onTap: () => _makePhoneCall(vehicle.assignedDriverPhone),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: AppTheme.success.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: const Row(
                           children: [
-                            Icon(Icons.phone_rounded, size: 14, color: AppTheme.success),
+                            Icon(Icons.phone_rounded,
+                                size: 14, color: AppTheme.success),
                             SizedBox(width: 4),
                             Text(
                               'Call',
@@ -465,7 +462,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                     ),
                     onPressed: () => _showUpdateStatusModal(vehicle),
                     icon: const Icon(Icons.edit_location_alt_rounded, size: 16),
-                    label: const Text('Update GPS/Status', style: TextStyle(fontSize: 11)),
+                    label: const Text('Update GPS/Status',
+                        style: TextStyle(fontSize: 11)),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -478,7 +476,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                       ),
                     ),
                     onPressed: () => _showAssignDriverModal(vehicle),
-                    icon: const Icon(Icons.person_add_rounded, size: 16, color: Colors.white),
+                    icon: const Icon(Icons.person_add_rounded,
+                        size: 16, color: Colors.white),
                     label: const Text(
                       'Assign Driver',
                       style: TextStyle(fontSize: 11, color: Colors.white),
@@ -519,7 +518,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
           return const EmptyState(
             icon: Icons.badge_outlined,
             title: 'No Transporters Found',
-            message: 'Registered drivers with the "transporter" role will appear here.',
+            message:
+                'Registered drivers with the "transporter" role will appear here.',
           );
         }
 
@@ -561,7 +561,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                         CircleAvatar(
                           radius: 22,
                           backgroundColor: AppTheme.blue.withValues(alpha: 0.1),
-                          child: const Icon(Icons.person_rounded, color: AppTheme.blue),
+                          child: const Icon(Icons.person_rounded,
+                              color: AppTheme.blue),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -655,8 +656,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                                   size: 14, color: Colors.white),
                               label: const Text(
                                 'Issue Penalty',
-                                style:
-                                    TextStyle(fontSize: 11, color: Colors.white),
+                                style: TextStyle(
+                                    fontSize: 11, color: Colors.white),
                               ),
                             ),
                           ],
@@ -721,7 +722,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
               const EmptyState(
                 icon: Icons.home_repair_service_outlined,
                 title: 'No maintenance records',
-                message: 'Recorded vehicle maintenance and oil change logs will be displayed here.',
+                message:
+                    'Recorded vehicle maintenance and oil change logs will be displayed here.',
               )
             else
               ...logs.map((log) => _buildMaintenanceCard(log)),
@@ -783,7 +785,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
               const SizedBox(height: 6),
               Text(
                 'Notes: ${log.notes}',
-                style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                style:
+                    const TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
               ),
             ],
           ],
@@ -831,7 +834,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                 DropdownButtonFormField<String>(
                   isExpanded: true,
                   initialValue: selectedType,
-                  decoration: const InputDecoration(labelText: 'Vehicle Category'),
+                  decoration:
+                      const InputDecoration(labelText: 'Vehicle Category'),
                   items: ['Truck', 'Van', 'Pickup', 'Heavy Cargo', 'Motorcycle']
                       .map((t) => DropdownMenuItem(value: t, child: Text(t)))
                       .toList(),
@@ -869,7 +873,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                 final model = modelCtrl.text.trim();
                 if (plate.isEmpty || model.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please fill all required fields.')),
+                    const SnackBar(
+                        content: Text('Please fill all required fields.')),
                   );
                   return;
                 }
@@ -885,9 +890,11 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                   lastUpdated: DateTime.now(),
                 );
 
-                await _save(ctx, () => _fleetService.addVehicle(vehicle), 'Vehicle $plate added.');
+                await _save(ctx, () => _fleetService.addVehicle(vehicle),
+                    'Vehicle $plate added.');
               },
-              child: const Text('Add Vehicle', style: TextStyle(color: Colors.white)),
+              child: const Text('Add Vehicle',
+                  style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -897,10 +904,14 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
 
   void _showUpdateStatusModal(FleetVehicle vehicle) {
     String selectedStatus = vehicle.status;
-    final latCtrl = TextEditingController(text: vehicle.currentLatitude.toString());
-    final lngCtrl = TextEditingController(text: vehicle.currentLongitude.toString());
-    final speedCtrl = TextEditingController(text: vehicle.speedKmH.toStringAsFixed(0));
-    final fuelCtrl = TextEditingController(text: vehicle.fuelLevelPercent.toString());
+    final latCtrl =
+        TextEditingController(text: vehicle.currentLatitude.toString());
+    final lngCtrl =
+        TextEditingController(text: vehicle.currentLongitude.toString());
+    final speedCtrl =
+        TextEditingController(text: vehicle.speedKmH.toStringAsFixed(0));
+    final fuelCtrl =
+        TextEditingController(text: vehicle.fuelLevelPercent.toString());
 
     showDialog(
       context: context,
@@ -914,15 +925,22 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
               children: [
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  initialValue: ['available', 'in_transit', 'maintenance', 'idle']
-                          .contains(selectedStatus.toLowerCase())
+                  initialValue: [
+                    'available',
+                    'in_transit',
+                    'maintenance',
+                    'idle'
+                  ].contains(selectedStatus.toLowerCase())
                       ? selectedStatus.toLowerCase()
                       : 'available',
                   decoration: const InputDecoration(labelText: 'Status'),
                   items: const [
-                    DropdownMenuItem(value: 'available', child: Text('Available')),
-                    DropdownMenuItem(value: 'in_transit', child: Text('In Transit')),
-                    DropdownMenuItem(value: 'maintenance', child: Text('Maintenance')),
+                    DropdownMenuItem(
+                        value: 'available', child: Text('Available')),
+                    DropdownMenuItem(
+                        value: 'in_transit', child: Text('In Transit')),
+                    DropdownMenuItem(
+                        value: 'maintenance', child: Text('Maintenance')),
                     DropdownMenuItem(value: 'idle', child: Text('Idle')),
                   ],
                   onChanged: (val) {
@@ -936,7 +954,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                       child: TextField(
                         controller: latCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Latitude'),
+                        decoration:
+                            const InputDecoration(labelText: 'Latitude'),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -944,7 +963,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                       child: TextField(
                         controller: lngCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Longitude'),
+                        decoration:
+                            const InputDecoration(labelText: 'Longitude'),
                       ),
                     ),
                   ],
@@ -956,7 +976,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                       child: TextField(
                         controller: speedCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Speed (km/h)'),
+                        decoration:
+                            const InputDecoration(labelText: 'Speed (km/h)'),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -964,7 +985,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                       child: TextField(
                         controller: fuelCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Fuel Level (%)'),
+                        decoration:
+                            const InputDecoration(labelText: 'Fuel Level (%)'),
                       ),
                     ),
                   ],
@@ -1013,7 +1035,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
             }
             final drivers = snapshot.data!.where((driver) => driver.isApproved);
             if (drivers.isEmpty) return const Text('No approved transporters.');
-            return SingleChildScrollView(child: Column(
+            return SingleChildScrollView(
+                child: Column(
               mainAxisSize: MainAxisSize.min,
               children: drivers.map((driver) {
                 return ListTile(
@@ -1024,7 +1047,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                   title: Text(driver.displayName.isNotEmpty
                       ? driver.displayName
                       : 'Transporter Driver'),
-                  subtitle: Text(driver.phone.isNotEmpty ? driver.phone : driver.email),
+                  subtitle: Text(
+                      driver.phone.isNotEmpty ? driver.phone : driver.email),
                   onTap: () async {
                     await _save(
                       ctx,
@@ -1043,7 +1067,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
         actions: [
           if (vehicle.assignedDriverUid.isNotEmpty)
             TextButton(
-              onPressed: () => _save(ctx,
+              onPressed: () => _save(
+                ctx,
                 () => _fleetService.unassignDriver(vehicle.id),
                 'Driver removed.',
               ),
@@ -1087,7 +1112,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                     DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: selectedVehicleId,
-                      decoration: const InputDecoration(labelText: 'Select Vehicle'),
+                      decoration:
+                          const InputDecoration(labelText: 'Select Vehicle'),
                       items: vehicles.map((v) {
                         return DropdownMenuItem(
                           value: v.id,
@@ -1109,7 +1135,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                     DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: selectedServiceType,
-                      decoration: const InputDecoration(labelText: 'Service Type'),
+                      decoration:
+                          const InputDecoration(labelText: 'Service Type'),
                       items: [
                         'Oil Change',
                         'Tire Replacement',
@@ -1118,7 +1145,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                         'General Inspection',
                         'Transmission Repair'
                       ]
-                          .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                          .map(
+                              (t) => DropdownMenuItem(value: t, child: Text(t)))
                           .toList(),
                       onChanged: (val) {
                         if (val != null) {
@@ -1161,14 +1189,17 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                   vehicleId: selectedVehicleId!,
                   vehiclePlate: selectedPlate ?? '',
                   serviceType: selectedServiceType,
-                  cost: double.tryParse(costCtrl.text) ?? (costCtrl.text.trim().isEmpty ? 0.0 : double.nan),
+                  cost: double.tryParse(costCtrl.text) ??
+                      (costCtrl.text.trim().isEmpty ? 0.0 : double.nan),
                   servicedAt: DateTime.now(),
                   notes: notesCtrl.text.trim(),
                 );
 
-                await _save(ctx, () => _fleetService.addMaintenanceLog(log), 'Maintenance recorded.');
+                await _save(ctx, () => _fleetService.addMaintenanceLog(log),
+                    'Maintenance recorded.');
               },
-              child: const Text('Save Record', style: TextStyle(color: Colors.white)),
+              child: const Text('Save Record',
+                  style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -1177,14 +1208,15 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
   }
 
   void _showIssuePenaltyModal(AppUser driver) {
-    final reasonCtrl = TextEditingController(text: 'Late delivery & SLA violation');
+    final reasonCtrl =
+        TextEditingController(text: 'Late delivery & SLA violation');
     final deductionCtrl = TextEditingController(text: '2000');
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-          scrollable: true,
-          title: Text('Issue Penalty to ${driver.displayName}'),
+        scrollable: true,
+        title: Text('Issue Penalty to ${driver.displayName}'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1211,7 +1243,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.error),
             onPressed: () async {
               final reason = reasonCtrl.text.trim();
-              final deduction = double.tryParse(deductionCtrl.text) ?? double.nan;
+              final deduction =
+                  double.tryParse(deductionCtrl.text) ?? double.nan;
 
               await _save(
                 ctx,
@@ -1224,7 +1257,8 @@ class _FleetManagementScreenState extends State<FleetManagementScreen>
                 'Demerit point issued. Any deduction amount was recorded in the log.',
               );
             },
-            child: const Text('Issue Penalty', style: TextStyle(color: Colors.white)),
+            child: const Text('Issue Penalty',
+                style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

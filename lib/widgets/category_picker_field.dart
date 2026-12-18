@@ -72,7 +72,7 @@ class CategoryPickerField extends StatelessWidget {
         const Text(
           'Main Category *',
           style: TextStyle(
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: FontWeight.w700,
             color: AppTheme.navy,
           ),
@@ -139,7 +139,7 @@ class CategoryPickerField extends StatelessWidget {
         const Text(
           'Subcategory *',
           style: TextStyle(
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: FontWeight.w700,
             color: AppTheme.navy,
           ),
@@ -294,7 +294,7 @@ class _CategorySearchSheetState extends State<_CategorySearchSheet> {
                 child: TextField(
                   onChanged: (val) => setState(() => _searchQuery = val),
                   decoration: AppTheme.inputDecoration(
-                    hintText: 'Search 40 product categories...',
+                    hintText: 'Search categories',
                     prefixIcon: const Icon(Icons.search_rounded,
                         color: AppTheme.textMuted),
                   ),
@@ -447,8 +447,7 @@ class _SubcategorySearchSheetState extends State<_SubcategorySearchSheet> {
                 child: TextField(
                   onChanged: (val) => setState(() => _searchQuery = val),
                   decoration: AppTheme.inputDecoration(
-                    hintText:
-                        'Search subcategories in ${widget.category.name}...',
+                    hintText: 'Search subcategories',
                     prefixIcon: const Icon(Icons.search_rounded,
                         color: AppTheme.textMuted),
                   ),

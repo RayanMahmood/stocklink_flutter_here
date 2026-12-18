@@ -24,25 +24,25 @@ class StockLinkIconTile extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(size * 0.26),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              stops: [0, 0.66, 1],
-              colors: [Color(0xFF006D69), Color(0xFF14465A), Color(0xFF102D46)],
-            ),
-            border: Border.all(color: const Color(0xFF00766F)),
-            boxShadow: const [
-              BoxShadow(
-                  color: Color(0x29213355),
-                  blurRadius: 8,
-                  offset: Offset(0, 3)),
-            ],
+            color: icon == null ? null : const Color(0xFFE3F4F0),
+            gradient: icon != null
+                ? null
+                : const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    stops: [0, 0.66, 1],
+                    colors: [
+                      Color(0xFF006D69),
+                      Color(0xFF14465A),
+                      Color(0xFF102D46)
+                    ],
+                  ),
           ),
           child: Stack(
             alignment: Alignment.center,
             children: [
               if (icon case final glyph?)
-                Icon(glyph, size: glyphSize, color: const Color(0xFFF5FAFF))
+                Icon(glyph, size: glyphSize, color: const Color(0xFF006D69))
               else
                 SizedBox.square(
                   dimension: glyphSize,
@@ -53,7 +53,7 @@ class StockLinkIconTile extends StatelessWidget {
                   right: size * 0.09,
                   bottom: size * 0.09,
                   child: Icon(detail,
-                      size: size * 0.31, color: const Color(0xFF27E1DE)),
+                      size: size * 0.31, color: const Color(0xFF00766F)),
                 ),
             ],
           ),
@@ -119,17 +119,24 @@ class StockLinkScreenTitle extends StatelessWidget {
   final Color? textColor;
 
   @override
-  Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          StockLinkIconTile(icon: icon, size: 30),
-          const SizedBox(width: 9),
-          Flexible(
-            child: Text(title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textColor == null ? null : TextStyle(color: textColor)),
-          ),
-        ],
-      );
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, constraints) {
+        final showIcon = constraints.maxWidth >= 210 &&
+            MediaQuery.textScalerOf(context).scale(18) <= 22;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showIcon) ...[
+              StockLinkIconTile(icon: icon, size: 32),
+              const SizedBox(width: 10),
+            ],
+            Flexible(
+              child: Text(title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: textColor, height: 1.1)),
+            ),
+          ],
+        );
+      });
 }

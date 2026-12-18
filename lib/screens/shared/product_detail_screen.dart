@@ -1,3 +1,4 @@
+import '../../widgets/empty_state.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
@@ -27,18 +28,34 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  int _quantity = 1;
+  int get _minimum =>
+      (widget.product?.minimumQuantity ?? 1).clamp(1, 1 << 31).toInt();
+  late int _quantity = _minimum;
+
+  @override
+  void didUpdateWidget(covariant ProductDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.product?.id != widget.product?.id ||
+        _quantity < _minimum ||
+        _quantity > (widget.product?.stockCount ?? 0)) {
+      _quantity = _minimum;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final targetProduct = widget.product;
+    final available = targetProduct != null &&
+        targetProduct.isAvailable &&
+        targetProduct.stockCount >= _minimum;
     final session = context.watch<SessionProvider>();
     final userRole = session.profile?.role;
     final userId = session.profile?.uid;
 
     return Scaffold(
       appBar: AppBar(
-        title: const StockLinkScreenTitle('Product Details', icon: Icons.inventory_2_rounded),
+        title: const StockLinkScreenTitle('Product Details',
+            icon: Icons.inventory_2_rounded),
         leading: widget.onBack != null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -47,40 +64,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             : null,
       ),
       body: targetProduct == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.shopping_bag_outlined,
-                        size: 64, color: AppTheme.textMuted),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'No product selected',
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.navy),
+          ? EmptyState(
+              icon: Icons.shopping_bag_outlined,
+              title: 'No product selected',
+              message: 'Choose a product in the catalog to see its details.',
+              action: widget.onBack == null
+                  ? null
+                  : OutlinedButton(
+                      onPressed: widget.onBack,
+                      child: const Text('Back to catalog'),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Select a product from the marketplace catalogue to view details.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppTheme.textMuted, fontSize: 13),
-                    ),
-                    const SizedBox(height: 20),
-                    if (widget.onBack != null)
-                      ElevatedButton(
-                        onPressed: widget.onBack,
-                        child: const Text('Return to Catalogue'),
-                      ),
-                  ],
-                ),
-              ),
             )
           : SafeArea(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
@@ -116,7 +113,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                       )
                                     : CachedNetworkImage(
                                         imageUrl: targetProduct.imageUrl,
-                                        fit: BoxFit.cover,
+                                        fit: BoxFit.contain,
                                         placeholder: (_, __) => const Center(
                                           child: CircularProgressIndicator(
                                               strokeWidth: 2),
@@ -124,41 +121,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                         errorWidget: (_, __, ___) => Center(
                                           child: Text(
                                             targetProduct.emoji,
-                                            style: const TextStyle(fontSize: 64),
+                                            style:
+                                                const TextStyle(fontSize: 64),
                                           ),
                                         ),
                                       ),
                           ),
                           const SizedBox(height: 20),
 
-                          // Stock Tag & Availability
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: targetProduct.isAvailable
-                                      ? const Color(0xFFECFDF5)
-                                      : const Color(0xFFFEF2F2),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  targetProduct.isAvailable
-                                      ? 'IN STOCK (${targetProduct.stockCount} ${targetProduct.unit.toUpperCase()}S AVAILABLE)'
-                                      : 'OUT OF STOCK',
+                          Wrap(spacing: 8, runSpacing: 8, children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 5),
+                              decoration: AppTheme.badgeDecoration(available
+                                  ? AppTheme.success
+                                  : AppTheme.error),
+                              child: Text(
+                                  available
+                                      ? '${targetProduct.stockCount} in stock'
+                                      : 'Unavailable',
                                   style: TextStyle(
-                                    color: targetProduct.isAvailable
-                                        ? AppTheme.success
-                                        : AppTheme.error,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: available
+                                          ? AppTheme.success
+                                          : AppTheme.error)),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              child: Text('Min. order $_minimum',
+                                  style: const TextStyle(
+                                      color: AppTheme.textMuted,
+                                      fontWeight: FontWeight.w600)),
+                            ),
+                          ]),
                           const SizedBox(height: 10),
 
                           // Title
@@ -176,7 +172,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           // Category & Brand Tag
                           if (targetProduct.categoryName.isNotEmpty ||
                               targetProduct.brand.isNotEmpty) ...[
-                            Row(
+                            Wrap(
+                              runSpacing: 4,
                               children: [
                                 if (targetProduct.categoryName.isNotEmpty)
                                   Text(
@@ -220,7 +217,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         targetProduct.supplierName,
@@ -248,21 +246,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           const SizedBox(height: 16),
 
                           // Competitor Price Matching & Listing Section for Companies / Wholesalers
-                          if ((userRole == 'company' || userRole == 'wholesaler') &&
+                          if ((userRole == 'company' ||
+                                  userRole == 'wholesaler') &&
                               targetProduct.sellerId != userId) ...[
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFE7F4F1),
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppTheme.blue.withValues(alpha: 0.3)),
+                                border: Border.all(
+                                    color:
+                                        AppTheme.blue.withValues(alpha: 0.3)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Row(
                                     children: [
-                                      Icon(Icons.bolt_rounded, color: AppTheme.blue, size: 22),
+                                      Icon(Icons.bolt_rounded,
+                                          color: AppTheme.blue, size: 22),
                                       SizedBox(width: 8),
                                       Text(
                                         'Compete & Sell This Item at Lower Price',
@@ -277,26 +279,33 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   const SizedBox(height: 6),
                                   Text(
                                     'Published by ${targetProduct.supplierName} at Rs ${targetProduct.price.toStringAsFixed(0)} / ${targetProduct.unit}. Offer a lower price to attract more marketplace buyers!',
-                                    style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppTheme.textMuted),
                                   ),
                                   const SizedBox(height: 12),
                                   SizedBox(
                                     width: double.infinity,
                                     height: 42,
                                     child: ElevatedButton.icon(
-                                      style: ElevatedButton.styleFrom(backgroundColor: AppTheme.blue),
+                                      style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppTheme.blue),
                                       onPressed: () {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (_) => ProductFormScreen(initialProduct: targetProduct),
+                                            builder: (_) => ProductFormScreen(
+                                                initialProduct: targetProduct),
                                           ),
                                         );
                                       },
-                                      icon: const Icon(Icons.sell_outlined, size: 18),
+                                      icon: const Icon(Icons.sell_outlined,
+                                          size: 18),
                                       label: const Text(
                                         'Sell Similar Item at Lower Price ➔',
-                                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                                        style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold),
                                       ),
                                     ),
                                   ),
@@ -307,7 +316,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           ],
 
                           const Text(
-                            'Product Description & Specs',
+                            'Description and specifications',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
@@ -360,39 +369,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(color: AppTheme.border),
                                 ),
-                                child: Row(
+                                child: Wrap(
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     IconButton(
-                                      icon: const Icon(Icons.remove_rounded,
-                                          size: 18),
-                                      onPressed: () {
-                                        if (_quantity >
-                                            targetProduct.minimumQuantity) {
-                                          setState(() {
-                                            _quantity--;
-                                          });
-                                        }
-                                      },
+                                      tooltip: 'Decrease quantity',
+                                      icon: const Icon(Icons.remove_rounded),
+                                      onPressed: _quantity > _minimum
+                                          ? () => setState(() => _quantity--)
+                                          : null,
                                     ),
-                                    Text(
-                                      '$_quantity',
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppTheme.navy,
-                                      ),
-                                    ),
+                                    Text('$_quantity',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium),
                                     IconButton(
-                                      icon: const Icon(Icons.add_rounded,
-                                          size: 18),
-                                      onPressed: () {
-                                        if (_quantity <
-                                            targetProduct.stockCount) {
-                                          setState(() {
-                                            _quantity++;
-                                          });
-                                        }
-                                      },
+                                      tooltip: 'Increase quantity',
+                                      icon: const Icon(Icons.add_rounded),
+                                      onPressed: available &&
+                                              _quantity <
+                                                  targetProduct.stockCount
+                                          ? () => setState(() => _quantity++)
+                                          : null,
                                     ),
                                   ],
                                 ),
@@ -408,10 +406,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: ElevatedButton(
-                      onPressed: !targetProduct.isAvailable
+                      onPressed: !available
                           ? null
                           : () {
-                              context.read<CartProvider>().add(targetProduct, quantity: _quantity);
+                              context
+                                  .read<CartProvider>()
+                                  .add(targetProduct, quantity: _quantity);
                               if (widget.onAddToCart != null) {
                                 widget.onAddToCart!(targetProduct, _quantity);
                               }
@@ -424,9 +424,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               );
                             },
                       child: Text(
-                        !targetProduct.isAvailable
-                            ? 'Currently Unavailable'
-                            : 'Add to Cart (Rs ${(targetProduct.price * _quantity).toStringAsFixed(0)})',
+                        !available
+                            ? 'Unavailable'
+                            : 'Add to cart (Rs ${(targetProduct.price * _quantity).toStringAsFixed(0)})',
                       ),
                     ),
                   ),

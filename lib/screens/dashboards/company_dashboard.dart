@@ -1,3 +1,4 @@
+import '../../widgets/section_heading.dart';
 import '../shared/orders_screen.dart';
 import '../../widgets/order_insights.dart';
 
@@ -101,9 +102,8 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
       builder: (context, snapshot) {
         final products = snapshot.data ?? [];
 
-        final lowStockItems = products
-            .where((product) => product.stockCount < 50)
-            .toList();
+        final lowStockItems =
+            products.where((product) => product.stockCount < 50).toList();
 
         return StreamBuilder<List<MarketOrder>>(
           stream: profile != null
@@ -117,8 +117,8 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
               userName: companyName,
 
               // Main blue dashboard header
-              title: 'Hello, $companyName',
-              subtitle: 'Grow Your Business',
+              title: companyName,
+              subtitle: 'Inventory and incoming orders',
               headerGradient: const [
                 AppTheme.navy,
                 AppTheme.blue,
@@ -131,15 +131,11 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
               stats: [
                 StatCard(
                   label: 'Products',
-                  value: snapshot.hasError
-                      ? '--'
-                      : '${products.length}',
+                  value: snapshot.hasError ? '--' : '${products.length}',
                 ),
                 StatCard(
                   label: 'Orders',
-                  value: orderSnapshot.hasError
-                      ? '--'
-                      : '${orders.length}',
+                  value: orderSnapshot.hasError ? '--' : '${orders.length}',
                   valueColor: AppTheme.blue,
                 ),
               ],
@@ -169,7 +165,6 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     // ==========================================
                     // 1. LOW STOCK WARNING
                     // ==========================================
@@ -179,7 +174,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                       child: OutlinedButton.icon(
                         onPressed: () => openDemeritAccount(context),
                         icon: const Icon(Icons.flag_outlined),
-                        label: const Text('Demerits and submitted reports'),
+                        label: const Text('Demerits and reports'),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -192,7 +187,10 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                     // 2. SALES OVERVIEW
                     // ==========================================
 
-                    OrderOverview(uid: sellerUid, sales: orderSnapshot,openOrders: (_) => widget.onNavigate?.call('/orders')),
+                    OrderOverview(
+                        uid: sellerUid,
+                        sales: orderSnapshot,
+                        openOrders: (_) => widget.onNavigate?.call('/orders')),
 
                     const SizedBox(height: 16),
 
@@ -222,7 +220,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                           size: 23,
                         ),
                         label: const Text(
-                          'Publish New Product',
+                          'Publish a product',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -240,7 +238,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                     _buildSectionHeader(
                       'Recent Orders',
                       'View All',
-                          () => widget.onNavigate?.call('/orders'),
+                      () => widget.onNavigate?.call('/orders'),
                     ),
 
                     const SizedBox(height: 12),
@@ -251,26 +249,28 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                         'Unable to load orders.',
                       )
                     else if (orderSnapshot.connectionState ==
-                        ConnectionState.waiting &&
+                            ConnectionState.waiting &&
                         orders.isEmpty)
                       _buildMessageCard(
                         Icons.hourglass_empty_rounded,
                         'Loading recent orders...',
                       )
                     else if (orders.isEmpty)
-                        _buildMessageCard(
-                          Icons.shopping_bag_outlined,
-                          'No orders yet. Your new orders will appear here.',
-                        )
-                      else
-                        ...orders.take(3).map(
-                              (order) => InkWell(
-                                onTap: () => Navigator.of(context).push<void>(
-                                  MaterialPageRoute(builder: (_) => OrdersScreen(initialOrder: order)),
-                                ),
-                                child: _buildOrderCard(order),
+                      _buildMessageCard(
+                        Icons.shopping_bag_outlined,
+                        'No orders yet. Your new orders will appear here.',
+                      )
+                    else
+                      ...orders.take(3).map(
+                            (order) => InkWell(
+                              onTap: () => Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        OrdersScreen(initialOrder: order)),
                               ),
-                        ),
+                              child: _buildOrderCard(order),
+                            ),
+                          ),
 
                     const SizedBox(height: 22),
 
@@ -301,7 +301,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                     _buildSectionHeader(
                       'Company Published Products',
                       'See All',
-                          () => widget.onNavigate?.call('/catalog'),
+                      () => widget.onNavigate?.call('/catalog'),
                     ),
 
                     const SizedBox(height: 12),
@@ -312,89 +312,86 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                         'Unable to load products.',
                       )
                     else if (snapshot.connectionState ==
-                        ConnectionState.waiting &&
+                            ConnectionState.waiting &&
                         products.isEmpty)
                       _buildMessageCard(
                         Icons.hourglass_empty_rounded,
                         'Loading products...',
                       )
                     else if (products.isEmpty)
-                        _buildMessageCard(
-                          Icons.inventory_2_outlined,
-                          'No published products yet. Publish your first product!',
-                        )
-                      else Builder(
+                      _buildMessageCard(
+                        Icons.inventory_2_outlined,
+                        'No published products yet. Publish your first product!',
+                      )
+                    else
+                      Builder(
                         builder: (context) {
-
                           return GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: products.length,
-                            gridDelegate:
-                            ProductGridLayout(
+                            gridDelegate: ProductGridLayout(
                               textScaler: MediaQuery.textScalerOf(context),
                               spacing: 12,
                               baseHeight: 338,
                             ),
-                          itemBuilder: (context, index) {
-                            final product = products[index];
+                            itemBuilder: (context, index) {
+                              final product = products[index];
 
-                            return Column(
-                              children: [
-                                Expanded(
-                                  child: ProductGridCard(
-                                    product: product,
-                                    onTap: () {
-                                      if (widget.onSelectProduct != null) {
-                                        widget.onSelectProduct!(product);
-                                      } else {
-                                        widget.onNavigate?.call('/catalog');
-                                      }
-                                    },
-                                    onAddToCart: () {
-                                      widget.onNavigate?.call('/cart');
-                                    },
-                                  ),
-                                ),
-
-                                const SizedBox(height: 5),
-
-                                SizedBox(
-                                  width: double.infinity,
-                                  height: 30,
-                                  child: OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: AppTheme.error,
-                                      side: const BorderSide(
-                                        color: AppTheme.error,
-                                      ),
-                                      padding: EdgeInsets.zero,
-                                    ),
-                                    onPressed: () {
-                                      _removeProduct(
-                                        product.id,
-                                        product.title,
-                                      );
-                                    },
-                                    icon: const Icon(
-                                      Icons.delete_outline_rounded,
-                                      size: 15,
-                                    ),
-                                    label: const Text(
-                                      'Delete Product',
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                              return Column(
+                                children: [
+                                  Expanded(
+                                    child: ProductGridCard(
+                                      product: product,
+                                      onTap: () {
+                                        if (widget.onSelectProduct != null) {
+                                          widget.onSelectProduct!(product);
+                                        } else {
+                                          widget.onNavigate?.call('/catalog');
+                                        }
+                                      },
+                                      onAddToCart: () {
+                                        widget.onNavigate?.call('/cart');
+                                      },
                                     ),
                                   ),
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      },
-                    ),
+                                  const SizedBox(height: 5),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 30,
+                                    child: OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: AppTheme.error,
+                                        side: const BorderSide(
+                                          color: AppTheme.error,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                      onPressed: () {
+                                        _removeProduct(
+                                          product.id,
+                                          product.title,
+                                        );
+                                      },
+                                      icon: const Icon(
+                                        Icons.delete_outline_rounded,
+                                        size: 15,
+                                      ),
+                                      label: const Text(
+                                        'Delete Product',
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        },
+                      ),
 
                     const SizedBox(height: 15),
                   ],
@@ -418,14 +415,14 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
     final Color statusColor = isPending
         ? AppTheme.warning
         : isDelivered
-        ? AppTheme.success
-        : AppTheme.teal;
+            ? AppTheme.success
+            : AppTheme.teal;
 
     final Color statusBackground = isPending
         ? const Color(0xFFFEF3C7)
         : isDelivered
-        ? const Color(0xFFECFDF5)
-        : const Color(0xFFCCFBF1);
+            ? const Color(0xFFECFDF5)
+            : const Color(0xFFCCFBF1);
 
     final orderNumber = order.id
         .substring(0, order.id.length > 8 ? 8 : order.id.length)
@@ -450,7 +447,6 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
       ),
       child: Row(
         children: [
-
           Container(
             height: 45,
             width: 45,
@@ -464,9 +460,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
               size: 24,
             ),
           ),
-
           const SizedBox(width: 12),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,9 +473,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                     color: AppTheme.navy,
                   ),
                 ),
-
                 const SizedBox(height: 4),
-
                 Text(
                   'Rs. ${order.total.toStringAsFixed(0)}',
                   style: const TextStyle(
@@ -493,7 +485,6 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
               ],
             ),
           ),
-
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 12,
@@ -538,9 +529,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
             color: Colors.orange,
             size: 23,
           ),
-
           const SizedBox(width: 10),
-
           Expanded(
             child: Text(
               'Low Stock Warning: $count product(s) have fewer than 50 units.',
@@ -551,7 +540,6 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
               ),
             ),
           ),
-
           IconButton(
             tooltip: 'Manage inventory',
             onPressed: () {
@@ -573,10 +561,10 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
   // ==========================================
 
   Widget _buildCompanyInformation(
-      String logoUrl,
-      String companyName,
-      String city,
-      ) {
+    String logoUrl,
+    String companyName,
+    String city,
+  ) {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
@@ -600,25 +588,23 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
             clipBehavior: Clip.antiAlias,
             child: logoUrl.isNotEmpty
                 ? Image.network(
-              logoUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) {
-                return const Icon(
-                  Icons.factory_rounded,
-                  color: AppTheme.teal,
-                  size: 28,
-                );
-              },
-            )
+                    logoUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) {
+                      return const Icon(
+                        Icons.factory_rounded,
+                        color: AppTheme.teal,
+                        size: 28,
+                      );
+                    },
+                  )
                 : const Icon(
-              Icons.factory_rounded,
-              color: AppTheme.teal,
-              size: 28,
-            ),
+                    Icons.factory_rounded,
+                    color: AppTheme.teal,
+                    size: 28,
+                  ),
           ),
-
           const SizedBox(width: 13),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -645,9 +631,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 5),
-
                 Text(
                   'Registered City: $city',
                   style: const TextStyle(
@@ -655,9 +639,7 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
                     fontSize: 11,
                   ),
                 ),
-
                 const SizedBox(height: 2),
-
                 const Text(
                   'Manufacturing & Industrial Area',
                   style: TextStyle(
@@ -689,29 +671,24 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           const Text(
-            'Manufacturer Operations',
+            'Company tools',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w900,
               color: AppTheme.navy,
             ),
           ),
-
           const SizedBox(height: 15),
-
           _buildOperationButton(
             icon: Icons.receipt_long_rounded,
-            title: 'Customer Orders & Package Dispatch',
+            title: 'Manage orders',
             color: AppTheme.blue,
             onTap: () {
               widget.onNavigate?.call('/orders');
             },
           ),
-
           const SizedBox(height: 10),
-
           _buildOperationButton(
             icon: Icons.post_add_rounded,
             title: 'Publish New Product',
@@ -720,24 +697,20 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
               widget.onNavigate?.call('/publish-product-company');
             },
           ),
-
           const SizedBox(height: 10),
-
           _buildOperationButton(
             icon: Icons.warehouse_outlined,
-            title: 'Inventory & Stock Control',
+            title: 'Manage inventory',
             color: AppTheme.navy,
             outlined: true,
             onTap: () {
               widget.onNavigate?.call('/inventory');
             },
           ),
-
           const SizedBox(height: 10),
-
           _buildOperationButton(
             icon: Icons.location_on_rounded,
-            title: 'Track Orders on Live GPS Map',
+            title: 'Delivery map',
             color: AppTheme.blue,
             outlined: true,
             onTap: () {
@@ -815,53 +788,8 @@ class _CompanyDashboardState extends State<CompanyDashboard> {
   // ==========================================
 
   Widget _buildSectionHeader(
-      String title,
-      String action,
-      VoidCallback onTap,
-      ) {
-    return OverflowBar(
-      alignment: MainAxisAlignment.spaceBetween,
-      spacing: 8,
-      children: [
-        Text(title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-              color: AppTheme.navy,
-            ),
-        ),
-
-        TextButton(
-          onPressed: onTap,
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 5),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(child: Text(action,
-                style: const TextStyle(
-                  color: AppTheme.blue,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                ),
-              )),
-              const SizedBox(width: 3),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 17,
-                color: AppTheme.blue,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ==========================================
-  // EMPTY / MESSAGE CARD
-  // ==========================================
+          String title, String actionLabel, VoidCallback onTap) =>
+      SectionHeading(title: title, actionLabel: actionLabel, onAction: onTap);
 
   Widget _buildMessageCard(IconData icon, String message) {
     return Container(

@@ -20,7 +20,9 @@ class NotificationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final profile = context.watch<SessionProvider>().profile;
     return Scaffold(
-      appBar: AppBar(title: const StockLinkScreenTitle('Notifications', icon: Icons.notifications_rounded)),
+      appBar: AppBar(
+          title: const StockLinkScreenTitle('Notifications',
+              icon: Icons.notifications_rounded)),
       body: profile == null
           ? const Center(child: Text('Sign in to view notifications.'))
           : _OrderNotifications(
@@ -133,7 +135,7 @@ class _OrderNotificationsState extends State<_OrderNotifications> {
     }
     final dates = MaterialLocalizations.of(context);
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       itemCount: entries.length,
       separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
@@ -142,23 +144,40 @@ class _OrderNotificationsState extends State<_OrderNotifications> {
         final shortId =
             order.id.length > 8 ? order.id.substring(0, 8) : order.id;
         final local = event.time.toLocal();
-        return Card(
-            child: ListTile(
-          leading: Icon(order.fulfillment == 'delivery'
-              ? Icons.local_shipping_outlined
-              : Icons.receipt_long_outlined),
-          title: Text(event.title),
-          subtitle: Text(
-              '#${shortId.toUpperCase()} · ${dates.formatShortDate(local)} '
-              '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(local))}'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute(
-                builder: (_) => order.fulfillment == 'delivery'
-                    ? OrderMapScreen(order: order)
-                    : OrdersScreen(initialTab: order.isDelivered ? 2 : 0)),
-          ),
-        ));
+        final startsDay = index == 0 ||
+            !DateUtils.isSameDay(entries[index - 1].time.toLocal(), local);
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (startsDay)
+                Padding(
+                  padding: EdgeInsets.only(top: index == 0 ? 0 : 12, bottom: 8),
+                  child: Text(
+                      DateUtils.isSameDay(local, DateTime.now())
+                          ? 'Today'
+                          : dates.formatMediumDate(local),
+                      style: Theme.of(context).textTheme.titleSmall),
+                ),
+              Card(
+                  child: ListTile(
+                leading: StockLinkIconTile(
+                    icon: order.fulfillment == 'delivery'
+                        ? Icons.local_shipping_outlined
+                        : Icons.receipt_long_outlined),
+                title: Text(event.title),
+                subtitle: Text('#${shortId.toUpperCase()} · '
+                    '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(local))}'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                      builder: (_) => order.fulfillment == 'delivery'
+                          ? OrderMapScreen(order: order)
+                          : OrdersScreen(
+                              initialTab: order.isDelivered ? 2 : 0,
+                              initialOrder: order)),
+                ),
+              )),
+            ]);
       },
     );
   }

@@ -1,3 +1,8 @@
+import 'package:stocklink/screens/shared/product_detail_screen.dart';
+import 'package:stocklink/widgets/marketplace_search.dart';
+import 'package:stocklink/widgets/status_badge.dart';
+import 'package:stocklink/widgets/stocklink_icon_tile.dart';
+import 'package:stocklink/widgets/stocklink_navigation.dart';
 import 'package:stocklink/widgets/profile_photo_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -443,5 +448,134 @@ void main() {
       await show(tester, screen, size: const Size(320, 568), scale: 2);
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('three trading metrics share a row at phone widths',
+      (tester) async {
+    for (final width in [320.0, 360.0, 412.0, 448.0]) {
+      await show(
+          tester,
+          DashboardShell(
+            role: UserRole.wholesaler,
+            userName: 'Supplier',
+            title: 'Supplier',
+            subtitle: 'Sales, purchases and inventory',
+            stats: const [
+              StatCard(label: 'Listings', value: '100'),
+              StatCard(label: 'Sales', value: '12'),
+              StatCard(label: 'Purchases', value: '57'),
+            ],
+            body: ListView(children: const [Text('Overview')]),
+          ),
+          size: Size(width, 760),
+          scale: 1);
+      final y = tester.getTopLeft(find.text('Listings')).dy;
+      expect(tester.getTopLeft(find.text('Sales')).dy, y);
+      expect(tester.getTopLeft(find.text('Purchases')).dy, y);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('driver destinations remain usable with labels hidden',
+      (tester) async {
+    var selected = -1;
+    await show(
+        tester,
+        Scaffold(
+          bottomNavigationBar: StockLinkNavigation(
+            index: 2,
+            driver: true,
+            onSelected: (i) => selected = i,
+          ),
+        ),
+        size: const Size(568, 320),
+        scale: 2);
+    expect(find.byIcon(Icons.grid_view_outlined), findsNothing);
+    await tester.tap(find.byIcon(Icons.map_outlined));
+    await tester.pumpAndSettle();
+    expect(selected, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('clearing the search resets the visible text and filter',
+      (tester) async {
+    var query = '';
+    await show(
+        tester,
+        Scaffold(
+            body: MarketplaceSearch(
+          hint: 'Search products',
+          onChanged: (value) => query = value,
+        )),
+        size: const Size(320, 568),
+        scale: 1.5);
+    await tester.enterText(find.byType(TextField), ' steel ');
+    await tester.pump();
+    expect(query, 'steel');
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(query, isEmpty);
+    expect(find.byTooltip('Clear search'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('long screen titles and delivery statuses fit at large text',
+      (tester) async {
+    await show(
+        tester,
+        Scaffold(
+          appBar: AppBar(
+            leading: const BackButton(),
+            title: const StockLinkScreenTitle('Demerits and reports',
+                icon: Icons.shield_outlined),
+          ),
+          body: const Padding(
+            padding: EdgeInsets.all(16),
+            child: StatusBadge('Awaiting pickup from the supplier'),
+          ),
+        ),
+        size: const Size(320, 568),
+        scale: 2);
+    expect(find.byType(StockLinkIconTile), findsNothing);
+    expect(
+        tester.getSize(find.byType(StatusBadge)).width, lessThanOrEqualTo(288));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('product quantity starts at the minimum and stops at stock',
+      (tester) async {
+    const product = Product(
+      id: 'fixture',
+      title: 'Industrial fasteners with a long product name',
+      supplierName: 'A wholesale business with a long name',
+      category: 'Hardware',
+      price: 125,
+      stockCount: 6,
+      minimumQuantity: 5,
+      isAvailable: true,
+      description: 'Fasteners',
+    );
+    await show(tester, const ProductDetailScreen(product: product),
+        size: const Size(320, 568), scale: 1.4);
+    expect(find.text('Min. order 5'), findsOneWidget);
+    expect(
+        tester
+            .widget<IconButton>(
+                find.widgetWithIcon(IconButton, Icons.remove_rounded))
+            .onPressed,
+        isNull);
+    final increase = find.byTooltip('Increase quantity');
+    await tester.ensureVisible(increase);
+    await tester.pumpAndSettle();
+    await tester.tap(increase);
+    await tester.pumpAndSettle();
+    expect(find.text('6'), findsOneWidget);
+    expect(
+        tester
+            .widget<IconButton>(
+                find.widgetWithIcon(IconButton, Icons.add_rounded))
+            .onPressed,
+        isNull);
+    expect(tester.takeException(), isNull);
   });
 }

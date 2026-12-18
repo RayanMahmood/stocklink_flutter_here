@@ -1,3 +1,4 @@
+import '../../widgets/marketplace_search.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../../widgets/responsive_layout.dart';
@@ -34,13 +35,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
   String _getCatalogTitle() {
     switch (widget.viewerRole) {
       case UserRole.shopkeeper:
-        return 'Wholesale Market (Supplied by Wholesalers)';
+        return 'Wholesale market';
       case UserRole.wholesaler:
-        return 'Manufacturer Market (Supplied by Companies)';
+        return 'Factory catalog';
       case UserRole.company:
-        return 'Company Published Hardware Catalog';
+        return 'Company catalog';
       default:
-        return 'Electronics & Tech Marketplace';
+        return 'Marketplace';
     }
   }
 
@@ -336,10 +337,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(
-        title: StockLinkScreenTitle(_getCatalogTitle(), icon: Icons.grid_view_rounded),
+        title: StockLinkScreenTitle(_getCatalogTitle(),
+            icon: Icons.grid_view_rounded),
         leading: widget.onBack != null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -398,25 +399,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: Padding(
               padding: EdgeInsets.all(phoneGutter(context)),
               child: CustomScrollView(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
                   SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Search Input
-                        TextField(
-                          onChanged: (val) {
-                            setState(() {
-                              _searchQuery = val;
-                            });
-                          },
-                          decoration: AppTheme.inputDecoration(
-                            hintText:
-                                'Search products, brands, model numbers, or suppliers...',
-                            prefixIcon: const Icon(Icons.search_rounded,
-                                color: AppTheme.textMuted),
-                          ),
+                        MarketplaceSearch(
+                          hint: 'Search products or suppliers',
+                          onChanged: (value) =>
+                              setState(() => _searchQuery = value),
                         ),
                         const SizedBox(height: 12),
 
@@ -426,108 +419,115 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           children: [
                             // Main category
                             InkWell(
-                                onTap: () => _showCategoryPicker(context),
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 10),
-                                  decoration: BoxDecoration(
+                              onTap: () => _showCategoryPicker(context),
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: _selectedCategory != null
+                                      ? AppTheme.blue.withValues(alpha: 0.1)
+                                      : AppTheme.surfaceElevated,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
                                     color: _selectedCategory != null
-                                        ? AppTheme.blue.withValues(alpha: 0.1)
-                                        : AppTheme.surfaceElevated,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: _selectedCategory != null
-                                          ? AppTheme.blue
-                                          : AppTheme.border,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Text(_selectedCategory?.icon ?? '📦',
-                                          style: const TextStyle(fontSize: 16)),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          _selectedCategory?.name ?? 'All Categories',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.bold,
-                                            color: _selectedCategory != null
-                                                ? AppTheme.blue
-                                                : AppTheme.navy,
-                                          ),
-                                        ),
-                                      ),
-                                      const Icon(Icons.arrow_drop_down_rounded,
-                                          color: AppTheme.navy),
-                                    ],
+                                        ? AppTheme.blue
+                                        : AppTheme.border,
                                   ),
                                 ),
+                                child: Row(
+                                  children: [
+                                    Text(_selectedCategory?.icon ?? '📦',
+                                        style: const TextStyle(fontSize: 16)),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        _selectedCategory?.name ??
+                                            'All Categories',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: _selectedCategory != null
+                                              ? AppTheme.blue
+                                              : AppTheme.navy,
+                                        ),
+                                      ),
+                                    ),
+                                    const Icon(Icons.arrow_drop_down_rounded,
+                                        color: AppTheme.navy),
+                                  ],
+                                ),
                               ),
+                            ),
                             // Subcategory
                             InkWell(
-                                onTap: _selectedCategory == null
-                                    ? null
-                                    : () => _showSubcategoryPicker(context),
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 10),
-                                  decoration: BoxDecoration(
+                              onTap: _selectedCategory == null
+                                  ? null
+                                  : () => _showSubcategoryPicker(context),
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: _selectedSubcategory != null
+                                      ? AppTheme.teal.withValues(alpha: 0.1)
+                                      : (_selectedCategory == null
+                                          ? Colors.grey.shade100
+                                          : AppTheme.surfaceElevated),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
                                     color: _selectedSubcategory != null
-                                        ? AppTheme.teal.withValues(alpha: 0.1)
-                                        : (_selectedCategory == null
-                                            ? Colors.grey.shade100
-                                            : AppTheme.surfaceElevated),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: _selectedSubcategory != null
-                                          ? AppTheme.teal
-                                          : AppTheme.border,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.subdirectory_arrow_right_rounded,
-                                        size: 16,
-                                        color: _selectedCategory != null
-                                            ? AppTheme.teal
-                                            : AppTheme.textMuted,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          _selectedSubcategory?.name ??
-                                              (_selectedCategory == null
-                                                  ? 'Subcategory'
-                                                  : 'All Subcategories'),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.bold,
-                                            color: _selectedSubcategory != null
-                                                ? AppTheme.teal
-                                                : (_selectedCategory != null
-                                                    ? AppTheme.navy
-                                                    : AppTheme.textMuted),
-                                          ),
-                                        ),
-                                      ),
-                                      const Icon(Icons.arrow_drop_down_rounded,
-                                          color: AppTheme.navy),
-                                    ],
+                                        ? AppTheme.teal
+                                        : AppTheme.border,
                                   ),
                                 ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.subdirectory_arrow_right_rounded,
+                                      size: 16,
+                                      color: _selectedCategory != null
+                                          ? AppTheme.teal
+                                          : AppTheme.textMuted,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        _selectedSubcategory?.name ??
+                                            (_selectedCategory == null
+                                                ? 'Subcategory'
+                                                : 'All Subcategories'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: _selectedSubcategory != null
+                                              ? AppTheme.teal
+                                              : (_selectedCategory != null
+                                                  ? AppTheme.navy
+                                                  : AppTheme.textMuted),
+                                        ),
+                                      ),
+                                    ),
+                                    const Icon(Icons.arrow_drop_down_rounded,
+                                        color: AppTheme.navy),
+                                  ],
+                                ),
                               ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 14),
 
+                        if (filteredProducts.isNotEmpty) ...[
+                          Text(
+                              '${filteredProducts.length} ${filteredProducts.length == 1 ? "product" : "products"}',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 10),
+                        ],
                         // Active Filter Badges (if selected)
                         if (_selectedCategory != null ||
                             _selectedSubcategory != null) ...[
@@ -544,13 +544,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                     children: [
                                       if (_selectedCategory != null)
                                         Padding(
-                                          padding: const EdgeInsets.only(right: 6),
+                                          padding:
+                                              const EdgeInsets.only(right: 6),
                                           child: Chip(
                                             label: Text(
                                                 'Category: ${_selectedCategory!.name}',
-                                                style: const TextStyle(fontSize: 11)),
-                                            deleteIcon:
-                                                const Icon(Icons.close, size: 14),
+                                                style: const TextStyle(
+                                                    fontSize: 11)),
+                                            deleteIcon: const Icon(Icons.close,
+                                                size: 14),
                                             onDeleted: () {
                                               setState(() {
                                                 _selectedCategory = null;
@@ -563,7 +565,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                         Chip(
                                           label: Text(
                                               'Sub: ${_selectedSubcategory!.name}',
-                                              style: const TextStyle(fontSize: 11)),
+                                              style: const TextStyle(
+                                                  fontSize: 11)),
                                           deleteIcon:
                                               const Icon(Icons.close, size: 14),
                                           onDeleted: () {
@@ -587,64 +590,57 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24.0),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.storefront_outlined,
-                                      size: 64, color: AppTheme.textMuted),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    _selectedCategory != null
-                                        ? 'No products available in ${_selectedCategory!.name}${_selectedSubcategory != null ? " (${_selectedSubcategory!.name})" : ""} yet.'
-                                        : 'No products available in catalogue yet.',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppTheme.navy),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  const Text(
-                                    'Approved company and wholesaler sellers will publish genuine wholesale listings here.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                        color: AppTheme.textMuted,
-                                        fontSize: 13),
-                                  ),
-                                ],
-                              ),
-                            ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child:
+                              Column(mainAxisSize: MainAxisSize.min, children: [
+                            const StockLinkIconTile(
+                                icon: Icons.manage_search_rounded, size: 60),
+                            const SizedBox(height: 16),
+                            Text(
+                                dbProducts.isEmpty
+                                    ? 'No listings yet'
+                                    : 'No matching products',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 6),
+                            Text(
+                                dbProducts.isEmpty
+                                    ? 'Published products will appear here.'
+                                    : 'Try a different search or remove a category filter.',
+                                textAlign: TextAlign.center,
+                                style:
+                                    const TextStyle(color: AppTheme.textMuted)),
+                          ]),
+                        ),
                       ),
                     )
                   else
                     SliverGrid.builder(
-                            itemCount: filteredProducts.length,
-                            gridDelegate:
-                                ProductGridLayout(
-                              textScaler: MediaQuery.textScalerOf(context),
-                              spacing: 14,
-                              baseHeight: 292,
-                            ),
-                            itemBuilder: (context, index) {
-                              final product = filteredProducts[index];
+                      itemCount: filteredProducts.length,
+                      gridDelegate: ProductGridLayout(
+                        textScaler: MediaQuery.textScalerOf(context),
+                        spacing: 14,
+                        baseHeight: 306,
+                      ),
+                      itemBuilder: (context, index) {
+                        final product = filteredProducts[index];
 
-                              return ProductGridCard(
-                                product: product,
-                                onTap: () {
-                                  if (widget.onSelectProduct != null) {
-                                    widget.onSelectProduct!(product);
-                                  }
-                                },
-                                onAddToCart: () {
-                                  if (widget.onAddToCart != null) {
-                                    widget.onAddToCart!(product);
-                                  }
-                                },
-                              );
-                            },
-                          ),
+                        return ProductGridCard(
+                          product: product,
+                          onTap: () {
+                            if (widget.onSelectProduct != null) {
+                              widget.onSelectProduct!(product);
+                            }
+                          },
+                          onAddToCart: () {
+                            if (widget.onAddToCart != null) {
+                              widget.onAddToCart!(product);
+                            }
+                          },
+                        );
+                      },
+                    ),
                 ],
               ),
             ),

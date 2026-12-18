@@ -1,3 +1,5 @@
+import '../../widgets/status_badge.dart';
+import '../../widgets/stocklink_navigation.dart';
 import '../../services/business_pdf.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
@@ -56,14 +58,16 @@ class _OrdersScreenState extends State<OrdersScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, initialIndex: widget.initialTab, vsync: this);
+    _tabController =
+        TabController(length: 3, initialIndex: widget.initialTab, vsync: this);
     final initialOrder = widget.initialOrder;
     if (initialOrder != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         final uid = context.read<SessionProvider>().profile?.uid;
         if (uid == initialOrder.buyerId || uid == initialOrder.sellerId) {
-          _showOrderDetails(context, initialOrder, uid == initialOrder.sellerId && !widget.purchasesOnly);
+          _showOrderDetails(context, initialOrder,
+              uid == initialOrder.sellerId && !widget.purchasesOnly);
         }
       });
     }
@@ -173,8 +177,8 @@ class _OrdersScreenState extends State<OrdersScreen>
                 SizedBox(width: 8),
                 Expanded(
                   child: Text('Assign Transporter',
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16)),
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
               ],
             ),
@@ -182,82 +186,82 @@ class _OrdersScreenState extends State<OrdersScreen>
               width: 440,
               child: transporters.isEmpty
                   ? const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.warning_amber_rounded,
-                        color: AppTheme.warning, size: 36),
-                    SizedBox(height: 10),
-                    Text(
-                      'No approved transporters are available in the pickup or delivery city.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.navy),
-                    ),
-                  ],
-                ),
-              )
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.warning_amber_rounded,
+                              color: AppTheme.warning, size: 36),
+                          SizedBox(height: 10),
+                          Text(
+                            'No approved transporters are available in the pickup or delivery city.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.navy),
+                          ),
+                        ],
+                      ),
+                    )
                   : ListView.builder(
-                shrinkWrap: true,
-                itemCount: transporters.length,
-                itemBuilder: (ctx, i) {
-                  final t = transporters[i];
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: Color(0xFFE7F4F1),
-                        child: Icon(Icons.local_shipping,
-                            color: AppTheme.blue, size: 20),
-                      ),
-                      title: Text(
-                        t.displayName.isNotEmpty
-                            ? t.displayName
-                            : t.email,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 13.5),
-                      ),
-                      subtitle: Text(
-                          'City: ${t.city} • Vehicle: ${t.vehicleNumber}'),
-                      trailing: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(70, 32)),
-                        onPressed: () async {
-                          Navigator.pop(ctx);
-                          try {
-                            await _orderService.assignTransporterToOrder(
-                              orderId: order.id,
-                              transporter: t,
-                            );
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                      'Assigned ${t.displayName} (${t.city}) to Order #${order.id.substring(0, 8).toUpperCase()}!'),
-                                  backgroundColor: AppTheme.success,
-                                ),
-                              );
-                            }
-                          } catch (e) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                    content: Text('Assignment error: $e'),
-                                    backgroundColor: AppTheme.error),
-                              );
-                            }
-                          }
-                        },
-                        child: const Text('Assign',
-                            style: TextStyle(fontSize: 11.5)),
-                      ),
+                      shrinkWrap: true,
+                      itemCount: transporters.length,
+                      itemBuilder: (ctx, i) {
+                        final t = transporters[i];
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          child: ListTile(
+                            leading: const CircleAvatar(
+                              backgroundColor: Color(0xFFE7F4F1),
+                              child: Icon(Icons.local_shipping,
+                                  color: AppTheme.blue, size: 20),
+                            ),
+                            title: Text(
+                              t.displayName.isNotEmpty
+                                  ? t.displayName
+                                  : t.email,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13.5),
+                            ),
+                            subtitle: Text(
+                                'City: ${t.city} • Vehicle: ${t.vehicleNumber}'),
+                            trailing: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                  minimumSize: const Size(70, 32)),
+                              onPressed: () async {
+                                Navigator.pop(ctx);
+                                try {
+                                  await _orderService.assignTransporterToOrder(
+                                    orderId: order.id,
+                                    transporter: t,
+                                  );
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                            'Assigned ${t.displayName} (${t.city}) to Order #${order.id.substring(0, 8).toUpperCase()}!'),
+                                        backgroundColor: AppTheme.success,
+                                      ),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content: Text('Assignment error: $e'),
+                                          backgroundColor: AppTheme.error),
+                                    );
+                                  }
+                                }
+                              },
+                              child: const Text('Assign',
+                                  style: TextStyle(fontSize: 11.5)),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
             actions: [
               TextButton(
@@ -283,7 +287,8 @@ class _OrdersScreenState extends State<OrdersScreen>
                 color: const Color(0xFFE7F4F1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.factory_rounded, color: AppTheme.blue, size: 24),
+              child: const Icon(Icons.factory_rounded,
+                  color: AppTheme.blue, size: 24),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -292,11 +297,17 @@ class _OrdersScreenState extends State<OrdersScreen>
                 children: [
                   const Text(
                     'StockLink invoice',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: AppTheme.navy),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        color: AppTheme.navy),
                   ),
                   Text(
                     'Order #${order.id.substring(0, 8).toUpperCase()}',
-                    style: const TextStyle(fontSize: 11, color: AppTheme.blue, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 11,
+                        color: AppTheme.blue,
+                        fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -313,7 +324,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF2F7F7),
+                    color: AppTheme.background,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
@@ -322,7 +333,10 @@ class _OrdersScreenState extends State<OrdersScreen>
                     children: [
                       const Text(
                         '📍 ORDER ROUTING & PARTIES',
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: AppTheme.textMuted),
+                        style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w900,
+                            color: AppTheme.textMuted),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -332,13 +346,25 @@ class _OrdersScreenState extends State<OrdersScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('ORIGIN (SUPPLIER)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.blue)),
+                                const Text('ORIGIN (SUPPLIER)',
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.blue)),
                                 const SizedBox(height: 2),
                                 Text(
-                                  order.sellerName.isNotEmpty ? order.sellerName : "Company Supplier",
-                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: AppTheme.navy),
+                                  order.sellerName.isNotEmpty
+                                      ? order.sellerName
+                                      : "Company Supplier",
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12.5,
+                                      color: AppTheme.navy),
                                 ),
-                                const Text('StockLink Wholesale Network', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                                const Text('StockLink Wholesale Network',
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        color: AppTheme.textMuted)),
                               ],
                             ),
                           ),
@@ -346,19 +372,30 @@ class _OrdersScreenState extends State<OrdersScreen>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('DESTINATION (CUSTOMER)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.teal)),
+                                const Text('DESTINATION (CUSTOMER)',
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.teal)),
                                 const SizedBox(height: 2),
                                 Text(
-                                  order.buyerBusinessName.isNotEmpty ? order.buyerBusinessName : order.buyerName,
-                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: AppTheme.navy),
+                                  order.buyerBusinessName.isNotEmpty
+                                      ? order.buyerBusinessName
+                                      : order.buyerName,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12.5,
+                                      color: AppTheme.navy),
                                 ),
                                 Text(
                                   'Contact: ${order.buyerPhone.isNotEmpty ? order.buyerPhone : "N/A"}',
-                                  style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                                  style: const TextStyle(
+                                      fontSize: 11, color: AppTheme.textMuted),
                                 ),
                                 Text(
                                   'Address: ${order.deliveryAddress.isNotEmpty ? order.deliveryAddress : "Depot Pickup"} (${order.deliveryCity})',
-                                  style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                                  style: const TextStyle(
+                                      fontSize: 11, color: AppTheme.textMuted),
                                 ),
                               ],
                             ),
@@ -375,48 +412,70 @@ class _OrdersScreenState extends State<OrdersScreen>
                   spacing: 8,
                   overflowSpacing: 6,
                   children: [
-                    Text('Date: ${Formatters.date(order.createdAt)}', style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted)),
-                    Text('Fulfillment: ${order.fulfillment.toUpperCase()}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppTheme.blue)),
+                    Text('Date: ${Formatters.date(order.createdAt)}',
+                        style: const TextStyle(
+                            fontSize: 11.5, color: AppTheme.textMuted)),
+                    Text('Fulfillment: ${order.fulfillment.toUpperCase()}',
+                        style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.blue)),
                   ],
                 ),
                 const Divider(height: 20),
-                const Text('📦 Itemized Package Transcript & Billing', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: AppTheme.navy)),
+                const Text('📦 Itemized Package Transcript & Billing',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        color: AppTheme.navy)),
                 const SizedBox(height: 8),
                 ...order.items.map((item) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item['name'] ?? 'Item',
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppTheme.navy),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item['name'] ?? 'Item',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12.5,
+                                      color: AppTheme.navy),
+                                ),
+                                Text(
+                                  'Qty: ${item['quantity'] ?? 1} • Unit Price: ${Formatters.money((item['unitPrice'] as num? ?? 0).toDouble())}',
+                                  style: const TextStyle(
+                                      fontSize: 11, color: AppTheme.textMuted),
+                                ),
+                              ],
                             ),
-                            Text(
-                              'Qty: ${item['quantity'] ?? 1} • Unit Price: ${Formatters.money((item['unitPrice'] as num? ?? 0).toDouble())}',
-                              style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                            ),
-                          ],
-                        ),
+                          ),
+                          Text(
+                            Formatters.money(
+                                (item['subtotal'] as num? ?? 0).toDouble()),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                                color: AppTheme.navy),
+                          ),
+                        ],
                       ),
-                      Text(
-                        Formatters.money((item['subtotal'] as num? ?? 0).toDouble()),
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.navy),
-                      ),
-                    ],
-                  ),
-                )),
+                    )),
                 const Divider(height: 20),
                 OverflowBar(
                   alignment: MainAxisAlignment.spaceBetween,
                   spacing: 8,
                   overflowSpacing: 6,
                   children: [
-                    const Text('Subtotal:', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
-                    Text(Formatters.money(order.subtotal), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    const Text('Subtotal:',
+                        style:
+                            TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                    Text(Formatters.money(order.subtotal),
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.bold)),
                   ],
                 ),
                 OverflowBar(
@@ -424,8 +483,12 @@ class _OrdersScreenState extends State<OrdersScreen>
                   spacing: 8,
                   overflowSpacing: 6,
                   children: [
-                    const Text('Delivery Charges:', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
-                    Text(Formatters.money(order.deliveryCharge), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    const Text('Delivery Charges:',
+                        style:
+                            TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                    Text(Formatters.money(order.deliveryCharge),
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.bold)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -465,7 +528,8 @@ class _OrdersScreenState extends State<OrdersScreen>
             child: const Text('Close'),
           ),
           ElevatedButton.icon(
-            onPressed: () => exportPdf(ctx,'StockLink-${order.id}.pdf',()=>invoicePdf(order)),
+            onPressed: () => exportPdf(
+                ctx, 'StockLink-${order.id}.pdf', () => invoicePdf(order)),
             icon: const Icon(Icons.print_rounded, size: 16),
             label: const Text('Export PDF'),
           ),
@@ -475,11 +539,11 @@ class _OrdersScreenState extends State<OrdersScreen>
   }
 
   Future<void> _performOrderAction(
-      BuildContext context,
-      MarketOrder order,
-      String newStatus,
-      String actionLabel,
-      ) async {
+    BuildContext context,
+    MarketOrder order,
+    String newStatus,
+    String actionLabel,
+  ) async {
     if (_actionBusy) return;
     final sheetRoute = ModalRoute.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -520,13 +584,16 @@ class _OrdersScreenState extends State<OrdersScreen>
       if (newStatus == 'confirmed' && order.fulfillment == 'delivery') {
         message = 'Order confirmed and available for transporters to accept.';
       }
-      if (context.mounted && sheetRoute?.isCurrent == true) Navigator.of(context).pop();
+      if (context.mounted && sheetRoute?.isCurrent == true) {
+        Navigator.of(context).pop();
+      }
       if (messenger.mounted) {
         messenger.showSnackBar(SnackBar(content: Text(message)));
       }
     } catch (error) {
       if (messenger.mounted) {
-        messenger.showSnackBar(SnackBar(content: Text('Failed to update order: $error')));
+        messenger.showSnackBar(
+            SnackBar(content: Text('Failed to update order: $error')));
       }
     } finally {
       if (mounted) setState(() => _actionBusy = false);
@@ -589,7 +656,7 @@ class _OrdersScreenState extends State<OrdersScreen>
   Widget _buildOrderProgressStepper(MarketOrder order) {
     final steps = ['pending', 'confirmed', 'dispatched', 'delivered'];
     final currentIdx =
-    order.isCancelled ? -1 : steps.indexOf(order.status.toLowerCase());
+        order.isCancelled ? -1 : steps.indexOf(order.status.toLowerCase());
 
     if (order.isCancelled) {
       return Container(
@@ -618,7 +685,7 @@ class _OrdersScreenState extends State<OrdersScreen>
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F7F7),
+        color: AppTheme.background,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
@@ -728,7 +795,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                   ),
                   Container(
                     padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: _statusColor(order.status),
                       borderRadius: BorderRadius.circular(8),
@@ -744,7 +811,8 @@ class _OrdersScreenState extends State<OrdersScreen>
                   ),
                   const SizedBox(width: 6),
                   IconButton(
-                    icon: const Icon(Icons.receipt_long_rounded, color: AppTheme.blue),
+                    icon: const Icon(Icons.receipt_long_rounded,
+                        color: AppTheme.blue),
                     tooltip: 'View B2B Invoice',
                     onPressed: () {
                       Navigator.pop(ctx);
@@ -768,13 +836,13 @@ class _OrdersScreenState extends State<OrdersScreen>
               Text(
                 isSeller ? 'Customer Information' : 'Seller Information',
                 style:
-                const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F7F7),
+                  color: AppTheme.background,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
@@ -837,8 +905,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                                 _showAssignTransporterModal(context, order),
                             icon: const Icon(Icons.local_shipping_rounded,
                                 size: 18),
-                            label: const Text(
-                                'Assign Transporter'),
+                            label: const Text('Assign Transporter'),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -875,25 +942,25 @@ class _OrdersScreenState extends State<OrdersScreen>
               ),
               const SizedBox(height: 8),
               ...order.items.map((item) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${item['name'] ?? 'Product'} (${item['quantity'] ?? 1} ${item['unit'] ?? ''})',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w600, fontSize: 14),
-                      ),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${item['name'] ?? 'Product'} (${item['quantity'] ?? 1} ${item['unit'] ?? ''})',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w600, fontSize: 14),
+                          ),
+                        ),
+                        Text(
+                          Formatters.money(
+                            (item['subtotal'] as num? ?? 0).toDouble(),
+                          ),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ],
                     ),
-                    Text(
-                      Formatters.money(
-                        (item['subtotal'] as num? ?? 0).toDouble(),
-                      ),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-              )),
+                  )),
 
               const Divider(height: 28),
               OverflowBar(
@@ -959,18 +1026,24 @@ class _OrdersScreenState extends State<OrdersScreen>
       final items = await Future.wait(order.items.map((item) async {
         final id = item['productId'];
         final quantity = item['quantity'];
-        if (id is! String || id.isEmpty || id.contains('/') ||
-            quantity is! int || quantity < 1) {
+        if (id is! String ||
+            id.isEmpty ||
+            id.contains('/') ||
+            quantity is! int ||
+            quantity < 1) {
           return null;
         }
         final product = await catalog.loadActiveProduct(id);
-        if (product == null || product.sellerId != order.sellerId ||
+        if (product == null ||
+            product.sellerId != order.sellerId ||
             !product.isAvailable) {
           return null;
         }
         return (product: product, quantity: quantity);
       }));
-      if (!mounted || !sheet.mounted || session.profile?.uid != order.buyerId) return;
+      if (!mounted || !sheet.mounted || session.profile?.uid != order.buyerId) {
+        return;
+      }
       var added = 0;
       var adjusted = 0;
       for (final item in items) {
@@ -981,14 +1054,16 @@ class _OrdersScreenState extends State<OrdersScreen>
             .where((line) => line.product.id == product.id)
             .fold<int>(0, (sum, line) => sum + line.quantity);
         if (product.stock < minimum || alreadyInCart >= product.stock) continue;
-        final newQuantity = (alreadyInCart + item.quantity).clamp(minimum, product.stock);
+        final newQuantity =
+            (alreadyInCart + item.quantity).clamp(minimum, product.stock);
         cart.add(product, quantity: item.quantity);
         added++;
         if (newQuantity - alreadyInCart != item.quantity) adjusted++;
       }
       if (added == 0) {
         messenger.showSnackBar(const SnackBar(
-          content: Text('No items could be added. Check stock or your current cart.'),
+          content: Text(
+              'No items could be added. Check stock or your current cart.'),
         ));
         return;
       }
@@ -1033,7 +1108,9 @@ class _OrdersScreenState extends State<OrdersScreen>
         if (ownsOrder && order.sellerId.isNotEmpty)
           OutlinedButton.icon(
             onPressed: () => showConductReportDialog(
-              context, orderId: order.id, kind: ConductReportKind.fraud,
+              context,
+              orderId: order.id,
+              kind: ConductReportKind.fraud,
             ),
             icon: const Icon(Icons.flag_outlined),
             label: const Text('Report suspected fraud'),
@@ -1041,7 +1118,9 @@ class _OrdersScreenState extends State<OrdersScreen>
         if (canReportTransporter)
           OutlinedButton.icon(
             onPressed: () => showConductReportDialog(
-              context, orderId: order.id, kind: ConductReportKind.transporter,
+              context,
+              orderId: order.id,
+              kind: ConductReportKind.transporter,
             ),
             icon: const Icon(Icons.flag_outlined),
             label: const Text('Request transporter demerits'),
@@ -1055,7 +1134,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                     onPressed: _actionBusy
                         ? null
                         : () => _performOrderAction(
-                        context, order, 'cancelled', 'Cancel'),
+                            context, order, 'cancelled', 'Cancel'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFDC2626),
                       side: const BorderSide(color: Color(0xFFFCA5A5)),
@@ -1070,16 +1149,22 @@ class _OrdersScreenState extends State<OrdersScreen>
                         ? null
                         : () {
                             if (order.isPending) {
-                              _performOrderAction(context, order, 'confirmed', 'Confirm');
+                              _performOrderAction(
+                                  context, order, 'confirmed', 'Confirm');
                             } else if (order.fulfillment == 'delivery') {
                               _showAssignTransporterModal(context, order);
                             } else {
-                              _performOrderAction(context, order, 'dispatched', 'Dispatch');
+                              _performOrderAction(
+                                  context, order, 'dispatched', 'Dispatch');
                             }
                           },
                     child: Text(order.isPending
-                        ? (order.fulfillment == 'delivery' ? 'Confirm & Assign' : 'Confirm')
-                        : (order.fulfillment == 'delivery' ? 'Assign transporter' : 'Dispatch Order')),
+                        ? (order.fulfillment == 'delivery'
+                            ? 'Confirm & Assign'
+                            : 'Confirm')
+                        : (order.fulfillment == 'delivery'
+                            ? 'Assign transporter'
+                            : 'Dispatch Order')),
                   ),
                 ),
               ],
@@ -1092,7 +1177,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                 onPressed: _actionBusy
                     ? null
                     : () => _performOrderAction(
-                    context, order, 'cancelled', 'Cancel'),
+                        context, order, 'cancelled', 'Cancel'),
                 icon: const Icon(Icons.cancel_outlined, size: 18),
                 label: const Text('Cancel Order'),
                 style: OutlinedButton.styleFrom(
@@ -1103,15 +1188,16 @@ class _OrdersScreenState extends State<OrdersScreen>
             ),
           ],
         ],
-
-        if (order.isDispatched && isSeller && order.fulfillment != 'delivery') ...[
+        if (order.isDispatched &&
+            isSeller &&
+            order.fulfillment != 'delivery') ...[
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _actionBusy
                   ? null
                   : () => _performOrderAction(
-                  context, order, 'delivered', 'Mark Delivered'),
+                      context, order, 'delivered', 'Mark Delivered'),
               icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
               label: const Text('Mark as Delivered'),
               style: ElevatedButton.styleFrom(
@@ -1119,20 +1205,19 @@ class _OrdersScreenState extends State<OrdersScreen>
             ),
           ),
         ],
-
         const SizedBox(height: 12),
-
-        if (profile?.role == 'admin') SizedBox(
-          width: double.infinity,
-          child: TextButton.icon(
-            onPressed:
-            _actionBusy ? null : () => _deleteOrderAction(context, order),
-            icon: const Icon(Icons.delete_forever_outlined,
-                size: 18, color: Colors.grey),
-            label: const Text('Remove Order from History',
-                style: TextStyle(color: Colors.grey, fontSize: 13)),
+        if (profile?.role == 'admin')
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              onPressed:
+                  _actionBusy ? null : () => _deleteOrderAction(context, order),
+              icon: const Icon(Icons.delete_forever_outlined,
+                  size: 18, color: Colors.grey),
+              label: const Text('Remove Order from History',
+                  style: TextStyle(color: Colors.grey, fontSize: 13)),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -1147,21 +1232,27 @@ class _OrdersScreenState extends State<OrdersScreen>
     }
 
     final size = MediaQuery.sizeOf(context);
-    final compact = size.width < 360 || MediaQuery.textScalerOf(context).scale(13) > 16;
+    final compact =
+        size.width < 360 || MediaQuery.textScalerOf(context).scale(13) > 16;
     final isSeller = !widget.purchasesOnly &&
         (profile.role == 'company' || profile.role == 'wholesaler');
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F7F7),
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF2F7F7),
+        backgroundColor: AppTheme.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
-        title: StockLinkScreenTitle(widget.purchasesOnly ? 'Purchases' : 'Orders', icon: Icons.assignment_rounded),
+        centerTitle: false,
+        title: StockLinkScreenTitle(
+            widget.purchasesOnly ? 'Purchases' : 'Orders',
+            icon: Icons.assignment_rounded),
         actions: [
-          IconButton(tooltip: 'Track deliveries', icon: const Icon(Icons.map_outlined),
-            onPressed: widget.onTrack ?? () => Navigator.pushNamed(context, '/map')),
+          IconButton(
+              tooltip: 'Track deliveries',
+              icon: const Icon(Icons.map_outlined),
+              onPressed:
+                  widget.onTrack ?? () => Navigator.pushNamed(context, '/map')),
         ],
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: AppTheme.navy),
@@ -1208,7 +1299,7 @@ class _OrdersScreenState extends State<OrdersScreen>
         headerSliverBuilder: (context, _) => [
           SliverToBoxAdapter(
             child: Container(
-              color: const Color(0xFFF2F7F7),
+              color: AppTheme.background,
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: Theme(
                 data: Theme.of(context).copyWith(
@@ -1232,20 +1323,22 @@ class _OrdersScreenState extends State<OrdersScreen>
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  trailing: compact ? null : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _newestFirst ? 'Newest first' : 'Oldest first',
-                        style: const TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 10,
+                  trailing: compact
+                      ? null
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _newestFirst ? 'Newest first' : 'Oldest first',
+                              style: const TextStyle(
+                                color: AppTheme.textMuted,
+                                fontSize: 10,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.expand_more_rounded),
+                          ],
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.expand_more_rounded),
-                    ],
-                  ),
                   children: [
                     TextField(
                       onChanged: (value) =>
@@ -1285,8 +1378,12 @@ class _OrdersScreenState extends State<OrdersScreen>
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
-                              children: ['All', 'Today', 'This Week', 'This Month']
-                                  .map((filter) {
+                              children: [
+                                'All',
+                                'Today',
+                                'This Week',
+                                'This Month'
+                              ].map((filter) {
                                 final selected = _dateFilter == filter;
                                 return Padding(
                                   padding: const EdgeInsets.only(right: 6),
@@ -1294,7 +1391,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                                     label: Text(filter),
                                     selected: selected,
                                     onSelected: (_) => setState(
-                                          () => _dateFilter = filter,
+                                      () => _dateFilter = filter,
                                     ),
                                     visualDensity: VisualDensity.compact,
                                     labelStyle: TextStyle(
@@ -1314,10 +1411,11 @@ class _OrdersScreenState extends State<OrdersScreen>
                           ),
                         ),
                         IconButton(
-                          tooltip: _newestFirst ? 'Newest first' : 'Oldest first',
+                          tooltip:
+                              _newestFirst ? 'Newest first' : 'Oldest first',
                           visualDensity: VisualDensity.compact,
                           onPressed: () => setState(
-                                () => _newestFirst = !_newestFirst,
+                            () => _newestFirst = !_newestFirst,
                           ),
                           icon: Icon(
                             _newestFirst
@@ -1334,7 +1432,8 @@ class _OrdersScreenState extends State<OrdersScreen>
               ),
             ),
           ),
-          const SliverToBoxAdapter(child: Divider(height: 1, color: Color(0xFFE8EDF5))),
+          const SliverToBoxAdapter(
+              child: Divider(height: 1, color: Color(0xFFE8EDF5))),
         ],
         body: StreamBuilder<List<MarketOrder>>(
           stream: widget.purchasesOnly
@@ -1357,15 +1456,14 @@ class _OrdersScreenState extends State<OrdersScreen>
               return const EmptyState(
                 icon: Icons.receipt_long_outlined,
                 title: 'No matching orders found',
-                message:
-                'Try adjusting your city/location or date filters.',
+                message: 'Try adjusting your city/location or date filters.',
               );
             }
 
             final pendingOrders =
-            allOrders.where((order) => order.isPending).toList();
+                allOrders.where((order) => order.isPending).toList();
             final deliveredOrders =
-            allOrders.where((order) => order.isDelivered).toList();
+                allOrders.where((order) => order.isDelivered).toList();
 
             return TabBarView(
               controller: _tabController,
@@ -1378,48 +1476,45 @@ class _OrdersScreenState extends State<OrdersScreen>
           },
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigation(context),
+      bottomNavigationBar:
+          _buildBottomNavigation(context, profile.role == 'transporter'),
     );
   }
 
-  Widget _buildBottomNavigation(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    return NavigationBar(
-      selectedIndex: 2,
-      height: size.height < 420 ? 56 : null,
-      labelBehavior: size.height < 420 || MediaQuery.textScalerOf(context).scale(12) > 16
-          ? NavigationDestinationLabelBehavior.alwaysHide
-          : size.width < 360 ? NavigationDestinationLabelBehavior.onlyShowSelected
-          : NavigationDestinationLabelBehavior.alwaysShow,
-      onDestinationSelected: (index) {
+  Widget _buildBottomNavigation(BuildContext context, bool driver) {
+    return StockLinkNavigation(
+      index: 2,
+      driver: driver,
+      onSelected: (index) {
         switch (index) {
           case 0:
-            (widget.onHome ?? widget.onBack ?? () => Navigator.maybePop(context))();
+            (widget.onHome ??
+                widget.onBack ??
+                () => Navigator.maybePop(context))();
             break;
           case 1:
-            Navigator.pushNamed(context, '/catalog');
+            if (driver) {
+              (widget.onTrack ?? () => Navigator.pushNamed(context, '/map'))();
+            } else {
+              Navigator.pushNamed(context, '/catalog');
+            }
             break;
           case 2:
             _tabController.animateTo(0);
             break;
           case 3:
-            (widget.onProfile ?? () => Navigator.pushNamed(context, '/profile'))();
+            (widget.onProfile ??
+                () => Navigator.pushNamed(context, '/profile'))();
         }
       },
-      destinations: const [
-        NavigationDestination(icon: StockLinkIconTile(icon: Icons.home_rounded, size: 28),label:'Home'),
-        NavigationDestination(icon: StockLinkIconTile(icon: Icons.grid_view_rounded, size: 28),label:'Catalog'),
-        NavigationDestination(icon: StockLinkIconTile(icon: Icons.receipt_long_rounded, size: 28),label:'Orders'),
-        NavigationDestination(icon: StockLinkIconTile(icon: Icons.person_rounded, size: 28),label:'Profile'),
-      ],
     );
   }
 
   Widget _buildOrderList(
-      BuildContext context,
-      List<MarketOrder> orders,
-      bool isSeller,
-      ) {
+    BuildContext context,
+    List<MarketOrder> orders,
+    bool isSeller,
+  ) {
     if (orders.isEmpty) {
       return const EmptyState(
         icon: Icons.inbox_outlined,
@@ -1437,36 +1532,28 @@ class _OrdersScreenState extends State<OrdersScreen>
         final status = order.status.toLowerCase();
 
         final String statusLabel;
-        final Color badgeBackground;
         final Color badgeForeground;
 
         if (order.isPending) {
           statusLabel = 'Processing';
-          badgeBackground = const Color(0xFFFFEBCB);
-          badgeForeground = const Color(0xFF9A5B00);
+          badgeForeground = AppTheme.warning;
         } else if (order.isDelivered) {
           statusLabel = 'Delivered';
-          badgeBackground = const Color(0xFFD6F7E3);
-          badgeForeground = const Color(0xFF168044);
+          badgeForeground = AppTheme.success;
         } else if (order.isDispatched || status == 'shipped') {
-          statusLabel = order.fulfillment == 'delivery'
-              ? order.trackingLabel
-              : 'Shipped';
-          badgeBackground = const Color(0xFFD6F7E3);
-          badgeForeground = const Color(0xFF168044);
+          statusLabel =
+              order.fulfillment == 'delivery' ? order.trackingLabel : 'Shipped';
+          badgeForeground = AppTheme.success;
         } else if (order.isCancelled) {
           statusLabel = 'Cancelled';
-          badgeBackground = const Color(0xFFFEE2E2);
-          badgeForeground = const Color(0xFFB91C1C);
+          badgeForeground = AppTheme.error;
         } else if (order.isConfirmed) {
           statusLabel = 'Confirmed';
-          badgeBackground = const Color(0xFFE0ECFF);
           badgeForeground = const Color(0xFF2457B2);
         } else {
           statusLabel = order.status.isEmpty
               ? 'Processing'
               : order.status[0].toUpperCase() + order.status.substring(1);
-          badgeBackground = const Color(0xFFE8EDF5);
           badgeForeground = AppTheme.navy;
         }
 
@@ -1475,89 +1562,62 @@ class _OrdersScreenState extends State<OrdersScreen>
             ? rawId.substring(0, rawId.length > 8 ? 8 : rawId.length)
             : 'SL${rawId.substring(0, rawId.length > 6 ? 6 : rawId.length)}';
 
-        return Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(17),
+        final partner = isSeller
+            ? (order.buyerBusinessName.isEmpty
+                ? order.buyerName
+                : order.buyerBusinessName)
+            : order.sellerName;
+        final delivery = order.fulfillment == 'delivery';
+        return Card(
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => _showOrderDetails(context, order, isSeller),
-            borderRadius: BorderRadius.circular(17),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 17,
-              ),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: const Color(0xFFE9EEF6)),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.navy.withValues(alpha: 0.035),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '#$shortId',
-                          style: const TextStyle(
-                            color: AppTheme.navy,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.1,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          Formatters.money(order.total),
-                          style: const TextStyle(
-                            color: AppTheme.navy,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          '${Formatters.date(order.createdAt)}  •  Tap for details',
-                          style: const TextStyle(
-                            color: AppTheme.textMuted,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
+                  OverflowBar(
+                    alignment: MainAxisAlignment.spaceBetween,
+                    spacing: 8,
+                    overflowSpacing: 6,
+                    children: [
+                      Text('#$shortId',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      StatusBadge(statusLabel, color: badgeForeground),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 13,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeBackground,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      statusLabel,
-                      style: TextStyle(
-                        color: badgeForeground,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 3),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: Color(0xFF9AA8BA),
-                    size: 19,
-                  ),
+                  if (partner.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(partner, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ],
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Icon(
+                        delivery
+                            ? Icons.local_shipping_outlined
+                            : Icons.storefront_outlined,
+                        size: 18,
+                        color: AppTheme.textMuted),
+                    const SizedBox(width: 6),
+                    Expanded(
+                        child: Text(
+                      '${delivery ? "Delivery" : "Pickup"}  •  ${Formatters.date(order.createdAt)}',
+                      style: const TextStyle(
+                          fontSize: 13, color: AppTheme.textMuted),
+                    )),
+                  ]),
+                  const Divider(height: 22),
+                  Row(children: [
+                    Expanded(
+                        child: Text(Formatters.money(order.total),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(color: AppTheme.blue))),
+                    const Icon(Icons.chevron_right_rounded,
+                        color: AppTheme.blue, semanticLabel: 'Order details'),
+                  ]),
                 ],
               ),
             ),

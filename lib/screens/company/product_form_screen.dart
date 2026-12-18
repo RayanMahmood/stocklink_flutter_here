@@ -1,3 +1,4 @@
+import '../../widgets/responsive_layout.dart';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -68,7 +69,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
       if (p.categoryId.isNotEmpty || p.categoryName.isNotEmpty) {
         final matches = CategoryRepository.categories
-            .where((c) => c.id == p.categoryId || c.name.toLowerCase() == p.categoryName.toLowerCase())
+            .where((c) =>
+                c.id == p.categoryId ||
+                c.name.toLowerCase() == p.categoryName.toLowerCase())
             .toList();
         if (matches.isNotEmpty) {
           _selectedCategory = matches.first;
@@ -234,7 +237,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const StockLinkScreenTitle('Add Product to Marketplace', icon: Icons.add_box_rounded),
+        title: const StockLinkScreenTitle('New listing',
+            icon: Icons.add_box_rounded),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: 'Back to previous screen',
@@ -251,10 +255,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         child: Form(
           key: _key,
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.all(phoneGutter(context)),
             children: [
               const Text(
-                'Product Details & Catalogue Selection',
+                'Product details',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -263,7 +268,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Publish genuine wholesale items accessible across all 40 main categories.',
+                'Add a photo, choose a category and set your wholesale price.',
                 style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
               ),
               const SizedBox(height: 20),
@@ -362,26 +367,22 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               const SizedBox(height: 16),
 
               // Brand & Model Row
-              Row(
+              ResponsiveTiles(
+                minimumTileWidth: 182,
                 children: [
-                  Expanded(
-                    child: _field(
-                      _brand,
-                      'Brand Name',
-                      Icons.branding_watermark_outlined,
-                      hint: 'e.g. Asus, Apple, Dell',
-                      required: false,
-                    ),
+                  _field(
+                    _brand,
+                    'Brand Name',
+                    Icons.branding_watermark_outlined,
+                    hint: 'e.g. Asus, Apple, Dell',
+                    required: false,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _field(
-                      _modelNumber,
-                      'Model Number',
-                      Icons.numbers_rounded,
-                      hint: 'e.g. ROG-STRIX-RTX4080',
-                      required: false,
-                    ),
+                  _field(
+                    _modelNumber,
+                    'Model Number',
+                    Icons.numbers_rounded,
+                    hint: 'e.g. ROG-STRIX-RTX4080',
+                    required: false,
                   ),
                 ],
               ),
@@ -399,10 +400,14 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               ),
               const SizedBox(height: 14),
 
+              const Divider(height: 32),
+              Text('Pricing and stock',
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 14),
               // Wholesale Price
               _field(
                 _price,
-                'Wholesale Price per Unit (Rs / \$) *',
+                'Price per unit (PKR) *',
                 Icons.attach_money_rounded,
                 keyboard: const TextInputType.numberWithOptions(decimal: true),
                 hint: 'e.g. 45000',
@@ -436,33 +441,29 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               const SizedBox(height: 14),
 
               // MOQ & Initial Stock Row
-              Row(
+              ResponsiveTiles(
+                minimumTileWidth: 182,
                 children: [
-                  Expanded(
-                    child: _field(
-                      _minimum,
-                      'Min Order Qty *',
-                      Icons.tune_rounded,
-                      keyboard: TextInputType.number,
-                      validator: (val) => _validateInteger(
-                        val,
-                        label: 'Min. Qty',
-                        minimum: 1,
-                      ),
+                  _field(
+                    _minimum,
+                    'Min Order Qty *',
+                    Icons.tune_rounded,
+                    keyboard: TextInputType.number,
+                    validator: (val) => _validateInteger(
+                      val,
+                      label: 'Min. Qty',
+                      minimum: 1,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _field(
-                      _stock,
-                      'Available Stock *',
-                      Icons.inventory_2_outlined,
-                      keyboard: TextInputType.number,
-                      validator: (val) => _validateInteger(
-                        val,
-                        label: 'Stock',
-                        minimum: 0,
-                      ),
+                  _field(
+                    _stock,
+                    'Available Stock *',
+                    Icons.inventory_2_outlined,
+                    keyboard: TextInputType.number,
+                    validator: (val) => _validateInteger(
+                      val,
+                      label: 'Stock',
+                      minimum: 0,
                     ),
                   ),
                 ],
@@ -473,7 +474,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text(
-                  'Product Availability Status',
+                  'Available to order',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AppTheme.navy,

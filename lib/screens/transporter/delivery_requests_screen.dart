@@ -1,3 +1,4 @@
+import '../../widgets/status_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import '../../widgets/responsive_layout.dart';
@@ -203,26 +204,22 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
               spacing: 10,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
+              overflowSpacing: 8,
               children: [
                 Text('Order #${shortId.toUpperCase()}',
                     style: Theme.of(context).textTheme.titleMedium),
-                Chip(
-                  avatar: Icon(order.isDelivered
-                      ? Icons.check_circle_outline
-                      : Icons.local_shipping_outlined),
-                  label: Text(status),
-                ),
+                StatusBadge(status),
               ],
             ),
             const Divider(),
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.storefront_outlined),
+              leading: const StockLinkIconTile(
+                  icon: Icons.storefront_outlined, size: 36),
               title: const Text('Pickup'),
               subtitle: Text([
                 order.sellerName,
@@ -232,7 +229,8 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.location_on_outlined),
+              leading: const StockLinkIconTile(
+                  icon: Icons.location_on_outlined, size: 36),
               title: const Text('Drop-off'),
               subtitle: Text([
                 if (!available) order.buyerName,
@@ -242,7 +240,7 @@ class _DeliveryRequestsScreenState extends State<DeliveryRequestsScreen> {
                         order.deliveryAddress, order.deliveryCity),
               ].where((value) => value.isNotEmpty).join('\n')),
             ),
-            const Divider(),
+            const Divider(height: 24),
             DeliveryFeeRow(
               fee: Formatters.money(order.deliveryCharge),
               available: available,

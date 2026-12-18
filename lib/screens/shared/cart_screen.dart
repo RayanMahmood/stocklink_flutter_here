@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/stocklink_icon_tile.dart';
 import 'package:provider/provider.dart';
@@ -11,7 +10,6 @@ import '../../services/order_service.dart';
 import 'location_picker_screen.dart';
 import '../../core/delivery_location.dart';
 import '../../models/location_result.dart';
-
 
 class CartScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -46,7 +44,9 @@ class _CartScreenState extends State<CartScreen> {
   void _showOrderFulfillmentForm(CartProvider cart) {
     final buyer = context.read<SessionProvider>().profile;
     final savedAddress = buyer?.address.trim() ?? '';
-    final savedPin = savedAddress.isEmpty ? null : deliveryPoint(buyer?.latitude, buyer?.longitude);
+    final savedPin = savedAddress.isEmpty
+        ? null
+        : deliveryPoint(buyer?.latitude, buyer?.longitude);
     _selectedLat = savedPin?.latitude;
     _selectedLng = savedPin?.longitude;
     _deliveryCity = buyer?.city.trim() ?? '';
@@ -56,8 +56,7 @@ class _CartScreenState extends State<CartScreen> {
     String selectedPaymentMethod = 'Cash on Delivery';
 
     final subtotal = cart.subtotal;
-    final deliveryFee =
-    _fulfillmentMethod == 'Delivery' ? _deliveryFee : 0.0;
+    final deliveryFee = _fulfillmentMethod == 'Delivery' ? _deliveryFee : 0.0;
     final grandTotal = subtotal + deliveryFee;
 
     showModalBottomSheet(
@@ -97,23 +96,20 @@ class _CartScreenState extends State<CartScreen> {
 
                     const SizedBox(height: 20),
 
-                    // Checkout steps
-                    Row(
-                      mainAxisAlignment:
-                      MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _buildStepItem('Address', true, true),
-                        _buildStepConnector(true),
-                        _buildStepItem('Payment', true, true),
-                        _buildStepConnector(true),
-                        _buildStepItem('Confirm', true, true),
-                      ],
-                    ),
+                    Text('Checkout',
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 6),
+                    const Text(
+                        'Review your details before confirming the order.',
+                        style: TextStyle(color: AppTheme.textMuted)),
+                    const SizedBox(height: 20),
 
-                    const SizedBox(height: 24),
-
-                    const Text('Delivery address',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppTheme.navy),
+                    const Text(
+                      'Delivery address',
+                      style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: AppTheme.navy),
                     ),
                     TextField(
                       controller: destinationController,
@@ -122,14 +118,14 @@ class _CartScreenState extends State<CartScreen> {
                         _selectedLng = null;
                       },
                       decoration: AppTheme.inputDecoration(
-                        hintText:
-                        'Enter full delivery destination address',
+                        hintText: 'Enter full delivery destination address',
                         prefixIcon: const Icon(
                           Icons.location_on_outlined,
                           color: AppTheme.blue,
                         ),
                         suffixIcon: IconButton(
-                          icon: const Icon(Icons.map_rounded, color: AppTheme.blue),
+                          icon: const Icon(Icons.map_rounded,
+                              color: AppTheme.blue),
                           tooltip: 'Pick delivery location',
                           onPressed: () async {
                             final result = await Navigator.push<LocationResult>(
@@ -167,7 +163,8 @@ class _CartScreenState extends State<CartScreen> {
                           _selectedLat = null;
                           _selectedLng = null;
                         },
-                        decoration: AppTheme.inputDecoration(hintText: 'Delivery city'),
+                        decoration:
+                            AppTheme.inputDecoration(hintText: 'Delivery city'),
                       ),
                     const SizedBox(height: 12),
 
@@ -210,13 +207,11 @@ class _CartScreenState extends State<CartScreen> {
                                 color: AppTheme.blue,
                               ),
                             ),
-
                             Divider(
                               height: 1,
                               indent: 16,
                               endIndent: 16,
                             ),
-
                             RadioListTile<String>(
                               value: 'Online Payment',
                               activeColor: AppTheme.blue,
@@ -245,13 +240,14 @@ class _CartScreenState extends State<CartScreen> {
                       alignment: MainAxisAlignment.spaceBetween,
                       spacing: 8,
                       children: [
-                        const Text('Total Amount',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: AppTheme.navy,
-                            ),
-                            ),
+                        const Text(
+                          'Total',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: AppTheme.navy,
+                          ),
+                        ),
                         FittedBox(
                           child: Text(
                             'Rs ${grandTotal.toStringAsFixed(0)}',
@@ -278,8 +274,7 @@ class _CartScreenState extends State<CartScreen> {
                           ),
                         ),
                         onPressed: () {
-                          final dest =
-                          destinationController.text.trim();
+                          final dest = destinationController.text.trim();
 
                           if (_fulfillmentMethod == 'Delivery' &&
                               (dest.isEmpty || _deliveryCity.isEmpty)) {
@@ -331,67 +326,17 @@ class _CartScreenState extends State<CartScreen> {
   // CHECKOUT STEPPER
   // --------------------------------------------------
 
-  Widget _buildStepItem(
-      String title,
-      bool isDone,
-      bool isCurrent,
-      ) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            color: isDone
-                ? const Color(0xFFE7F4F1)
-                : AppTheme.surfaceElevated,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isDone ? AppTheme.blue : AppTheme.border,
-              width: 2,
-            ),
-          ),
-          child: const Icon(
-            Icons.check_rounded,
-            size: 16,
-            color: AppTheme.blue,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight:
-            isCurrent ? FontWeight.w900 : FontWeight.w600,
-            color: isCurrent ? AppTheme.blue : AppTheme.textMuted,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStepConnector(bool isDone) {
-    return Container(
-      width: 40,
-      height: 2,
-      color: isDone ? AppTheme.blue : AppTheme.border,
-    );
-  }
-
   // --------------------------------------------------
   // ORDER CONFIRMATION
   // --------------------------------------------------
 
   void _showOrderConfirmationDialog(
-      CartProvider cart, {
-        required String destination,
-      }) {
+    CartProvider cart, {
+    required String destination,
+  }) {
     final subtotal = cart.subtotal;
 
-    final deliveryFee =
-    _fulfillmentMethod == 'Delivery' ? _deliveryFee : 0.0;
+    final deliveryFee = _fulfillmentMethod == 'Delivery' ? _deliveryFee : 0.0;
 
     final grandTotal = subtotal + deliveryFee;
 
@@ -432,9 +377,7 @@ class _CartScreenState extends State<CartScreen> {
                   color: AppTheme.navy,
                 ),
               ),
-
               const SizedBox(height: 10),
-
               Text(
                 'Fulfillment: $_fulfillmentMethod',
                 style: const TextStyle(
@@ -443,9 +386,7 @@ class _CartScreenState extends State<CartScreen> {
                   color: AppTheme.blue,
                 ),
               ),
-
               const SizedBox(height: 4),
-
               Text(
                 'Destination / Location: $destination',
                 style: const TextStyle(
@@ -453,9 +394,7 @@ class _CartScreenState extends State<CartScreen> {
                   color: AppTheme.textMuted,
                 ),
               ),
-
               const SizedBox(height: 4),
-
               Text(
                 'Total Payable: Rs ${grandTotal.toStringAsFixed(0)}',
                 style: const TextStyle(
@@ -464,9 +403,7 @@ class _CartScreenState extends State<CartScreen> {
                   color: AppTheme.blue,
                 ),
               ),
-
               const SizedBox(height: 10),
-
               Text(
                 _fulfillmentMethod == 'Delivery'
                     ? 'StockLink will assign a verified transporter and launch live tracking immediately.'
@@ -490,7 +427,6 @@ class _CartScreenState extends State<CartScreen> {
                 ),
               ),
             ),
-
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.success,
@@ -520,9 +456,9 @@ class _CartScreenState extends State<CartScreen> {
   // --------------------------------------------------
 
   Future<void> _placeOrder(
-      CartProvider cart,
-      String destination,
-      ) async {
+    CartProvider cart,
+    String destination,
+  ) async {
     final buyer = context.read<SessionProvider>().profile;
 
     if (buyer == null) {
@@ -542,12 +478,12 @@ class _CartScreenState extends State<CartScreen> {
       await _orderService.createOrdersForCart(
         buyer: buyer,
         items: cart.items,
-        fulfillment:
-        _fulfillmentMethod == 'Delivery' ? 'delivery' : 'pickup',
+        fulfillment: _fulfillmentMethod == 'Delivery' ? 'delivery' : 'pickup',
         deliveryChargePerOrder:
-        _fulfillmentMethod == 'Delivery' ? _deliveryFee : 0.0,
+            _fulfillmentMethod == 'Delivery' ? _deliveryFee : 0.0,
         deliveryAddress: destination,
-        deliveryCity: _fulfillmentMethod == 'Delivery' ? _deliveryCity : buyer.city,
+        deliveryCity:
+            _fulfillmentMethod == 'Delivery' ? _deliveryCity : buyer.city,
         deliveryLatitude: _selectedLat,
         deliveryLongitude: _selectedLng,
       );
@@ -583,7 +519,7 @@ class _CartScreenState extends State<CartScreen> {
 
         if (code != null || message != null) {
           displayError =
-          'Firebase [${code ?? "error"}]: ${message ?? e.toString()}';
+              'Firebase [${code ?? "error"}]: ${message ?? e.toString()}';
         }
       } catch (_) {}
 
@@ -614,9 +550,9 @@ class _CartScreenState extends State<CartScreen> {
   // --------------------------------------------------
 
   Widget _buildCartItem(
-      CartItem item,
-      CartProvider cart,
-      ) {
+    CartItem item,
+    CartProvider cart,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 12,
@@ -682,7 +618,7 @@ class _CartScreenState extends State<CartScreen> {
 
                 // Quantity controls
                 Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     _quantityButton(
                       icon: Icons.remove,
@@ -693,9 +629,9 @@ class _CartScreenState extends State<CartScreen> {
                         );
                       },
                     ),
-
                     Container(
-                      constraints: const BoxConstraints(minWidth: 36, minHeight: 26),
+                      constraints:
+                          const BoxConstraints(minWidth: 36, minHeight: 26),
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF1F5FA),
@@ -711,7 +647,6 @@ class _CartScreenState extends State<CartScreen> {
                         ),
                       ),
                     ),
-
                     _quantityButton(
                       icon: Icons.add,
                       onTap: () {
@@ -731,7 +666,7 @@ class _CartScreenState extends State<CartScreen> {
 
           // Delete button
           IconButton(
-            visualDensity: VisualDensity.compact,
+            tooltip: 'Remove ${item.product.title}',
             icon: const Icon(
               Icons.delete_outline_rounded,
               color: Color(0xFF52647D),
@@ -760,11 +695,8 @@ class _CartScreenState extends State<CartScreen> {
   }) {
     return IconButton(
       onPressed: onTap,
-      visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints(
-        minWidth: 28,
-        minHeight: 28,
-      ),
+      tooltip: icon == Icons.remove ? 'Decrease quantity' : 'Increase quantity',
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       padding: EdgeInsets.zero,
       icon: Icon(
         icon,
@@ -800,25 +732,17 @@ class _CartScreenState extends State<CartScreen> {
           vertical: 9,
         ),
         decoration: BoxDecoration(
-          color: selected
-              ? const Color(0xFFE7F4F1)
-              : Colors.white,
+          color: selected ? const Color(0xFFE7F4F1) : Colors.white,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
             Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-              color: selected
-                  ? AppTheme.blue
-                  : const Color(0xFFD5DDE8),
+              selected ? Icons.check_circle_rounded : icon,
+              color: selected ? AppTheme.blue : AppTheme.textMuted,
               size: 19,
             ),
-
             const SizedBox(width: 10),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -831,9 +755,7 @@ class _CartScreenState extends State<CartScreen> {
                       color: AppTheme.navy,
                     ),
                   ),
-
                   const SizedBox(height: 2),
-
                   Text(
                     subtitle,
                     style: const TextStyle(
@@ -844,18 +766,14 @@ class _CartScreenState extends State<CartScreen> {
                 ],
               ),
             ),
-
             Text(
               price,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: selected
-                    ? AppTheme.blue
-                    : AppTheme.textMuted,
+                color: selected ? AppTheme.blue : AppTheme.textMuted,
               ),
             ),
-
             if (selected && value == 'Delivery') ...[
               const SizedBox(width: 5),
               const Icon(
@@ -923,8 +841,7 @@ class _CartScreenState extends State<CartScreen> {
 
     final subtotal = cart.subtotal;
 
-    final deliveryFee =
-    _fulfillmentMethod == 'Delivery' ? _deliveryFee : 0.0;
+    final deliveryFee = _fulfillmentMethod == 'Delivery' ? _deliveryFee : 0.0;
 
     final grandTotal = subtotal + deliveryFee;
 
@@ -937,14 +854,13 @@ class _CartScreenState extends State<CartScreen> {
 
       sellerGroups.putIfAbsent(sellerId, () => []).add(item);
 
-      sellerNames[sellerId] =
-      item.product.sellerName.isNotEmpty
+      sellerNames[sellerId] = item.product.sellerName.isNotEmpty
           ? item.product.sellerName
           : 'Supplier';
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFD),
+      backgroundColor: AppTheme.background,
 
       // ------------------------------------------------
       // APP BAR
@@ -954,7 +870,8 @@ class _CartScreenState extends State<CartScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: StockLinkScreenTitle('My Cart (${cart.count})', icon: Icons.shopping_cart_rounded),
+        title: StockLinkScreenTitle('My Cart (${cart.count})',
+            icon: Icons.shopping_cart_rounded),
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_rounded,
@@ -962,7 +879,7 @@ class _CartScreenState extends State<CartScreen> {
             size: 20,
           ),
           onPressed: widget.onBack ??
-                  () {
+              () {
                 if (Navigator.canPop(context)) {
                   Navigator.pop(context);
                 }
@@ -992,339 +909,335 @@ class _CartScreenState extends State<CartScreen> {
         child: cart.isEmpty
             ? _buildEmptyCart()
             : Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  16,
-                  12,
-                  16,
-                  12,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Product items card
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: 0.035,
-                            ),
-                            blurRadius: 12,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        12,
+                        16,
+                        12,
                       ),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ...cart.items.map(
-                                (item) => _buildCartItem(
-                              item,
-                              cart,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // Multi-seller information
-                    if (sellerGroups.length > 1) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE7F4F1),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: const Color(0xFFB7DFD9),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.store_rounded,
-                              color: AppTheme.blue,
-                              size: 19,
-                            ),
-                            const SizedBox(width: 9),
-                            Expanded(
-                              child: Text(
-                                'Multi-Seller Order: ${sellerGroups.length} separate seller orders will be generated automatically.',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.blue,
+                          // Product items card
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(
+                                    alpha: 0.035,
+                                  ),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 3),
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-
-                    // Seller breakdown
-                    if (sellerGroups.length > 1) ...[
-                      const Text(
-                        'Seller Breakdown',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          color: AppTheme.navy,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-
-                      ...sellerGroups.entries.map((group) {
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.business_rounded,
-                                size: 18,
-                                color: AppTheme.blue,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  sellerNames[group.key]!,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppTheme.navy,
+                            child: Column(
+                              children: [
+                                ...cart.items.map(
+                                  (item) => _buildCartItem(
+                                    item,
+                                    cart,
                                   ),
                                 ),
-                              ),
-                              Text(
-                                '${group.value.length} item(s)',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppTheme.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                    ],
-
-                    const SizedBox(height: 8),
-
-                    // Delivery option section
-                    const Text(
-                      'Delivery Option',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: AppTheme.navy,
-                      ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(17),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: 0.035,
+                              ],
                             ),
-                            blurRadius: 12,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          _buildDeliveryOption(
-                            title: 'Secure Delivery',
-                            subtitle: 'Rs. 250',
-                            value: 'Delivery',
-                            price: 'Rs. 250',
-                            icon: Icons.local_shipping_outlined,
                           ),
 
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 12),
 
-                          _buildDeliveryOption(
-                            title: 'Self Pickup',
-                            subtitle: 'Collect from supplier',
-                            value: 'Self-Pickup',
-                            price: 'Free',
-                            icon: Icons.storefront_outlined,
+                          // Multi-seller information
+                          if (sellerGroups.length > 1) ...[
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE7F4F1),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFFB7DFD9),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.store_rounded,
+                                    color: AppTheme.blue,
+                                    size: 19,
+                                  ),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Text(
+                                      'Multi-Seller Order: ${sellerGroups.length} separate seller orders will be generated automatically.',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.blue,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+
+                          // Seller breakdown
+                          if (sellerGroups.length > 1) ...[
+                            const Text(
+                              'Seller Breakdown',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.navy,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            ...sellerGroups.entries.map((group) {
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.business_rounded,
+                                      size: 18,
+                                      color: AppTheme.blue,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        sellerNames[group.key]!,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppTheme.navy,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      '${group.value.length} item(s)',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppTheme.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          ],
+
+                          const SizedBox(height: 8),
+
+                          // Delivery option section
+                          const Text(
+                            'Delivery Option',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              color: AppTheme.navy,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          Container(
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(17),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(
+                                    alpha: 0.035,
+                                  ),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                _buildDeliveryOption(
+                                  title: 'Courier delivery',
+                                  subtitle: 'To your address',
+                                  value: 'Delivery',
+                                  price:
+                                      'Rs. ${_deliveryFee.toStringAsFixed(0)}',
+                                  icon: Icons.local_shipping_outlined,
+                                ),
+                                const SizedBox(height: 8),
+                                _buildDeliveryOption(
+                                  title: 'Pickup',
+                                  subtitle: 'Collect from supplier',
+                                  value: 'Self-Pickup',
+                                  price: 'Free',
+                                  icon: Icons.storefront_outlined,
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: AppTheme.cardDecoration(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text('Order summary',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium),
+                                const SizedBox(height: 12),
+                                OverflowBar(
+                                  alignment: MainAxisAlignment.spaceBetween,
+                                  spacing: 8,
+                                  overflowSpacing: 6,
+                                  children: [
+                                    const Text(
+                                      'Subtotal',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppTheme.textMuted,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Rs. ${subtotal.toStringAsFixed(0)}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppTheme.navy,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 7),
+                                OverflowBar(
+                                  alignment: MainAxisAlignment.spaceBetween,
+                                  spacing: 8,
+                                  overflowSpacing: 6,
+                                  children: [
+                                    Text(
+                                      _fulfillmentMethod == 'Delivery'
+                                          ? 'Delivery fee'
+                                          : 'Self Pickup',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppTheme.textMuted,
+                                      ),
+                                    ),
+                                    Text(
+                                      _fulfillmentMethod == 'Delivery'
+                                          ? 'Rs. ${_deliveryFee.toStringAsFixed(0)}'
+                                          : 'Free',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppTheme.navy,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Divider(height: 20),
+                                OverflowBar(
+                                  alignment: MainAxisAlignment.spaceBetween,
+                                  spacing: 8,
+                                  overflowSpacing: 6,
+                                  children: [
+                                    const Text(
+                                      'Total',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppTheme.navy,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Rs. ${grandTotal.toStringAsFixed(0)}',
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppTheme.navy,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
+                  ),
 
-                    const SizedBox(height: 12),
+                  // --------------------------------------
+                  // BOTTOM CHECKOUT BUTTON
+                  // --------------------------------------
 
-                    // Order summary
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                        children: [
-                          OverflowBar(
-                            alignment: MainAxisAlignment.spaceBetween,
-                            spacing: 8,
-                            overflowSpacing: 6,
-                            children: [
-                              const Text(
-                                'Subtotal',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.textMuted,
-                                ),
-                              ),
-                              Text(
-                                'Rs. ${subtotal.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.navy,
-                                ),
-                              ),
-                            ],
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(
+                      16,
+                      10,
+                      16,
+                      12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 12,
+                          offset: const Offset(0, -3),
+                        ),
+                      ],
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.blue,
+                          disabledBackgroundColor:
+                              AppTheme.blue.withValues(alpha: 0.5),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(13),
                           ),
-
-                          const SizedBox(height: 7),
-
-                          OverflowBar(
-                            alignment: MainAxisAlignment.spaceBetween,
-                            spacing: 8,
-                            overflowSpacing: 6,
-                            children: [
-                              Text(
-                                _fulfillmentMethod == 'Delivery'
-                                    ? 'Delivery Charges'
-                                    : 'Self Pickup',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.textMuted,
+                        ),
+                        onPressed: _isPlacingOrder
+                            ? null
+                            : () => _showOrderFulfillmentForm(cart),
+                        child: _isPlacingOrder
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: Colors.white,
                                 ),
-                              ),
-                              Text(
-                                _fulfillmentMethod == 'Delivery'
-                                    ? 'Rs. 250'
-                                    : 'Free',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.navy,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const Divider(height: 20),
-
-                          OverflowBar(
-                            alignment: MainAxisAlignment.spaceBetween,
-                            spacing: 8,
-                            overflowSpacing: 6,
-                            children: [
-                              const Text(
-                                'Total Amount',
+                              )
+                            : const Text(
+                                'Continue to checkout',
                                 style: TextStyle(
                                   fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppTheme.navy,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
                                 ),
                               ),
-                              Text(
-                                'Rs. ${grandTotal.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppTheme.navy,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-
-            // --------------------------------------
-            // BOTTOM CHECKOUT BUTTON
-            // --------------------------------------
-
-            Container(
-              padding: const EdgeInsets.fromLTRB(
-                16,
-                10,
-                16,
-                12,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, -3),
                   ),
                 ],
               ),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.blue,
-                    disabledBackgroundColor: AppTheme.blue
-                        .withValues(alpha: 0.5),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                  ),
-                  onPressed: _isPlacingOrder
-                      ? null
-                      : () => _showOrderFulfillmentForm(cart),
-                  child: _isPlacingOrder
-                      ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
-                    ),
-                  )
-                      : const Text(
-                    'Proceed to Checkout',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -1345,9 +1258,7 @@ class _CartScreenState extends State<CartScreen> {
               size: 70,
               color: AppTheme.textMuted,
             ),
-
             const SizedBox(height: 16),
-
             const Text(
               'Your cart is empty',
               style: TextStyle(
@@ -1356,9 +1267,7 @@ class _CartScreenState extends State<CartScreen> {
                 color: AppTheme.navy,
               ),
             ),
-
             const SizedBox(height: 8),
-
             const Text(
               'Browse the wholesale catalog and add hardware components to your order.',
               textAlign: TextAlign.center,
@@ -1367,9 +1276,7 @@ class _CartScreenState extends State<CartScreen> {
                 fontSize: 13,
               ),
             ),
-
             const SizedBox(height: 22),
-
             ElevatedButton.icon(
               onPressed: widget.onBack,
               icon: const Icon(Icons.storefront_rounded),

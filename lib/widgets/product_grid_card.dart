@@ -36,26 +36,19 @@ class _ProductGridCardState extends State<ProductGridCard> {
           reduceMotion ? Duration.zero : const Duration(milliseconds: 140),
       curve: Curves.easeOutCubic,
       child: Container(
-        decoration: AppTheme.cardDecoration(
-          borderRadius: 20,
-          shadows: const [
-            BoxShadow(
-                color: Color(0x14254779), offset: Offset(0, 5), blurRadius: 12),
-            BoxShadow(
-                color: Color(0x0D254779), offset: Offset(0, 2), blurRadius: 2),
-          ],
-        ),
+        decoration: AppTheme.cardDecoration(),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           child: InkWell(
             onTap: widget.onTap,
             onHighlightChanged: (pressed) {
               if (_pressed != pressed) setState(() => _pressed = pressed);
             },
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             child: Padding(
-              padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 360 ? 9 : 14),
+              padding: EdgeInsets.all(
+                  MediaQuery.sizeOf(context).width < 360 ? 9 : 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -69,11 +62,11 @@ class _ProductGridCardState extends State<ProductGridCard> {
                           radius: 1.25,
                           colors: [
                             Colors.white,
-                            Color(0xFFE9F1FB),
-                            Color(0xFFD9E5F4)
+                            Color(0xFFF1F7F8),
+                            Color(0xFFE3EFF0)
                           ],
                         ),
-                        border: Border.all(color: const Color(0xFFDCE7F5)),
+                        border: Border.all(color: const Color(0xFFE2ECEF)),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       clipBehavior: Clip.antiAlias,
@@ -140,11 +133,11 @@ class _ProductGridCardState extends State<ProductGridCard> {
                               ? '${product.stockCount} in stock'
                               : 'Unavailable',
                           maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.end,
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            color: AppTheme.textMuted,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: canAdd ? AppTheme.success : AppTheme.error,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -159,7 +152,7 @@ class _ProductGridCardState extends State<ProductGridCard> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.navy,
                       height: 1.25,
@@ -188,13 +181,13 @@ class _ProductGridCardState extends State<ProductGridCard> {
                         'Rs ${product.price.toStringAsFixed(0)}',
                         style: const TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: AppTheme.navy,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.blue,
                         ),
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(64, 34),
+                          minimumSize: const Size(64, 38),
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                         ),
                         onPressed: !canAdd

@@ -1,3 +1,4 @@
+import 'stocklink_navigation.dart';
 import 'profile_photo_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'responsive_layout.dart';
@@ -91,69 +92,6 @@ class DashboardShell extends StatelessWidget {
         );
       },
     );
-  }
-
-  List<BottomNavigationBarItem> _getBottomNavItems() {
-    if (role == UserRole.company) {
-      return const [
-        BottomNavigationBarItem(
-          icon: StockLinkIconTile(icon: Icons.storefront_rounded, size: 28),
-          label: 'Home',
-        ),
-        BottomNavigationBarItem(
-          icon: StockLinkIconTile(icon: Icons.grid_view_rounded, size: 28),
-          label: 'Catalog',
-        ),
-        BottomNavigationBarItem(
-          icon: StockLinkIconTile(icon: Icons.receipt_long_rounded, size: 28),
-          label: 'Orders',
-        ),
-        BottomNavigationBarItem(
-          icon: StockLinkIconTile(icon: Icons.person_rounded, size: 28),
-          label: 'Profile',
-        ),
-      ];
-    }
-
-    if (role == UserRole.transporter) {
-      return const [
-        BottomNavigationBarItem(
-          icon: StockLinkIconTile(icon: Icons.local_shipping_rounded, size: 28),
-          label: 'Jobs',
-        ),
-        BottomNavigationBarItem(
-          icon: StockLinkIconTile(icon: Icons.map_rounded, size: 28),
-          label: 'Route Map',
-        ),
-        BottomNavigationBarItem(
-          icon: StockLinkIconTile(icon: Icons.receipt_long_rounded, size: 28),
-          label: 'Orders',
-        ),
-        BottomNavigationBarItem(
-          icon: StockLinkIconTile(icon: Icons.person_rounded, size: 28),
-          label: 'Profile',
-        ),
-      ];
-    }
-
-    return const [
-      BottomNavigationBarItem(
-        icon: StockLinkIconTile(icon: Icons.storefront_rounded, size: 28),
-        label: 'Home',
-      ),
-      BottomNavigationBarItem(
-        icon: StockLinkIconTile(icon: Icons.grid_view_rounded, size: 28),
-        label: 'Catalog',
-      ),
-      BottomNavigationBarItem(
-        icon: StockLinkIconTile(icon: Icons.receipt_long_rounded, size: 28),
-        label: 'Orders',
-      ),
-      BottomNavigationBarItem(
-        icon: StockLinkIconTile(icon: Icons.person_rounded, size: 28),
-        label: 'Profile',
-      ),
-    ];
   }
 
   Widget _buildDrawer(BuildContext context) {
@@ -511,8 +449,10 @@ class DashboardShell extends StatelessWidget {
                         icon: const Icon(Icons.menu_rounded),
                       ),
                     ),
-                    if (user != null) const ProfilePhotoButton() else const StockLinkIconTile(size: 29, iconSize: 22),
-                    const SizedBox(width: 8),
+                    if (!compact && scaledLabel <= 16) ...[
+                      const StockLinkIconTile(size: 34, iconSize: 26),
+                      const SizedBox(width: 10),
+                    ],
                     Expanded(
                       child: Text('StockLink',
                           maxLines: 1,
@@ -523,17 +463,14 @@ class DashboardShell extends StatelessWidget {
                       IconButton(
                         tooltip: 'Notifications',
                         onPressed: () => onNavigate!('/notifications'),
-                        icon: const StockLinkIconTile(
-                            icon: Icons.notifications_rounded,
-                            accent: Icons.circle,
-                            size: 32),
+                        icon: const Icon(Icons.notifications_none_rounded),
                       ),
-                    if (onLogout != null)
+                    if (user != null) const ProfilePhotoButton(),
+                    if (onLogout != null && !compact && scaledLabel <= 16)
                       IconButton(
                         tooltip: 'Sign out',
                         onPressed: () => _confirmLogout(context),
-                        icon: const StockLinkIconTile(
-                            icon: Icons.logout_rounded, size: 30),
+                        icon: const Icon(Icons.logout_rounded, size: 21),
                       ),
                   ],
                 ),
@@ -546,10 +483,7 @@ class DashboardShell extends StatelessWidget {
                   width: double.infinity,
                   padding: EdgeInsets.all(compact ? 14 : 22),
                   decoration: AppTheme.headerGradientDecoration(
-                    colors: [
-                      AppTheme.navy,
-                      headerGradient?.firstOrNull ?? AppTheme.blue
-                    ],
+                    colors: headerGradient,
                   ),
                   child: LayoutBuilder(
                     builder: (context, constraints) => Row(
@@ -563,9 +497,8 @@ class DashboardShell extends StatelessWidget {
                                 runSpacing: 5,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  StockLinkIconTile(
-                                    size: 31,
-                                    icon: switch (role) {
+                                  Icon(
+                                    switch (role) {
                                       UserRole.company => Icons.factory_rounded,
                                       UserRole.wholesaler =>
                                         Icons.warehouse_rounded,
@@ -576,10 +509,13 @@ class DashboardShell extends StatelessWidget {
                                       UserRole.admin =>
                                         Icons.admin_panel_settings_rounded,
                                     },
+                                    size: 19,
+                                    color: const Color(0xFF93EADB),
                                   ),
                                   Text(role.shortTag,
                                       style: const TextStyle(
-                                          color: Colors.white70,
+                                          color: Color(0xFFB8F1E7),
+                                          fontSize: 12,
                                           fontWeight: FontWeight.w700,
                                           letterSpacing: 0.8)),
                                 ],
@@ -589,19 +525,24 @@ class DashboardShell extends StatelessWidget {
                                   style: Theme.of(context)
                                       .textTheme
                                       .headlineMedium
-                                      ?.copyWith(color: Colors.white)),
+                                      ?.copyWith(
+                                          color: Colors.white,
+                                          fontSize: compact ? 22 : 26,
+                                          height: 1.15)),
                               if (subtitle.isNotEmpty && subtitle != title) ...[
                                 const SizedBox(height: 4),
                                 Text(subtitle,
                                     style: Theme.of(context)
                                         .textTheme
-                                        .bodyLarge
-                                        ?.copyWith(color: Colors.white)),
+                                        .bodyMedium
+                                        ?.copyWith(
+                                            color: Colors.white, height: 1.4)),
                               ],
                             ],
                           ),
                         ),
-                        if (constraints.maxWidth >= 260 * (scaledLabel / 12).clamp(1.0, 1.5) &&
+                        if (constraints.maxWidth >=
+                                282 * (scaledLabel / 12).clamp(1.0, 1.5) &&
                             MediaQuery.textScalerOf(context).scale(16) <=
                                 22) ...[
                           const SizedBox(width: 12),
@@ -619,7 +560,35 @@ class DashboardShell extends StatelessWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 0),
-                  child: ResponsiveTiles(children: stats),
+                  child: Container(
+                    decoration: AppTheme.cardDecoration(),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+                    child: LayoutBuilder(builder: (context, box) {
+                      if (box.maxWidth < stats.length * scaledLabel * 7.4) {
+                        return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (i, stat) in stats.indexed) ...[
+                                if (i > 0)
+                                  const Divider(
+                                      height: 20, indent: 12, endIndent: 12),
+                                stat,
+                              ],
+                            ]);
+                      }
+                      return IntrinsicHeight(
+                        child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (i, stat) in stats.indexed) ...[
+                                if (i > 0) const VerticalDivider(width: 1),
+                                Expanded(child: stat),
+                              ],
+                            ]),
+                      );
+                    }),
+                  ),
                 ),
               ),
             ],
@@ -640,27 +609,10 @@ class DashboardShell extends StatelessWidget {
           ),
         ),
       ),
-
-      // Modern Bottom Navigation Bar
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppTheme.surface,
-          border: Border(top: BorderSide(color: AppTheme.border, width: 1)),
-        ),
-        child: NavigationBar(
-          height: size.height < 420 ? 56 : null,
-          labelBehavior: size.height < 420 || scaledLabel > 16
-              ? NavigationDestinationLabelBehavior.alwaysHide
-              : compact
-                  ? NavigationDestinationLabelBehavior.onlyShowSelected
-                  : NavigationDestinationLabelBehavior.alwaysShow,
-          selectedIndex: selectedNavIndex,
-          onDestinationSelected: onNavTap,
-          destinations: [
-            for (final item in _getBottomNavItems())
-              NavigationDestination(icon: item.icon, label: item.label ?? '', tooltip: item.label),
-          ],
-        ),
+      bottomNavigationBar: StockLinkNavigation(
+        index: selectedNavIndex,
+        driver: role == UserRole.transporter,
+        onSelected: onNavTap,
       ),
     );
   }
@@ -681,27 +633,25 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: AppTheme.cardDecoration(borderRadius: 16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppTheme.textMuted,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 5),
           Text(
             value,
             style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
               color: valueColor ?? AppTheme.navy,
             ),
           ),

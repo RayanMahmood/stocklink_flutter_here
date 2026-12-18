@@ -8,7 +8,6 @@ import '../../models/models.dart';
 import '../../providers/session_provider.dart';
 import '../shared/location_picker_screen.dart';
 
-
 class RegisterScreen extends StatefulWidget {
   final VoidCallback? onRegisterSubmitted;
   final VoidCallback? onNavigateToLogin;
@@ -26,6 +25,14 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   UserRole _selectedRole = UserRole.company;
   int _wizardStep = 1;
+  final _scroll = ScrollController();
+
+  void _showStep(int step) {
+    setState(() => _wizardStep = step);
+    FocusScope.of(context).unfocus();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
   bool _isSubmitting = false;
 
   final ImagePicker _picker = ImagePicker();
@@ -111,6 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     _companyNameController.dispose();
     _companyEmailController.dispose();
     _companyAltEmailController.dispose();
@@ -448,8 +456,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _buildFieldLabel('Company Name'),
         TextField(
             controller: _companyNameController,
-            decoration: AppTheme.inputDecoration(
-                hintText: 'Registered business name')),
+            decoration:
+                AppTheme.inputDecoration(hintText: 'Registered business name')),
         const SizedBox(height: 12),
         _buildFieldLabel('Company Email'),
         TextField(
@@ -476,8 +484,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             decoration: AppTheme.inputDecoration(hintText: '••••••••')),
         const SizedBox(height: 20),
         ElevatedButton(
-          onPressed: () => setState(() => _wizardStep = 2),
-          child: const Text('Continue to Step 2 ➔'),
+          onPressed: () => _showStep(2),
+          child: const Text('Continue'),
         ),
       ],
     );
@@ -491,7 +499,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           children: [
             IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
-                onPressed: () => setState(() => _wizardStep = 1)),
+                onPressed: () => _showStep(1)),
             const Expanded(
               child: Text('Company Details (Step 2 of 3)',
                   maxLines: 1,
@@ -510,11 +518,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
             decoration: AppTheme.inputDecoration(
                 hintText: 'Street address and city',
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.my_location_rounded, color: AppTheme.blue),
+                  icon: const Icon(Icons.my_location_rounded,
+                      color: AppTheme.blue),
                   tooltip: 'Select on Google Maps',
-                  onPressed: () => _pickMapLocation(_companyHeadOfficeController),
+                  onPressed: () =>
+                      _pickMapLocation(_companyHeadOfficeController),
                 ))),
-
         const SizedBox(height: 12),
         _buildFieldLabel('Company Type', isMandatory: false),
         Container(
@@ -605,8 +614,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         const SizedBox(height: 20),
         ElevatedButton(
-          onPressed: () => setState(() => _wizardStep = 3),
-          child: const Text('Continue to Step 3 ➔'),
+          onPressed: () => _showStep(3),
+          child: const Text('Continue'),
         ),
       ],
     );
@@ -623,7 +632,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           children: [
             IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
-                onPressed: () => setState(() => _wizardStep = 2)),
+                onPressed: () => _showStep(2)),
             const Expanded(
               child: Text('Compliance & Banking (Step 3 of 3)',
                   maxLines: 1,
@@ -685,7 +694,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   height: 22,
                   child: CircularProgressIndicator(
                       color: Colors.white, strokeWidth: 2.5))
-              : const Text('Submit Account Request to StockLink'),
+              : const Text('Submit application'),
         ),
       ],
     );
@@ -746,22 +755,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
             decoration: AppTheme.inputDecoration(
                 hintText: 'Street address and city',
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.my_location_rounded, color: AppTheme.blue),
+                  icon: const Icon(Icons.my_location_rounded,
+                      color: AppTheme.blue),
                   tooltip: 'Select on Google Maps',
-                  onPressed: () => _pickMapLocation(_wholesalerLocationController),
+                  onPressed: () =>
+                      _pickMapLocation(_wholesalerLocationController),
                 ))),
         const SizedBox(height: 12),
         _buildFieldLabel('Email Address'),
         TextField(
             controller: _wholesalerEmailController,
-            decoration: AppTheme.inputDecoration(
-                hintText: 'name@business.com')),
+            decoration:
+                AppTheme.inputDecoration(hintText: 'name@business.com')),
         const SizedBox(height: 12),
         _buildFieldLabel('Secondary / Alternate Email', isMandatory: false),
         TextField(
             controller: _wholesalerAltEmailController,
-            decoration: AppTheme.inputDecoration(
-                hintText: 'name@business.com')),
+            decoration:
+                AppTheme.inputDecoration(hintText: 'name@business.com')),
         const SizedBox(height: 12),
         _buildFieldLabel('Contact Number'),
         TextField(
@@ -790,9 +801,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   backgroundColor: AppTheme.error));
               return;
             }
-            setState(() => _wizardStep = 2);
+            _showStep(2);
           },
-          child: const Text('Continue to Page 2 ➔'),
+          child: const Text('Continue'),
         ),
       ],
     );
@@ -806,7 +817,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           children: [
             IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
-                onPressed: () => setState(() => _wizardStep = 1)),
+                onPressed: () => _showStep(1)),
             const Expanded(
               child: Text('Wholesaler Verification (Page 2 of 2)',
                   maxLines: 1,
@@ -911,13 +922,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             decoration: AppTheme.inputDecoration(
                 hintText: 'Street address and city',
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.my_location_rounded, color: AppTheme.blue),
+                  icon: const Icon(Icons.my_location_rounded,
+                      color: AppTheme.blue),
                   tooltip: 'Select on Google Maps',
-                  onPressed: () => _pickMapLocation(_shopkeeperAddressController),
+                  onPressed: () =>
+                      _pickMapLocation(_shopkeeperAddressController),
                 ))),
         const SizedBox(height: 12),
         _buildFieldLabel('Owner CNIC Number'),
-
         TextField(
             controller: _shopkeeperCnicController,
             decoration: AppTheme.inputDecoration(hintText: 'XXXXX-XXXXXXX-X')),
@@ -1019,13 +1031,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             decoration: AppTheme.inputDecoration(
                 hintText: 'Street address and city',
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.my_location_rounded, color: AppTheme.blue),
+                  icon: const Icon(Icons.my_location_rounded,
+                      color: AppTheme.blue),
                   tooltip: 'Select on Google Maps',
-                  onPressed: () => _pickMapLocation(_transporterDepotController),
+                  onPressed: () =>
+                      _pickMapLocation(_transporterDepotController),
                 ))),
         const SizedBox(height: 12),
         _buildFieldLabel('CNIC Number'),
-
         TextField(
             controller: _transporterCnicController,
             decoration: AppTheme.inputDecoration(hintText: 'XXXXX-XXXXXXX-X')),
@@ -1081,7 +1094,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   height: 22,
                   child: CircularProgressIndicator(
                       color: Colors.white, strokeWidth: 2.5))
-              : const Text('Submit Transporter Fleet Account Request'),
+              : const Text('Submit application'),
         ),
       ],
     );
@@ -1091,7 +1104,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const StockLinkScreenTitle('Business Account Registration', icon: Icons.person_add_rounded),
+        title: const StockLinkScreenTitle('Business registration',
+            icon: Icons.person_add_rounded),
         leading: widget.onNavigateToLogin != null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -1101,21 +1115,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 360 ? 10 : 20),
+          controller: _scroll,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding:
+              EdgeInsets.all(MediaQuery.sizeOf(context).width < 360 ? 10 : 20),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Card(
-                elevation: 6,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24)),
+                elevation: 0,
                 child: Padding(
-                  padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 360 ? 14 : 24),
+                  padding: EdgeInsets.all(
+                      MediaQuery.sizeOf(context).width < 360 ? 14 : 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text(
-                        'Create B2B Account',
+                        'Create your account',
                         style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
@@ -1124,7 +1140,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 4),
                       const Text(
-                        'Select your business role and submit verification documents',
+                        'Choose your role to see which documents you need for verification.',
                         style: TextStyle(
                             fontSize: 12.5, color: AppTheme.textMuted),
                         textAlign: TextAlign.center,
@@ -1148,14 +1164,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     size: 28,
                                     icon: switch (r) {
                                       UserRole.company => Icons.factory_rounded,
-                                      UserRole.wholesaler => Icons.warehouse_rounded,
-                                      UserRole.shopkeeper => Icons.storefront_rounded,
-                                      UserRole.transporter => Icons.local_shipping_rounded,
-                                      UserRole.admin => Icons.admin_panel_settings_rounded,
+                                      UserRole.wholesaler =>
+                                        Icons.warehouse_rounded,
+                                      UserRole.shopkeeper =>
+                                        Icons.storefront_rounded,
+                                      UserRole.transporter =>
+                                        Icons.local_shipping_rounded,
+                                      UserRole.admin =>
+                                        Icons.admin_panel_settings_rounded,
                                     },
                                   ),
                                   const SizedBox(width: 10),
-                                  Flexible(child: Text(r.displayName, overflow: TextOverflow.ellipsis)),
+                                  Flexible(
+                                      child: Text(r.displayName,
+                                          overflow: TextOverflow.ellipsis)),
                                 ])))
                             .toList(),
                         onChanged: (role) {
@@ -1169,6 +1191,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 24),
 
+                      if (_selectedRole == UserRole.company ||
+                          _selectedRole == UserRole.wholesaler) ...[
+                        LinearProgressIndicator(
+                          value: _wizardStep /
+                              (_selectedRole == UserRole.company ? 3 : 2),
+                          borderRadius: BorderRadius.circular(8),
+                          minHeight: 6,
+                          backgroundColor: AppTheme.surfaceElevated,
+                          semanticsLabel: 'Registration progress',
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       // Role-Specific Wizard / Forms
                       if (_selectedRole == UserRole.company) ...[
                         if (_wizardStep == 1) _buildCompanyStep1(),

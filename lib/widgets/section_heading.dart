@@ -8,20 +8,22 @@ class SectionHeading extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowSpacing: 4,
+        spacing: 8,
         children: [
-          Expanded(
-              child: Text(title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800))),
+          Semantics(
+              header: true,
+              child:
+                  Text(title, style: Theme.of(context).textTheme.titleMedium)),
           if (actionLabel != null)
-            Flexible(
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(onPressed: onAction, child: Text(actionLabel!)),
-              ),
+            TextButton(
+              onPressed: onAction,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Flexible(child: Text(actionLabel!)),
+                const Icon(Icons.chevron_right_rounded, size: 18),
+              ]),
             ),
         ],
       );
